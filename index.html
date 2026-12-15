@@ -1026,6 +1026,117 @@
       if (greetEl) greetEl.innerText = h < 11 ? 'Selamat Pagi' : h < 15 ? 'Selamat Siang' : h < 18 ? 'Selamat Sore' : 'Selamat Malam';
     });
 
+    /* AUTHENTICATION, MODAL, & TOAST HELPERS */
+    function toggleLoginPasswordVisibility() {
+      const inp = document.getElementById('loginPasswordInput');
+      const icon = document.getElementById('loginEyeIcon');
+      if (!inp) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        if (icon) icon.className = 'fa-solid fa-eye-slash text-xs';
+      } else {
+        inp.type = 'password';
+        if (icon) icon.className = 'fa-solid fa-eye text-xs';
+      }
+    }
+
+    function handleLoginAction() {
+      const userInp = document.getElementById('loginUsernameInput');
+      const passInp = document.getElementById('loginPasswordInput');
+      const errBanner = document.getElementById('loginErrorBanner');
+      const errText = document.getElementById('loginErrorText');
+      const btn = document.getElementById('btnLoginSubmit');
+
+      const username = (userInp ? userInp.value : '').trim();
+      const password = (passInp ? passInp.value : '').trim();
+
+      if (!username || !password) {
+        if (errBanner) errBanner.classList.remove('hidden');
+        if (errText) errText.innerText = 'Username dan Password wajib diisi.';
+        return;
+      }
+
+      if (errBanner) errBanner.classList.add('hidden');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Memverifikasi Akun...</span>';
+      }
+
+      callBackendApi('verifyLogin', { username, password })
+        .then(res => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Masuk ke Aplikasi DIRASA</span>';
+          }
+          if (res && res.success) {
+            unlockWorkspaceAfterLogin(res.user);
+          } else {
+            if (errBanner) errBanner.classList.remove('hidden');
+            if (errText) errText.innerText = (res && res.message) || 'Username atau Password tidak sesuai.';
+          }
+        })
+        .catch(() => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Masuk ke Aplikasi DIRASA</span>';
+          }
+          // Fallback lokal jika koneksi API sedang sibuk/offline untuk akun default
+          if (username.toLowerCase() === 'andika' && password === 'dirasa2026') {
+            unlockWorkspaceAfterLogin({
+              username: 'andika',
+              nama: 'Andika Kurnia Rachman, S.Pd., M.Pd.',
+              role: 'Guru Utama'
+            });
+          } else {
+            if (errBanner) errBanner.classList.remove('hidden');
+            if (errText) errText.innerText = 'Gagal terhubung ke server autentikasi. Periksa koneksi atau gunakan Masuk Cepat.';
+          }
+        });
+    }
+
+    function quickBypassDefaultGuruLogin() {
+      unlockWorkspaceAfterLogin({
+        username: 'andika',
+        nama: 'Andika Kurnia Rachman, S.Pd., M.Pd.',
+        role: 'Guru Utama'
+      });
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const banner = document.getElementById('toastBanner');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastMessage');
+      if (!banner || !text) return;
+      text.innerText = msg;
+      if (icon) {
+        icon.className = isError
+          ? 'fa-solid fa-circle-exclamation text-rose-400'
+          : 'fa-solid fa-circle-check text-[#C6A66B]';
+      }
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 4000);
+    }
+
     function esc(s) {
       return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
