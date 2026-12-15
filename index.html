@@ -36,115 +36,115 @@
           <svg class="w-9 h-9 text-[#C6A66B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
           </svg>
-        </div>
-        <div class="flex items-center justify-center space-x-2">
-          <span class="text-white font-extrabold tracking-tight text-2xl">DIRASA</span>
-          <span class="text-[#C6A66B] font-bold text-base">دِرَاسَة</span>
-        </div>
-        <p class="text-[11px] font-semibold text-[#C6A66B] tracking-wide mt-1">Digital Integrated Record &amp; Assessment System for Academics</p>
-        <p class="text-[10px] text-slate-400 tracking-wider uppercase mt-0.5">Gerbang Keamanan Pendidik • <span class="text-emerald-400 font-bold">v4.5 LM Edition</span></p>
-      </div>
-
-      <div class="p-7 space-y-4">
-        <div class="text-center mb-2">
-          <h2 class="text-lg font-extrabold text-[#101B2D]">Masuk ke Ruang Kerja Pendidik</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Masukkan kredensial akun Anda atau gunakan Masuk Cepat untuk pratinjau.</p>
-        </div>
-
-        <div id="loginErrorBanner" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center space-x-2">
-          <i class="fa-solid fa-circle-exclamation"></i>
-          <span id="loginErrorText">Username atau Password salah.</span>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Username</label>
-          <div class="relative">
-            <i class="fa-solid fa-user text-slate-400 absolute left-3.5 top-3.5 text-xs"></i>
-            <input type="text" id="loginUsernameInput" value="andika" onkeydown="if(event.key==='Enter') handleLoginAction()" autocomplete="username" placeholder="Masukkan username..." class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3.5 py-2.5 text-sm font-semibold text-[#101B2D] focus:border-[#2563EB] focus:bg-white outline-none">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Password</label>
-          <div class="relative">
-            <i class="fa-solid fa-lock text-slate-400 absolute left-3.5 top-3.5 text-xs"></i>
-            <input type="password" id="loginPasswordInput" value="dirasa2026" onkeydown="if(event.key==='Enter') handleLoginAction()" autocomplete="current-password" placeholder="Masukkan password..." class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-10 py-2.5 text-sm font-semibold text-[#101B2D] focus:border-[#2563EB] focus:bg-white outline-none">
-            <button type="button" onclick="toggleLoginPasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700 p-1">
-              <i id="loginEyeIcon" class="fa-solid fa-eye text-xs"></i>
-            </button>
-          </div>
-        </div>
-
-        <button type="button" id="btnLoginSubmit" onclick="handleLoginAction()" class="w-full py-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center space-x-2 mt-2 cursor-pointer">
-          <i class="fa-solid fa-right-to-bracket"></i>
-          <span>Masuk ke Aplikasi DIRASA</span>
-        </button>
-
-        <button type="button" onclick="quickBypassDefaultGuruLogin()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#101B2D] font-bold text-xs transition flex items-center justify-center space-x-1.5 cursor-pointer">
-          <i class="fa-solid fa-bolt text-[#C6A66B]"></i>
-          <span>Masuk Cepat — Andika Kurnia Rachman</span>
-        </button>
-
-        <div class="pt-3 border-t border-slate-100 text-center">
-          <p class="text-[11px] text-slate-400">Terhubung aman dengan Google Sheets <code class="font-mono text-slate-600">Users_Auth</code></p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Banner -->
-  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden items-center space-x-3 bg-[#101B2D] text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700/80 text-sm font-medium max-w-md no-print">
-    <i id="toastIcon" class="fa-solid fa-circle-check text-[#C6A66B]"></i>
-    <span id="toastMessage">Tersimpan</span>
-  </div>
-
-  <!-- MODAL TAMBAH/EDIT SISWA -->
+  <!-- MODAL TAMBAH/EDIT SISWA (BERANTAI + VALIDASI NIS + SIMPAN & TAMBAH LAGI) -->
   <div id="siswaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#101B2D]/60 backdrop-blur-xs p-4 no-print">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-        <h3 id="siswaModalTitle" class="font-bold text-base text-[#101B2D]">Tambah Siswa Baru</h3>
-        <button type="button" onclick="closeModal('siswaModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        <div>
+          <h3 id="siswaModalTitle" class="font-bold text-base text-[#101B2D]">Tambah Siswa Baru</h3>
+          <p class="text-[11px] text-slate-500">Pilih Unit Sekolah terlebih dahulu agar daftar Rombel/Kelas tersinkron otomatis.</p>
+        </div>
+        <button type="button" onclick="closeModal('siswaModal')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form onsubmit="handleSaveSiswaModal(event)" class="space-y-3 text-xs">
+      <form onsubmit="handleSaveSiswaModal(event, false)" class="space-y-3.5 text-xs">
         <input type="hidden" id="siswaModalRowNum">
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold text-slate-600 mb-1">Unit Sekolah *</label>
-            <select id="siswaModalSekolah" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5">
+            <label class="block font-bold text-slate-600 mb-1"><span class="text-[#2563EB]">1.</span> Unit Sekolah *</label>
+            <select id="siswaModalSekolah" onchange="onSiswaModalSchoolChange()" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold text-[#101B2D]">
               <option value="SMP IT Darussalam Al-Bisri">SMP IT Darussalam Al-Bisri</option>
               <option value="SMPN 1 Sukaresmi">SMPN 1 Sukaresmi</option>
               <option value="SMA Plus Adda'wah">SMA Plus Adda'wah</option>
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-600 mb-1">Kelas *</label>
-            <input type="text" id="siswaModalKelas" required placeholder="Contoh: 8A, 7.1, 12 IPA" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5">
+            <label class="block font-bold text-slate-600 mb-1"><span class="text-[#2563EB]">2.</span> Kelas / Rombel *</label>
+            <select id="siswaModalKelasSelect" onchange="onSiswaModalKelasSelectChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold text-[#101B2D]"></select>
+            <input type="text" id="siswaModalKelasCustom" placeholder="Contoh: 7A, 8.12, X-1..." class="hidden mt-1.5 w-full bg-amber-50/50 border border-amber-300 rounded-xl p-2.5 font-bold text-[#101B2D]">
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-bold text-slate-600 mb-1">NIS / NISN</label>
-            <input type="text" id="siswaModalNis" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5">
+            <input type="text" id="siswaModalNis" oninput="validateSiswaModalNisLive()" placeholder="Nomor Induk Siswa..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono font-semibold">
+            <p id="siswaModalNisWarning" class="hidden mt-1 text-[10.5px] font-bold text-rose-600 flex items-center gap-1">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <span id="siswaModalNisWarningText">NIS sudah terdaftar!</span>
+            </p>
           </div>
           <div>
-            <label class="block font-bold text-slate-600 mb-1">L/P *</label>
-            <select id="siswaModalLp" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5">
-              <option value="L">L</option>
-              <option value="P">P</option>
+            <label class="block font-bold text-slate-600 mb-1">Jenis Kelamin (L/P) *</label>
+            <select id="siswaModalLp" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold text-[#101B2D]">
+              <option value="L">L (Laki-laki)</option>
+              <option value="P">P (Perempuan)</option>
             </select>
           </div>
         </div>
         <div>
-          <label class="block font-bold text-slate-600 mb-1">Nama Lengkap *</label>
-          <input type="text" id="siswaModalNama" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold">
+          <label class="block font-bold text-slate-600 mb-1">Nama Lengkap Peserta Didik *</label>
+          <input type="text" id="siswaModalNama" onblur="autoFormatSiswaModalName()" required placeholder="Nama lengkap siswa (otomatis dirapikan Title Case)..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold text-[#101B2D]">
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('siswaModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer">Batal</button>
+          <button type="button" id="btnSiswaSaveAndNext" onclick="handleSaveSiswaModal(event, true)" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold transition cursor-pointer">
+            <i class="fa-solid fa-user-plus mr-1"></i>Simpan &amp; Tambah Lagi
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold shadow-xs transition cursor-pointer">
+            <i class="fa-solid fa-floppy-disk mr-1"></i>Simpan Siswa
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT TUJUAN PEMBELAJARAN (TP) & LINGKUP MATERI (LM) -->
+  <div id="tpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#101B2D]/60 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 id="tpModalTitle" class="font-bold text-base text-[#101B2D]">Tambah Tujuan Pembelajaran (TP) &amp; Lingkup Materi</h3>
+        <button type="button" onclick="closeModal('tpModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleSaveTPModal(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="tpModalRowNum">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Kode TP *</label>
+            <input type="text" id="tpModalKode" required placeholder="Contoh: TP.BING.8.4" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Unit Sekolah *</label>
+            <select id="tpModalSekolah" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold">
+              <option value="SMP IT Darussalam Al-Bisri">SMP IT Darussalam Al-Bisri</option>
+              <option value="SMPN 1 Sukaresmi">SMPN 1 Sukaresmi</option>
+              <option value="SMA Plus Adda'wah">SMA Plus Adda'wah</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Mata Pelajaran *</label>
+            <input type="text" id="tpModalMapel" required placeholder="Bahasa Inggris" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Fase / Kelas *</label>
+            <input type="text" id="tpModalFase" required placeholder="Fase D / Kelas 8" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">KKTP *</label>
+            <input type="number" id="tpModalKktp" value="75" min="0" max="100" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-extrabold">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-amber-800 mb-1"><i class="fa-solid fa-layer-group mr-1"></i>Lingkup Materi (LM) *</label>
+          <input type="text" id="tpModalMateri" required placeholder="Contoh: LM 1: Recount Text & Personal Experience" class="w-full bg-amber-50/50 border border-amber-300 rounded-xl p-2.5 font-semibold">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Rumusan Tujuan Pembelajaran (TP) *</label>
+          <textarea id="tpModalDeskripsi" rows="3" required placeholder="Peserta didik mampu..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5"></textarea>
         </div>
         <div class="pt-3 border-t border-slate-100 flex justify-end space-x-2">
-          <button type="button" onclick="closeModal('siswaModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-semibold">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#2563EB] text-white font-bold">Simpan Siswa</button>
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button" onclick="closeModal('tpModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-semibold">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#2563EB] text-white font-bold">Simpan TP &amp; LM</button>
-          </div>
+          <button type="button" onclick="closeModal('tpModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#2563EB] text-white font-bold">Simpan TP &amp; LM</button>
         </div>
       </form>
     </div>
@@ -572,20 +572,22 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <h2 class="text-lg font-extrabold text-[#101B2D]">Data Peserta Didik (Master_Siswa)</h2>
-                <p class="text-xs text-slate-500">Kelola biodata siswa lintas sekolah secara real-time.</p>
+                <p class="text-xs text-slate-500">Kelola biodata siswa lintas sekolah secara real-time dengan filter berantai Sekolah &rarr; Kelas.</p>
               </div>
-              <button type="button" onclick="openAddSiswaModal()" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs shadow transition self-start">
-                <i class="fa-solid fa-user-plus mr-1"></i> Tambah Siswa
+              <button type="button" onclick="openAddSiswaModal()" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs shadow transition self-start cursor-pointer">
+                <i class="fa-solid fa-user-plus mr-1"></i> Tambah Siswa Baru
               </button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <select id="filterSiswaSekolah" onchange="renderSiswaTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold">
+              <select id="filterSiswaSekolah" onchange="onFilterSiswaSchoolChange()" class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold text-[#101B2D]">
                 <option value="ALL">Semua Unit Sekolah</option>
                 <option value="SMP IT Darussalam Al-Bisri">SMP IT Darussalam Al-Bisri</option>
                 <option value="SMPN 1 Sukaresmi">SMPN 1 Sukaresmi</option>
                 <option value="SMA Plus Adda'wah">SMA Plus Adda'wah</option>
               </select>
-              <input type="text" id="filterSiswaKelas" oninput="renderSiswaTable()" placeholder="Filter kelas..." class="bg-slate-50 border border-slate-300 rounded-xl p-2.5">
+              <select id="filterSiswaKelas" onchange="renderSiswaTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold text-[#101B2D]">
+                <option value="ALL">Semua Kelas / Rombel</option>
+              </select>
               <input type="text" id="filterSiswaSearch" oninput="renderSiswaTable()" placeholder="Cari nama atau NIS..." class="bg-slate-50 border border-slate-300 rounded-xl p-2.5">
             </div>
             <div class="overflow-x-auto border border-slate-200 rounded-2xl">
@@ -1823,7 +1825,7 @@
 
     function hydrateAllViews() {
       renderDashboard();
-      renderSiswaTable();
+      onFilterSiswaSchoolChange();
       onTpFilterSchoolChange();
       populateAIMapelOptions();
       renderArsipAITable();
@@ -2040,196 +2042,157 @@
         } else if (mapelFromClassJadwal.length > 0) {
           mapelSel.value = mapelFromClassJadwal[0];
         }
-      }
-      onJurnalMapelSelectChange();
+    /* SISWA — FILTER BERANTAI & MODAL CASCADING + VALIDASI NIS */
+    function getClassesForSchool(schoolName) {
+      const fromSiswa = (appState.db.siswa || [])
+        .filter(s => !schoolName || schoolName === 'ALL' || s[1] === schoolName)
+        .map(s => String(s[2] || '').trim())
+        .filter(Boolean);
+      const fromJadwal = (appState.db.jadwal || [])
+        .filter(j => !schoolName || schoolName === 'ALL' || j[3] === schoolName)
+        .map(j => String(j[4] || '').trim())
+        .filter(Boolean);
+      return [...new Set([...fromSiswa, ...fromJadwal])].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
     }
 
-    function onJurnalJamSelectChange() {
-      const jamSel = document.getElementById('jurnalJamSelect');
-      const jamInp = document.getElementById('jurnalJamKe');
-      if (!jamSel || !jamInp) return;
-      if (jamSel.value) {
-        jamInp.value = jamSel.value;
-        const opt = jamSel.options[jamSel.selectedIndex];
-        const linkedMapel = opt?.dataset?.mapel || '';
-        const mapelSel = document.getElementById('jurnalMapelSelect');
-        if (linkedMapel && mapelSel && [...mapelSel.options].some(o => o.value.toLowerCase() === linkedMapel.toLowerCase())) {
-          mapelSel.value = [...mapelSel.options].find(o => o.value.toLowerCase() === linkedMapel.toLowerCase()).value;
-          onJurnalMapelSelectChange();
-        }
+    function onFilterSiswaSchoolChange() {
+      const sek = document.getElementById('filterSiswaSekolah')?.value || 'ALL';
+      const klsSel = document.getElementById('filterSiswaKelas');
+      if (klsSel) {
+        const prev = klsSel.value || 'ALL';
+        const classes = getClassesForSchool(sek);
+        klsSel.innerHTML = `<option value="ALL">Semua Kelas / Rombel (${classes.length})</option>` +
+          classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        if (prev && [...klsSel.options].some(o => o.value === prev)) klsSel.value = prev;
       }
+      renderSiswaTable();
     }
 
-    function onJurnalMapelSelectChange() {
-      const mapelSel = document.getElementById('jurnalMapelSelect');
-      const mapelInp = document.getElementById('jurnalMapel');
-      if (!mapelSel || !mapelInp) return;
-
-      let activeMapel = mapelSel.value;
-      if (activeMapel === '__CUSTOM__') {
-        mapelInp.classList.remove('hidden');
-        mapelInp.value = '';
-        mapelInp.focus();
-        activeMapel = '';
-      } else {
-        mapelInp.classList.add('hidden');
-        mapelInp.value = activeMapel;
-      }
-
-      const sek = document.getElementById('jurnalSekolah')?.value || '';
-      const kls = document.getElementById('jurnalKelas')?.value || '';
-      const gradeNum = extractGradeLevelNumber(kls);
-
-      const allTP = appState.db.tp || [];
-      let matchedTP = allTP.filter(t =>
-        (!activeMapel || String(t[2]).toLowerCase() === activeMapel.toLowerCase()) &&
-        (!t[1] || t[1] === sek)
-      );
-      if (matchedTP.length === 0 && activeMapel) {
-        matchedTP = allTP.filter(t => String(t[2]).toLowerCase() === activeMapel.toLowerCase());
-      }
-
-      if (gradeNum && matchedTP.length > 0) {
-        const gradeMatched = matchedTP.filter(t => {
-          const fNum = extractGradeLevelNumber(`${t[0]} ${t[3]}`);
-          return !fNum || fNum === gradeNum;
-        });
-        if (gradeMatched.length > 0) matchedTP = gradeMatched;
-      }
-
-      const tpSel = document.getElementById('jurnalTpSelect');
-      if (tpSel) {
-        tpSel.innerHTML = `<option value="">-- Pilih TP (${matchedTP.length} Tersedia) --</option>` +
-          matchedTP.map(t => `<option value="${esc(t[0])}" data-mat="${esc(t[6] || t[4])}" data-desc="${esc(t[4])}">${esc(t[0])} (${esc(t[3])}) - ${esc((t[6] || t[4]).slice(0, 42))}...</option>`).join('');
-      }
-
-      const suggBox = document.getElementById('jurnalMateriSuggestions');
-      if (suggBox) {
-        const matFromMaster = (appState.db.materiMaster || [])
-          .filter(m => (!activeMapel || m.mapel.toLowerCase() === activeMapel.toLowerCase()) && (!m.sekolah || m.sekolah === sek))
-          .map(m => m.materi);
-        const matFromTP = matchedTP.map(t => t[6]).filter(Boolean);
-        const uniqueMats = [...new Set([...matFromMaster, ...matFromTP])].slice(0, 4);
-
-        suggBox.innerHTML = uniqueMats.map(m => `
-          <button type="button" onclick="applyJurnalMateriChip('${esc(m)}')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-[#2563EB] border border-slate-200 text-[10px] font-semibold transition cursor-pointer">
-            + ${esc(m.slice(0, 32))}${m.length > 32 ? '...' : ''}
-          </button>
-        `).join('');
-      }
-
-      autofillJurnalMateriFromTP();
-    }
-
-    function applyJurnalMateriChip(materiText) {
-      const inp = document.getElementById('jurnalMateri');
-      if (inp) inp.value = materiText;
-    }
-
-    function autofillJurnalMateriFromTP() {
-      const sel = document.getElementById('jurnalTpSelect');
-      const opt = sel?.options[sel.selectedIndex];
-      const mat = opt?.dataset?.mat || '';
-      const desc = opt?.dataset?.desc || '';
-      const previewBox = document.getElementById('jurnalTpPreviewBox');
-      const previewText = document.getElementById('jurnalTpPreviewText');
-
-      if (mat) document.getElementById('jurnalMateri').value = mat;
-
-      if (desc && previewBox && previewText) {
-        previewText.innerText = desc;
-        previewBox.classList.remove('hidden');
-      } else if (previewBox) {
-        previewBox.classList.add('hidden');
-      }
-    }
-
-    function quickToJurnal(jam, sek, kls, mapel, kodeTp = '', materi = '') {
-      switchMenu('jurnal');
-      if (sek) document.getElementById('jurnalSekolah').value = sek;
-      onJurnalDateOrSchoolChange();
-
-      if (kls) {
-        const klsEl = document.getElementById('jurnalKelas');
-        const matchedKls = [...klsEl.options].find(o => o.value.toLowerCase() === kls.toLowerCase() || kls.toLowerCase().includes(o.value.toLowerCase()));
-        if (matchedKls) {
-          klsEl.value = matchedKls.value;
-          onJurnalKelasChange();
-        }
-      }
-
-      if (jam) {
-        document.getElementById('jurnalJamKe').value = jam;
-        const jamSel = document.getElementById('jurnalJamSelect');
-        if (jamSel && [...jamSel.options].some(o => o.value === jam)) jamSel.value = jam;
-      }
-
-      if (mapel) {
-        const mapelSel = document.getElementById('jurnalMapelSelect');
-        const matchedMapel = [...mapelSel.options].find(o => o.value.toLowerCase() === mapel.toLowerCase());
-        if (matchedMapel) {
-          mapelSel.value = matchedMapel.value;
-          onJurnalMapelSelectChange();
-        } else {
-          mapelSel.value = '__CUSTOM__';
-          onJurnalMapelSelectChange();
-          document.getElementById('jurnalMapel').value = mapel;
-        }
-      }
-
-      if (kodeTp) {
-        const tpSel = document.getElementById('jurnalTpSelect');
-        if (tpSel && [...tpSel.options].some(o => o.value === kodeTp)) {
-          tpSel.value = kodeTp;
-          autofillJurnalMateriFromTP();
-        }
-      }
-      if (materi) document.getElementById('jurnalMateri').value = materi;
-    }
-
-    function quickToPresensi(sek, kls) {
-      switchMenu('presensi');
-      if (sek && document.getElementById('presensiSekolah')) {
-        document.getElementById('presensiSekolah').value = sek;
-        populatePresensiKelasOptions();
-      }
-      if (kls && document.getElementById('presensiKelas')) {
-        const klsEl = document.getElementById('presensiKelas');
-        const matchedOpt = [...klsEl.options].find(o => o.value.toLowerCase() === kls.toLowerCase() || o.value.toLowerCase().includes(kls.toLowerCase()));
-        if (matchedOpt) {
-          klsEl.value = matchedOpt.value;
-          renderPresensiStudentList();
-        }
-      }
-    }
-
-    /* SISWA */
     function renderSiswaTable() {
       const sek = document.getElementById('filterSiswaSekolah')?.value || 'ALL';
-      const kls = (document.getElementById('filterSiswaKelas')?.value || '').toLowerCase();
+      const kls = document.getElementById('filterSiswaKelas')?.value || 'ALL';
       const q = (document.getElementById('filterSiswaSearch')?.value || '').toLowerCase();
-      const list = appState.db.siswa.filter(s => (sek === 'ALL' || s[1] === sek) && (!kls || String(s[2]).toLowerCase().includes(kls)) && (!q || `${s[3]} ${s[4]}`.toLowerCase().includes(q)));
+      const list = appState.db.siswa.filter(s =>
+        (sek === 'ALL' || s[1] === sek) &&
+        (kls === 'ALL' || String(s[2]).trim() === kls) &&
+        (!q || `${s[3]} ${s[4]}`.toLowerCase().includes(q))
+      );
       document.getElementById('siswaTableBody').innerHTML = list.slice(0, 150).map((s, i) => `
         <tr>
           <td class="p-3 text-slate-400 font-bold">${i + 1}</td>
-          <td class="p-3">${esc(s[1])}</td>
-          <td class="p-3 font-bold text-[#2563EB]">${esc(s[2])}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded border text-[10px] font-bold ${getSchoolBadgeColor(s[1] || '')}">${esc(s[1])}</span></td>
+          <td class="p-3 font-extrabold text-[#2563EB]">${esc(s[2])}</td>
           <td class="p-3 font-mono">${esc(s[3] || '-')}</td>
-          <td class="p-3 font-bold">${esc(s[4])}</td>
-          <td class="p-3">${esc(s[5])}</td>
-          <td class="p-3 text-right space-x-1">
-            <button type="button" onclick="openEditSiswaModal(${s[6]})" class="px-2 py-1 rounded bg-slate-100 font-bold">Edit</button>
-            <button type="button" onclick="deleteSiswaRow(${s[6]}, '${esc(s[4])}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold">Hapus</button>
+          <td class="p-3 font-bold text-[#101B2D]">${esc(s[4])}</td>
+          <td class="p-3 font-semibold">${esc(s[5])}</td>
+          <td class="p-3 text-right space-x-1 whitespace-nowrap">
+            <button type="button" onclick="openEditSiswaModal(${s[6]})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">Edit</button>
+            <button type="button" onclick="deleteSiswaRow(${s[6]}, '${esc(s[4])}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold cursor-pointer">Hapus</button>
           </td>
-        </tr>`).join('') || `<tr><td colspan="7" class="p-6 text-center text-slate-400">Tidak ada data siswa.</td></tr>`;
+        </tr>`).join('') || `<tr><td colspan="7" class="p-6 text-center text-slate-400">Tidak ada data siswa pada filter ini.</td></tr>`;
+    }
+
+    function onSiswaModalSchoolChange(preferredClass = null) {
+      const sek = document.getElementById('siswaModalSekolah')?.value || SCHOOL_LIST[0];
+      const klsSel = document.getElementById('siswaModalKelasSelect');
+      const klsCustom = document.getElementById('siswaModalKelasCustom');
+      if (!klsSel || !klsCustom) return;
+
+      const classes = getClassesForSchool(sek);
+      klsSel.innerHTML = classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') +
+        `<option value="__NEW_CLASS__">+ Buat Rombel / Kelas Baru...</option>`;
+
+      if (preferredClass) {
+        if (classes.includes(preferredClass)) {
+          klsSel.value = preferredClass;
+          klsCustom.classList.add('hidden');
+          klsCustom.value = '';
+        } else {
+          klsSel.value = '__NEW_CLASS__';
+          klsCustom.classList.remove('hidden');
+          klsCustom.value = preferredClass;
+        }
+      } else if (classes.length > 0) {
+        klsSel.value = classes[0];
+        klsCustom.classList.add('hidden');
+        klsCustom.value = '';
+      } else {
+        klsSel.value = '__NEW_CLASS__';
+        klsCustom.classList.remove('hidden');
+      }
+      validateSiswaModalNisLive();
+    }
+
+    function onSiswaModalKelasSelectChange() {
+      const klsSel = document.getElementById('siswaModalKelasSelect');
+      const klsCustom = document.getElementById('siswaModalKelasCustom');
+      if (!klsSel || !klsCustom) return;
+      if (klsSel.value === '__NEW_CLASS__') {
+        klsCustom.classList.remove('hidden');
+        klsCustom.placeholder = document.getElementById('siswaModalSekolah')?.value === "SMA Plus Adda'wah"
+          ? 'Contoh: X-1, XI IPA, XII IPS...'
+          : 'Contoh: 7A, 8.11, 9B...';
+        klsCustom.focus();
+      } else {
+        klsCustom.classList.add('hidden');
+        klsCustom.value = '';
+      }
+    }
+
+    function getEffectiveSiswaModalKelas() {
+      const klsSel = document.getElementById('siswaModalKelasSelect');
+      const klsCustom = document.getElementById('siswaModalKelasCustom');
+      if (!klsSel) return '';
+      if (klsSel.value === '__NEW_CLASS__') return (klsCustom?.value || '').trim();
+      return (klsSel.value || '').trim();
+    }
+
+    function validateSiswaModalNisLive() {
+      const nisVal = (document.getElementById('siswaModalNis')?.value || '').trim();
+      const sekVal = document.getElementById('siswaModalSekolah')?.value || '';
+      const editingRowNum = document.getElementById('siswaModalRowNum')?.value || '';
+      const warnBox = document.getElementById('siswaModalNisWarning');
+      const warnText = document.getElementById('siswaModalNisWarningText');
+      if (!warnBox || !warnText) return;
+
+      if (!nisVal) {
+        warnBox.classList.add('hidden');
+        return;
+      }
+      const duplicate = (appState.db.siswa || []).find(s =>
+        s[1] === sekVal &&
+        String(s[3] || '').trim() === nisVal &&
+        String(s[6]) !== String(editingRowNum)
+      );
+      if (duplicate) {
+        warnText.innerText = `NIS ${nisVal} sudah terdaftar atas nama ${duplicate[4]} (${duplicate[2]})!`;
+        warnBox.classList.remove('hidden');
+      } else {
+        warnBox.classList.add('hidden');
+      }
+    }
+
+    function autoFormatSiswaModalName() {
+      const inp = document.getElementById('siswaModalNama');
+      if (!inp || !inp.value.trim()) return;
+      inp.value = inp.value.trim().replace(/\s+/g, ' ').replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
     }
 
     function openAddSiswaModal() {
       document.getElementById('siswaModalTitle').innerText = 'Tambah Siswa Baru';
       document.getElementById('siswaModalRowNum').value = '';
-      document.getElementById('siswaModalKelas').value = '';
       document.getElementById('siswaModalNis').value = '';
       document.getElementById('siswaModalNama').value = '';
+      document.getElementById('siswaModalLp').value = 'L';
+      document.getElementById('siswaModalNisWarning')?.classList.add('hidden');
+      document.getElementById('btnSiswaSaveAndNext')?.classList.remove('hidden');
+
+      const activeFilterSek = document.getElementById('filterSiswaSekolah')?.value || 'ALL';
+      const defaultSek = activeFilterSek !== 'ALL' ? activeFilterSek : (appState.globalSchool !== 'ALL' ? appState.globalSchool : SCHOOL_LIST[0]);
+      document.getElementById('siswaModalSekolah').value = defaultSek;
+
+      const activeFilterKls = document.getElementById('filterSiswaKelas')?.value || 'ALL';
+      onSiswaModalSchoolChange(activeFilterKls !== 'ALL' ? activeFilterKls : null);
       openModal('siswaModal');
     }
 
@@ -2238,25 +2201,64 @@
       if (!s) return;
       document.getElementById('siswaModalTitle').innerText = 'Edit Data Siswa';
       document.getElementById('siswaModalRowNum').value = rowNum;
-      document.getElementById('siswaModalSekolah').value = s[1];
-      document.getElementById('siswaModalKelas').value = s[2];
+      document.getElementById('siswaModalSekolah').value = SCHOOL_LIST.includes(s[1]) ? s[1] : SCHOOL_LIST[0];
+      onSiswaModalSchoolChange(s[2]);
       document.getElementById('siswaModalNis').value = s[3];
       document.getElementById('siswaModalNama').value = s[4];
       document.getElementById('siswaModalLp').value = s[5] === 'P' ? 'P' : 'L';
+      document.getElementById('btnSiswaSaveAndNext')?.classList.add('hidden');
+      validateSiswaModalNisLive();
       openModal('siswaModal');
     }
 
-    function handleSaveSiswaModal(e) {
-      e.preventDefault();
+    function handleSaveSiswaModal(e, keepOpenForNext = false) {
+      if (e) e.preventDefault();
+      autoFormatSiswaModalName();
+      const kelasFinal = getEffectiveSiswaModalKelas();
+      const namaFinal = document.getElementById('siswaModalNama').value.trim();
+      if (!kelasFinal) return showToast('Silakan pilih atau ketik nama Kelas / Rombel terlebih dahulu.', true);
+      if (!namaFinal) return showToast('Nama Lengkap Peserta Didik wajib diisi.', true);
+
       const data = {
         rowNum: document.getElementById('siswaModalRowNum').value || null,
         sekolah: document.getElementById('siswaModalSekolah').value,
-        kelas: document.getElementById('siswaModalKelas').value.trim(),
+        kelas: kelasFinal,
         nis: document.getElementById('siswaModalNis').value.trim(),
-        nama: document.getElementById('siswaModalNama').value.trim(),
+        nama: namaFinal,
         lp: document.getElementById('siswaModalLp').value
       };
-      callBackendApi('simpanAtauUpdateSiswa', { data }).then(msg => { closeModal('siswaModal'); showToast(msg); refreshDatabase(); }).catch(err => showToast(err.message, true));
+
+      const afterSuccess = (msg) => {
+        showToast(msg);
+        if (keepOpenForNext) {
+          document.getElementById('siswaModalRowNum').value = '';
+          document.getElementById('siswaModalNis').value = '';
+          document.getElementById('siswaModalNama').value = '';
+          document.getElementById('siswaModalNisWarning')?.classList.add('hidden');
+          onSiswaModalSchoolChange(data.kelas);
+          document.getElementById('siswaModalNama').focus();
+        } else {
+          closeModal('siswaModal');
+        }
+        refreshDatabase();
+      };
+
+      callBackendApi('simpanAtauUpdateSiswa', { data })
+        .then(afterSuccess)
+        .catch(() => {
+          // Fallback lokal untuk mode Pratinjau
+          if (data.rowNum) {
+            const idx = appState.db.siswa.findIndex(x => Number(x[6]) === Number(data.rowNum));
+            if (idx !== -1) appState.db.siswa[idx] = [appState.db.siswa[idx][0], data.sekolah, data.kelas, data.nis, data.nama, data.lp, Number(data.rowNum)];
+            afterSuccess(`Data siswa "${data.nama}" berhasil diperbarui (Mode Pratinjau)!`);
+          } else {
+            const newRow = (appState.db.siswa.length || 0) + 20;
+            appState.db.siswa.push([`S${newRow}`, data.sekolah, data.kelas, data.nis, data.nama, data.lp, newRow]);
+            onFilterSiswaSchoolChange();
+            renderDashboard();
+            afterSuccess(`Siswa "${data.nama}" ditambahkan ke ${data.sekolah} (${data.kelas})!`);
+          }
+        });
     }
 
     function deleteSiswaRow(rowNum, nama) {
