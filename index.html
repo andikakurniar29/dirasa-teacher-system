@@ -41,7 +41,7 @@
           <span class="text-[#C6A66B] font-bold text-base">دِرَاسَة</span>
         </div>
         <p class="text-[11px] font-semibold text-[#C6A66B] tracking-wide mt-1">Digital Integrated Record &amp; Assessment System for Academics</p>
-        <p class="text-[10px] text-slate-400 tracking-wider uppercase mt-0.5">Gerbang Keamanan Pendidik • <span class="text-emerald-400 font-bold">v3.0 Fase 3</span></p>
+        <p class="text-[10px] text-slate-400 tracking-wider uppercase mt-0.5">Gerbang Keamanan Pendidik • <span class="text-emerald-400 font-bold">v4.0 Full</span></p>
       </div>
 
       <div class="p-7 space-y-4">
@@ -318,8 +318,8 @@
           <i class="fa-solid fa-right-from-bracket"></i><span class="nav-label">Keluar Sesi (Logout)</span>
         </button>
         <div class="sidebar-footer-text flex items-center justify-between text-[11px] text-slate-400 px-1">
-          <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-[#C6A66B]"></span><span>DIRASA v3.0</span></span>
-          <span class="text-slate-500">Fase 3 Active</span>
+          <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-[#C6A66B]"></span><span>DIRASA v4.0</span></span>
+          <span class="text-slate-500">Fase 4 Active</span>
         </div>
       </div>
     </aside>
@@ -575,18 +575,20 @@
           </div>
         </section>
 
-        <!-- VIEW 4: AI PERANGKAT AJAR + MEMORI ARSIP FASE 3 -->
+        <!-- VIEW 4: AI PERANGKAT AJAR + MEMORI ARSIP + FASE 4 SOAL & REMEDIAL -->
         <section id="view-ai-perangkat" class="app-view hidden space-y-6 view-animate">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-5 saas-card p-6 space-y-4">
               <div class="border-b border-slate-100 pb-3">
                 <h2 class="text-base font-extrabold text-[#101B2D]"><i class="fa-solid fa-wand-magic-sparkles text-[#C6A66B] mr-1.5"></i>Smart Teacher Copilot</h2>
-                <p class="text-xs text-slate-500">Susun ATP, Modul Ajar, &amp; Bahan Ajar/LKPD otomatis dari Master TP.</p>
+                <p class="text-xs text-slate-500">Susun ATP, Modul Ajar, LKPD, Soal STS/SAS, &amp; Program Remedial otomatis.</p>
               </div>
               <div class="grid grid-cols-3 gap-2">
-                <button type="button" data-doc="ATP" onclick="selectAIDocType('ATP')" class="ai-doc-btn p-2.5 rounded-xl border-2 border-[#2563EB] bg-blue-50 text-[#2563EB] font-bold text-xs">ATP</button>
-                <button type="button" data-doc="MODUL_AJAR" onclick="selectAIDocType('MODUL_AJAR')" class="ai-doc-btn p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-bold text-xs">Modul Ajar</button>
-                <button type="button" data-doc="BAHAN_AJAR" onclick="selectAIDocType('BAHAN_AJAR')" class="ai-doc-btn p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-bold text-xs">Bahan &amp; LKPD</button>
+                <button type="button" data-doc="ATP" onclick="selectAIDocType('ATP')" class="ai-doc-btn p-2 rounded-xl border-2 border-[#2563EB] bg-blue-50 text-[#2563EB] font-bold text-xs">ATP</button>
+                <button type="button" data-doc="MODUL_AJAR" onclick="selectAIDocType('MODUL_AJAR')" class="ai-doc-btn p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-bold text-xs">Modul Ajar</button>
+                <button type="button" data-doc="BAHAN_AJAR" onclick="selectAIDocType('BAHAN_AJAR')" class="ai-doc-btn p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-bold text-xs">Bahan &amp; LKPD</button>
+                <button type="button" data-doc="SOAL_STS_SAS" onclick="selectAIDocType('SOAL_STS_SAS')" class="ai-doc-btn p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-bold text-xs">Soal STS/SAS</button>
+                <button type="button" data-doc="PROGRAM_REMEDIAL" onclick="selectAIDocType('PROGRAM_REMEDIAL')" class="ai-doc-btn col-span-2 p-2 rounded-xl border border-slate-200 bg-amber-50/60 text-amber-800 font-bold text-xs"><i class="fa-solid fa-life-ring mr-1"></i>Program Remedial AI</button>
               </div>
               <div class="grid grid-cols-2 gap-3 text-xs">
                 <div>
@@ -661,7 +663,7 @@
             </div>
           </div>
 
-          <!-- FASE 3: TABEL PORTOFOLIO ARSIP PERANGKAT AJAR AI -->
+          <!-- TABEL PORTOFOLIO ARSIP PERANGKAT AJAR AI -->
           <div class="saas-card p-6 space-y-4 no-print">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
@@ -824,7 +826,10 @@
                 <tbody id="nilaiInputTableBody" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
-            <div class="flex justify-end">
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
+              <button type="button" onclick="launchRemedialAIFromNilai()" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs transition">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Buat Program Remedial AI
+              </button>
               <button type="button" id="btnSubmitNilai" onclick="submitNilaiData()" class="px-5 py-2.5 rounded-xl bg-[#2563EB] text-white font-bold text-xs shadow">Simpan Nilai ke Sheets</button>
             </div>
           </div>
@@ -1278,7 +1283,7 @@
             <button type="button" onclick="openEditTPModal(${t[7]})" class="px-2 py-1 rounded bg-slate-100 font-bold">Edit</button>
             <button type="button" onclick="deleteTPRow(${t[7]}, '${esc(t[0])}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold">Hapus</button>
           </td>
-        </tr>`).join('') || `<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada TP ditemukan.</td></tr>`;
+        </tr>`).join('') || `<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada Tujuan Pembelajaran.</td></tr>`;
     }
 
     function openAddTPModal() {
@@ -1286,6 +1291,8 @@
       document.getElementById('tpModalRowNum').value = '';
       document.getElementById('tpModalKode').value = '';
       document.getElementById('tpModalMapel').value = '';
+      document.getElementById('tpModalFase').value = '';
+      document.getElementById('tpModalKktp').value = appState.weights.kktp;
       document.getElementById('tpModalMateri').value = '';
       document.getElementById('tpModalDeskripsi').value = '';
       openModal('tpModal');
@@ -1297,11 +1304,11 @@
       document.getElementById('tpModalTitle').innerText = 'Edit Tujuan Pembelajaran (TP)';
       document.getElementById('tpModalRowNum').value = rowNum;
       document.getElementById('tpModalKode').value = t[0];
-      if (t[1]) document.getElementById('tpModalSekolah').value = t[1];
+      document.getElementById('tpModalSekolah').value = SCHOOL_LIST.includes(t[1]) ? t[1] : SCHOOL_LIST[0];
       document.getElementById('tpModalMapel').value = t[2];
       document.getElementById('tpModalFase').value = t[3];
       document.getElementById('tpModalDeskripsi').value = t[4];
-      document.getElementById('tpModalKktp').value = t[5] || '75';
+      document.getElementById('tpModalKktp').value = t[5] || 75;
       document.getElementById('tpModalMateri').value = t[6] || '';
       openModal('tpModal');
     }
@@ -1309,34 +1316,87 @@
     function handleSaveTPModal(e) {
       e.preventDefault();
       const rowNum = document.getElementById('tpModalRowNum').value;
-      const payload = {
+      const data = {
         kode: document.getElementById('tpModalKode').value.trim(),
         sekolah: document.getElementById('tpModalSekolah').value,
         mapel: document.getElementById('tpModalMapel').value.trim(),
         fase: document.getElementById('tpModalFase').value.trim(),
         deskripsi: document.getElementById('tpModalDeskripsi').value.trim(),
-        kktp: document.getElementById('tpModalKktp').value.trim(),
+        kktp: document.getElementById('tpModalKktp').value,
         materi: document.getElementById('tpModalMateri').value.trim()
       };
-      const req = rowNum
-        ? callBackendApi('updateMasterTPRow', { rowNum: Number(rowNum), data: payload })
-        : callBackendApi('simpanTP', { row: [payload.kode, payload.sekolah, payload.mapel, payload.fase, payload.deskripsi, payload.kktp, payload.materi] });
-      req.then(msg => { closeModal('tpModal'); showToast(msg); refreshDatabase(); }).catch(err => showToast(err.message, true));
+      if (rowNum) {
+        callBackendApi('updateMasterTPRow', { rowNum, data }).then(msg => { closeModal('tpModal'); showToast(msg); refreshDatabase(); }).catch(err => showToast(err.message, true));
+      } else {
+        const row = [data.kode, data.sekolah, data.mapel, data.fase, data.deskripsi, data.kktp, data.materi];
+        callBackendApi('simpanTP', { row }).then(msg => { closeModal('tpModal'); showToast(msg); refreshDatabase(); }).catch(err => showToast(err.message, true));
+      }
     }
 
     function deleteTPRow(rowNum, kode) {
-      if (!confirm(`Hapus TP "${kode}"?`)) return;
+      if (!confirm(`Hapus Tujuan Pembelajaran "${kode}"?`)) return;
       callBackendApi('hapusMasterTPRow', { rowNum, expectedKode: kode }).then(msg => { showToast(msg); refreshDatabase(); }).catch(err => showToast(err.message, true));
     }
 
-    /* AI PERANGKAT AJAR + FASE 3 MEMORI ARSIP */
+    /* AI PERANGKAT AJAR + MEMORI ARSIP + FASE 4 SOAL & REMEDIAL */
     function selectAIDocType(doc) {
       appState.aiDocType = doc;
       document.querySelectorAll('.ai-doc-btn').forEach(b => {
-        b.className = b.dataset.doc === doc
-          ? 'ai-doc-btn p-2.5 rounded-xl border-2 border-[#2563EB] bg-blue-50 text-[#2563EB] font-bold text-xs'
-          : 'ai-doc-btn p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-bold text-xs';
+        const isActive = b.dataset.doc === doc;
+        const spanClass = b.dataset.doc === 'PROGRAM_REMEDIAL' ? ' col-span-2' : '';
+        b.className = isActive
+          ? `ai-doc-btn${spanClass} p-2 rounded-xl border-2 border-[#2563EB] bg-blue-50 text-[#2563EB] font-bold text-xs`
+          : `ai-doc-btn${spanClass} p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-bold text-xs`;
       });
+      if (doc === 'PROGRAM_REMEDIAL') {
+        injectRemedialDataContextToAI();
+      }
+    }
+
+    function injectRemedialDataContextToAI() {
+      const sek = document.getElementById('aiSekolahSelect')?.value || '';
+      const mp = document.getElementById('aiMapelSelect')?.value || '';
+      const remedialRecords = (appState.db.nilai || []).filter(n =>
+        (!sek || n[0] === sek) &&
+        (!mp || String(n[2]).toLowerCase() === mp.toLowerCase()) &&
+        (Number(n[9] || 0) < appState.weights.kktp || String(n[10]).toLowerCase().includes('belum'))
+      );
+      const countBelum = remedialRecords.length;
+      const sampleClasses = [...new Set(remedialRecords.map(r => r[1]).filter(Boolean))].join(', ');
+      const currentText = document.getElementById('aiTpMateriText').value.trim();
+      const infoLine = `\n\n[Konteks Analisis Ketuntasan DIRASA: Terdapat ${countBelum} siswa belum mencapai KKTP (${appState.weights.kktp}) pada mapel ${mp}${sampleClasses ? ' di kelas ' + sampleClasses : ''}. Susunlah materi penyederhanaan & soal latihan remedial yang terarah.]`;
+      if (!currentText.includes('[Konteks Analisis Ketuntasan DIRASA')) {
+        document.getElementById('aiTpMateriText').value = currentText + infoLine;
+      }
+      showToast(`Konteks remedial (${countBelum} siswa belum tuntas) dimuat otomatis!`);
+    }
+
+    function launchRemedialAIFromNilai() {
+      const sek = document.getElementById('nilaiSekolah')?.value || '';
+      const kls = document.getElementById('nilaiKelas')?.value || '';
+      const mp = document.getElementById('nilaiMapel')?.value || '';
+
+      let belowCount = 0;
+      document.querySelectorAll('#nilaiInputTableBody tr[data-nama]').forEach(tr => {
+        const fin = Number(tr.querySelector('.n-fin')?.innerText || 0);
+        if (fin > 0 && fin < appState.weights.kktp) belowCount++;
+      });
+
+      switchMenu('ai-perangkat');
+      if (sek && document.getElementById('aiSekolahSelect')) document.getElementById('aiSekolahSelect').value = sek;
+      if (kls && document.getElementById('aiKelasInput')) document.getElementById('aiKelasInput').value = `Kelas ${kls}`;
+      if (mp && document.getElementById('aiMapelSelect')) {
+        const sel = document.getElementById('aiMapelSelect');
+        if (![...sel.options].some(o => o.value.toLowerCase() === mp.toLowerCase())) {
+          sel.innerHTML += `<option value="${esc(mp)}">${esc(mp)}</option>`;
+        }
+        sel.value = [...sel.options].find(o => o.value.toLowerCase() === mp.toLowerCase())?.value || mp;
+        populateAITPSelection();
+      }
+      selectAIDocType('PROGRAM_REMEDIAL');
+      if (belowCount > 0) {
+        showToast(`Ditemukan ${belowCount} siswa di bawah KKTP pada kelas ${kls}. Klik Generate untuk membuat modul remedial!`);
+      }
     }
 
     function populateAIMapelOptions() {
