@@ -741,23 +741,100 @@
           </div>
         </section>
 
-        <!-- VIEW 5: JADWAL MENGAJAR -->
+        <!-- VIEW 5: JADWAL MENGAJAR (INFORMATIF + MULTI-FILTER + VIEW MODE) -->
         <section id="view-jadwal" class="app-view hidden space-y-6 view-animate">
-          <div class="saas-card p-6 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <!-- KPI Ringkasan Jadwal -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="saas-card p-4 flex items-center justify-between">
+              <div>
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Sesi / Minggu</p>
+                <p id="jadwalKpiTotal" class="text-2xl font-extrabold text-[#101B2D] mt-1">0 Sesi</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center"><i class="fa-solid fa-clock"></i></div>
+            </div>
+            <div class="saas-card p-4 flex items-center justify-between">
+              <div>
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Jadwal Hari Ini</p>
+                <p id="jadwalKpiToday" class="text-2xl font-extrabold text-emerald-600 mt-1">0 Sesi</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-calendar-check"></i></div>
+            </div>
+            <div class="saas-card p-4 flex items-center justify-between">
+              <div>
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Rombel / Kelas</p>
+                <p id="jadwalKpiClasses" class="text-2xl font-extrabold text-[#101B2D] mt-1">0 Kelas</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-chalkboard-user"></i></div>
+            </div>
+            <div class="saas-card p-4 flex items-center justify-between">
+              <div>
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Satuan Pendidikan</p>
+                <p id="jadwalKpiSchools" class="text-2xl font-extrabold text-[#101B2D] mt-1">0 Unit</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-slate-100 text-[#101B2D] flex items-center justify-center"><i class="fa-solid fa-school"></i></div>
+            </div>
+          </div>
+
+          <div class="saas-card p-6 space-y-5">
+            <!-- Header & Tombol Aksi -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <h2 class="text-lg font-extrabold text-[#101B2D]">Jadwal Mengajar Mingguan (Master_Jadwal)</h2>
-                <p class="text-xs text-slate-500">Daftar jadwal tatap muka lintas 3 satuan pendidikan.</p>
+                <p class="text-xs text-slate-500">Filter berdasarkan hari, satuan pendidikan, atau mata pelajaran, serta akses langsung ke Presensi &amp; Jurnal KBM.</p>
               </div>
-              <button type="button" onclick="openModal('addJadwalModal')" class="px-4 py-2 rounded-xl bg-[#2563EB] text-white font-bold text-xs shadow">
-                + Tambah Jadwal
-              </button>
+              <div class="flex items-center gap-2 self-start sm:self-auto">
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+                  <button type="button" id="btnJadwalModeCards" onclick="setJadwalViewMode('cards')" class="px-3 py-1.5 rounded-lg bg-white text-[#101B2D] shadow-xs transition cursor-pointer">
+                    <i class="fa-solid fa-grip mr-1"></i>Per Hari
+                  </button>
+                  <button type="button" id="btnJadwalModeTable" onclick="setJadwalViewMode('table')" class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-[#101B2D] transition cursor-pointer">
+                    <i class="fa-solid fa-table-list mr-1"></i>Tabel
+                  </button>
+                </div>
+                <button type="button" onclick="openModal('addJadwalModal')" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs shadow transition cursor-pointer">
+                  <i class="fa-solid fa-plus mr-1"></i>Tambah Jadwal
+                </button>
+              </div>
             </div>
-            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+
+            <!-- Baris Filter Multi-Dimensi -->
+            <div class="space-y-3">
+              <!-- Pill Filter Hari -->
+              <div id="jadwalDayFilterPills" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+
+              <!-- Filter Dropdown Sekolah, Mapel, & Pencarian -->
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                <select id="filterJadwalSekolah" onchange="renderJadwalView()" class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold">
+                  <option value="ALL">Semua Unit Sekolah</option>
+                  <option value="SMP IT Darussalam Al-Bisri">SMP IT Darussalam Al-Bisri</option>
+                  <option value="SMPN 1 Sukaresmi">SMPN 1 Sukaresmi</option>
+                  <option value="SMA Plus Adda'wah">SMA Plus Adda'wah</option>
+                </select>
+                <select id="filterJadwalMapel" onchange="renderJadwalView()" class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold">
+                  <option value="ALL">Semua Mata Pelajaran</option>
+                </select>
+                <input type="text" id="filterJadwalSearch" oninput="renderJadwalView()" placeholder="Cari kelas, jam, atau catatan..." class="bg-slate-50 border border-slate-300 rounded-xl p-2.5">
+                <button type="button" onclick="resetJadwalFilters()" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition cursor-pointer">
+                  <i class="fa-solid fa-filter-circle-xmark mr-1"></i>Reset Filter
+                </button>
+              </div>
+            </div>
+
+            <!-- Kontainer Mode Kartu Per Hari -->
+            <div id="jadwalCardsContainer" class="space-y-5"></div>
+
+            <!-- Kontainer Mode Tabel -->
+            <div id="jadwalTableContainer" class="hidden overflow-x-auto border border-slate-200 rounded-2xl">
               <table class="w-full text-left border-collapse text-xs">
                 <thead class="bg-[#101B2D] text-[#C6A66B]">
                   <tr>
-                    <th class="p-3">Hari</th><th class="p-3">Jam Ke</th><th class="p-3">Waktu</th><th class="p-3">Unit Sekolah</th><th class="p-3">Kelas</th><th class="p-3">Mata Pelajaran</th><th class="p-3 text-right">Aksi</th>
+                    <th class="p-3">Hari</th>
+                    <th class="p-3">Jam &amp; Waktu</th>
+                    <th class="p-3">Unit Sekolah</th>
+                    <th class="p-3">Kelas</th>
+                    <th class="p-3">Mata Pelajaran</th>
+                    <th class="p-3">Keterangan</th>
+                    <th class="p-3 text-right">Aksi Cepat</th>
                   </tr>
                 </thead>
                 <tbody id="jadwalTableBody" class="divide-y divide-slate-100"></tbody>
@@ -1009,6 +1086,8 @@
       activeMenu: 'dashboard',
       globalSchool: 'ALL',
       aiDocType: 'ATP',
+      jadwalFilterDay: 'ALL',
+      jadwalViewMode: 'cards',
       weights: { tp: 50, sts: 25, sas: 25, kktp: 75 },
       db: { siswa: [], tp: [], mapelMaster: [], materiMaster: [], jadwal: [], absensi: [], jurnal: [], nilai: [], arsipAI: [] }
     };
@@ -1080,7 +1159,6 @@
             btn.disabled = false;
             btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Masuk ke Aplikasi DIRASA</span>';
           }
-          // Fallback lokal jika koneksi API sedang sibuk/offline untuk akun default
           if (username.toLowerCase() === 'andika' && password === 'dirasa2026') {
             unlockWorkspaceAfterLogin({
               username: 'andika',
@@ -1145,7 +1223,6 @@
       if (!user) return 'Pendidik';
       const rawName = String(user.nama || user.username || '').trim();
       if (!rawName) return 'Pendidik';
-      // Ambil nama inti sebelum gelar (misal: "Andika Kurnia Rachman, S.Pd., M.Pd." -> "Andika Kurnia Rachman")
       const mainName = rawName.split(',')[0].trim();
       return mainName || rawName;
     }
@@ -1263,8 +1340,12 @@
 
     function handleGlobalSchoolChange() {
       appState.globalSchool = document.getElementById('globalSchoolSelect')?.value || 'ALL';
+      ['filterSiswaSekolah', 'filterJadwalSekolah'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = appState.globalSchool;
+      });
       if (appState.globalSchool !== 'ALL') {
-        ['filterSiswaSekolah', 'aiSekolahSelect', 'presensiSekolah', 'jurnalSekolah', 'nilaiSekolah'].forEach(id => {
+        ['aiSekolahSelect', 'presensiSekolah', 'jurnalSekolah', 'nilaiSekolah'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.value = appState.globalSchool;
         });
@@ -1279,7 +1360,8 @@
       renderMasterTPTable();
       populateAIMapelOptions();
       renderArsipAITable();
-      renderJadwalTable();
+      populateJadwalFilters();
+      renderJadwalView();
       populatePresensiKelasOptions();
       populateJurnalDropdowns();
       renderJurnalHistoryTable();
@@ -1362,6 +1444,22 @@
       if (mapel) document.getElementById('jurnalMapel').value = mapel;
       if (kodeTp) document.getElementById('jurnalTpSelect').value = kodeTp;
       if (materi) document.getElementById('jurnalMateri').value = materi;
+    }
+
+    function quickToPresensi(sek, kls) {
+      switchMenu('presensi');
+      if (sek && document.getElementById('presensiSekolah')) {
+        document.getElementById('presensiSekolah').value = sek;
+        populatePresensiKelasOptions();
+      }
+      if (kls && document.getElementById('presensiKelas')) {
+        const klsEl = document.getElementById('presensiKelas');
+        const matchedOpt = [...klsEl.options].find(o => o.value.toLowerCase() === kls.toLowerCase() || o.value.toLowerCase().includes(kls.toLowerCase()));
+        if (matchedOpt) {
+          klsEl.value = matchedOpt.value;
+          renderPresensiStudentList();
+        }
+      }
     }
 
     /* SISWA */
@@ -1726,14 +1824,201 @@
       a.click();
     }
 
-    /* JADWAL */
-    function renderJadwalTable() {
-      document.getElementById('jadwalTableBody').innerHTML = appState.db.jadwal.map(j => `
-        <tr>
-          <td class="p-3 font-bold">${esc(j[0])}</td><td class="p-3">${esc(j[1])}</td><td class="p-3">${esc(j[2])}</td>
-          <td class="p-3">${esc(j[3])}</td><td class="p-3 font-bold text-[#2563EB]">${esc(j[4])}</td><td class="p-3 font-bold">${esc(j[5])}</td>
-          <td class="p-3 text-right"><button type="button" onclick="deleteJadwalRow(${j[7]})" class="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold">Hapus</button></td>
-        </tr>`).join('') || `<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada jadwal.</td></tr>`;
+    /* JADWAL MENGAJAR (INFORMATIF + MULTI-FILTER + VIEW MODE) */
+    const DAY_ORDER = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
+    function getTodayDayNameID() {
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      return days[new Date().getDay()];
+    }
+
+    function populateJadwalFilters() {
+      const mapelSel = document.getElementById('filterJadwalMapel');
+      if (!mapelSel) return;
+      const prevVal = mapelSel.value || 'ALL';
+      const mapels = [...new Set((appState.db.jadwal || []).map(j => j[5]).filter(Boolean))];
+      mapelSel.innerHTML = `<option value="ALL">Semua Mata Pelajaran (${mapels.length})</option>` +
+        mapels.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+      if ([...mapelSel.options].some(o => o.value === prevVal)) mapelSel.value = prevVal;
+    }
+
+    function setJadwalDayFilter(dayVal) {
+      appState.jadwalFilterDay = dayVal;
+      renderJadwalView();
+    }
+
+    function setJadwalViewMode(mode) {
+      appState.jadwalViewMode = mode;
+      const btnCards = document.getElementById('btnJadwalModeCards');
+      const btnTable = document.getElementById('btnJadwalModeTable');
+      const cardsBox = document.getElementById('jadwalCardsContainer');
+      const tableBox = document.getElementById('jadwalTableContainer');
+      if (mode === 'cards') {
+        if (btnCards) btnCards.className = 'px-3 py-1.5 rounded-lg bg-white text-[#101B2D] shadow-xs transition cursor-pointer';
+        if (btnTable) btnTable.className = 'px-3 py-1.5 rounded-lg text-slate-500 hover:text-[#101B2D] transition cursor-pointer';
+        if (cardsBox) cardsBox.classList.remove('hidden');
+        if (tableBox) tableBox.classList.add('hidden');
+      } else {
+        if (btnTable) btnTable.className = 'px-3 py-1.5 rounded-lg bg-white text-[#101B2D] shadow-xs transition cursor-pointer';
+        if (btnCards) btnCards.className = 'px-3 py-1.5 rounded-lg text-slate-500 hover:text-[#101B2D] transition cursor-pointer';
+        if (tableBox) tableBox.classList.remove('hidden');
+        if (cardsBox) cardsBox.classList.add('hidden');
+      }
+      renderJadwalView();
+    }
+
+    function resetJadwalFilters() {
+      appState.jadwalFilterDay = 'ALL';
+      if (document.getElementById('filterJadwalSekolah')) document.getElementById('filterJadwalSekolah').value = 'ALL';
+      if (document.getElementById('filterJadwalMapel')) document.getElementById('filterJadwalMapel').value = 'ALL';
+      if (document.getElementById('filterJadwalSearch')) document.getElementById('filterJadwalSearch').value = '';
+      renderJadwalView();
+    }
+
+    function getSchoolBadgeColor(schoolName) {
+      if (schoolName.includes('Darussalam')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (schoolName.includes('Sukaresmi')) return 'bg-blue-50 text-[#2563EB] border-blue-200';
+      return 'bg-amber-50 text-amber-800 border-amber-200';
+    }
+
+    function renderJadwalView() {
+      const allJadwal = appState.db.jadwal || [];
+      const todayName = getTodayDayNameID();
+
+      // Update KPI Cards
+      const todaySessions = allJadwal.filter(j => String(j[0]).toLowerCase() === todayName.toLowerCase());
+      const uniqueClasses = new Set(allJadwal.map(j => `${j[3]}_${j[4]}`));
+      const uniqueSchools = new Set(allJadwal.map(j => j[3]).filter(Boolean));
+      if (document.getElementById('jadwalKpiTotal')) document.getElementById('jadwalKpiTotal').innerText = `${allJadwal.length} Sesi`;
+      if (document.getElementById('jadwalKpiToday')) document.getElementById('jadwalKpiToday').innerText = `${todaySessions.length} Sesi (${todayName})`;
+      if (document.getElementById('jadwalKpiClasses')) document.getElementById('jadwalKpiClasses').innerText = `${uniqueClasses.size} Kelas`;
+      if (document.getElementById('jadwalKpiSchools')) document.getElementById('jadwalKpiSchools').innerText = `${uniqueSchools.size} Unit`;
+
+      // Render Day Filter Pills
+      const pillsBox = document.getElementById('jadwalDayFilterPills');
+      if (pillsBox) {
+        const dayOptions = [
+          { key: 'ALL', label: 'Semua Hari', count: allJadwal.length },
+          { key: 'TODAY', label: `Hari Ini (${todayName})`, count: todaySessions.length },
+          ...['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'].map(d => ({
+            key: d,
+            label: d,
+            count: allJadwal.filter(j => String(j[0]).toLowerCase() === d.toLowerCase()).length
+          }))
+        ];
+        pillsBox.innerHTML = dayOptions.map(opt => {
+          const active = appState.jadwalFilterDay === opt.key;
+          const cls = active
+            ? 'px-3 py-1.5 rounded-xl bg-[#101B2D] text-[#C6A66B] font-extrabold shadow-xs transition cursor-pointer'
+            : 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition cursor-pointer';
+          return `<button type="button" onclick="setJadwalDayFilter('${opt.key}')" class="${cls}">
+            ${esc(opt.label)} <span class="ml-1 opacity-75">(${opt.count})</span>
+          </button>`;
+        }).join('');
+      }
+
+      // Filter Data
+      const sekFilter = document.getElementById('filterJadwalSekolah')?.value || 'ALL';
+      const mapelFilter = document.getElementById('filterJadwalMapel')?.value || 'ALL';
+      const qFilter = (document.getElementById('filterJadwalSearch')?.value || '').toLowerCase();
+
+      const filtered = allJadwal.filter(j => {
+        const dayStr = String(j[0] || '');
+        if (appState.jadwalFilterDay === 'TODAY' && dayStr.toLowerCase() !== todayName.toLowerCase()) return false;
+        if (appState.jadwalFilterDay !== 'ALL' && appState.jadwalFilterDay !== 'TODAY' && dayStr.toLowerCase() !== appState.jadwalFilterDay.toLowerCase()) return false;
+        if (sekFilter !== 'ALL' && j[3] !== sekFilter) return false;
+        if (mapelFilter !== 'ALL' && j[5] !== mapelFilter) return false;
+        if (qFilter && !`${j[0]} ${j[1]} ${j[2]} ${j[3]} ${j[4]} ${j[5]} ${j[6]}`.toLowerCase().includes(qFilter)) return false;
+        return true;
+      });
+
+      // Render Mode Kartu Per Hari
+      const cardsBox = document.getElementById('jadwalCardsContainer');
+      if (cardsBox) {
+        if (filtered.length === 0) {
+          cardsBox.innerHTML = `<div class="p-8 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-slate-500 text-xs">
+            <i class="fa-solid fa-calendar-xmark text-2xl text-slate-400 mb-2"></i>
+            <p class="font-bold">Tidak ada sesi jadwal yang cocok dengan filter saat ini.</p>
+          </div>`;
+        } else {
+          const daysPresent = DAY_ORDER.filter(d => filtered.some(j => String(j[0]).toLowerCase() === d.toLowerCase()));
+          const extraDays = [...new Set(filtered.map(j => j[0]).filter(d => !DAY_ORDER.some(o => o.toLowerCase() === String(d).toLowerCase())))];
+          const orderedGroups = [...daysPresent, ...extraDays];
+
+          cardsBox.innerHTML = orderedGroups.map(dayName => {
+            const items = filtered.filter(j => String(j[0]).toLowerCase() === String(dayName).toLowerCase());
+            const isToday = String(dayName).toLowerCase() === todayName.toLowerCase();
+            return `
+              <div class="rounded-2xl border ${isToday ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/50'} p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-2">
+                    <span class="px-3 py-1 rounded-xl ${isToday ? 'bg-emerald-600 text-white' : 'bg-[#101B2D] text-[#C6A66B]'} font-extrabold text-xs">${esc(dayName)}</span>
+                    ${isToday ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-[10px] uppercase tracking-wider">Hari Ini</span>' : ''}
+                  </div>
+                  <span class="text-xs font-bold text-slate-500">${items.length} Sesi Mengajar</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                  ${items.map(j => `
+                    <div class="bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs flex flex-col justify-between space-y-3 hover:border-[#2563EB]/40 transition">
+                      <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="inline-flex items-center space-x-1.5 text-[11px] font-extrabold text-[#2563EB] bg-blue-50 px-2.5 py-1 rounded-lg">
+                            <i class="fa-regular fa-clock"></i>
+                            <span>Jam ${esc(j[1])} • ${esc(j[2])}</span>
+                          </span>
+                          <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${getSchoolBadgeColor(j[3])}">${esc(j[3])}</span>
+                        </div>
+                        <div>
+                          <h4 class="text-sm font-extrabold text-[#101B2D]">${esc(j[5])}</h4>
+                          <p class="text-xs font-semibold text-slate-600">Kelas / Rombel: <span class="text-[#101B2D] font-extrabold">${esc(j[4])}</span> ${j[6] ? `<span class="text-slate-400">• ${esc(j[6])}</span>` : ''}</p>
+                        </div>
+                      </div>
+                      <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-1.5 text-[11px]">
+                        <div class="flex items-center gap-1.5">
+                          <button type="button" onclick="quickToPresensi('${esc(j[3])}','${esc(j[4])}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-clipboard-user mr-1"></i>Presensi
+                          </button>
+                          <button type="button" onclick="quickToJurnal('${esc(j[1])}','${esc(j[3])}','${esc(j[4])}','${esc(j[5])}')" class="px-2.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-book-open mr-1"></i>Jurnal
+                          </button>
+                        </div>
+                        <button type="button" onclick="deleteJadwalRow(${j[7]})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Hapus Jadwal">
+                          <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Render Mode Tabel
+      const tbody = document.getElementById('jadwalTableBody');
+      if (tbody) {
+        tbody.innerHTML = filtered.map(j => {
+          const isToday = String(j[0]).toLowerCase() === todayName.toLowerCase();
+          return `
+            <tr class="${isToday ? 'bg-emerald-50/30' : ''}">
+              <td class="p-3 font-extrabold">
+                ${esc(j[0])}
+                ${isToday ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[9px] font-extrabold uppercase">Hari Ini</span>' : ''}
+              </td>
+              <td class="p-3"><span class="font-bold text-[#2563EB]">Jam ${esc(j[1])}</span><div class="text-[11px] text-slate-500">${esc(j[2])}</div></td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded border text-[10px] font-bold ${getSchoolBadgeColor(j[3])}">${esc(j[3])}</span></td>
+              <td class="p-3 font-extrabold text-[#101B2D]">${esc(j[4])}</td>
+              <td class="p-3 font-bold">${esc(j[5])}</td>
+              <td class="p-3 text-slate-500">${esc(j[6] || '-')}</td>
+              <td class="p-3 text-right space-x-1 whitespace-nowrap">
+                <button type="button" onclick="quickToPresensi('${esc(j[3])}','${esc(j[4])}')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 font-bold">Presensi</button>
+                <button type="button" onclick="quickToJurnal('${esc(j[1])}','${esc(j[3])}','${esc(j[4])}','${esc(j[5])}')" class="px-2 py-1 rounded bg-blue-50 text-[#2563EB] font-bold">Jurnal</button>
+                <button type="button" onclick="deleteJadwalRow(${j[7]})" class="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold">Hapus</button>
+              </td>
+            </tr>`;
+        }).join('') || `<tr><td colspan="7" class="p-6 text-center text-slate-400">Tidak ada sesi jadwal sesuai filter.</td></tr>`;
+      }
     }
 
     function handleAddJadwalModal(e) {
