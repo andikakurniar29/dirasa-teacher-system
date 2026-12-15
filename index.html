@@ -351,10 +351,10 @@
           </button>
 
           <div class="flex items-center space-x-2.5 pl-2 border-l border-slate-200">
-            <div class="w-9 h-9 rounded-xl bg-[#101B2D] text-[#C6A66B] font-bold text-xs flex items-center justify-center border border-[#C6A66B]/30">AK</div>
+            <div id="topbarUserAvatar" class="w-9 h-9 rounded-xl bg-[#101B2D] text-[#C6A66B] font-bold text-xs flex items-center justify-center border border-[#C6A66B]/30">AK</div>
             <div class="hidden md:block leading-tight max-w-[205px]">
               <p id="topbarUserName" class="text-xs font-bold text-[#101B2D] truncate">Andika Kurnia Rachman, S.Pd., M.Pd.</p>
-              <p class="text-[10px] text-slate-500 font-medium truncate">TA 2026/2027 • Sem. Ganjil</p>
+              <p id="topbarUserRoleBadge" class="text-[10px] text-slate-500 font-medium truncate">TA 2026/2027 • Sem. Ganjil</p>
             </div>
             <button type="button" onclick="logoutSession()" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Keluar Sesi">
               <i class="fa-solid fa-right-from-bracket text-sm"></i>
@@ -367,8 +367,8 @@
 
         <!-- VIEW 1: DASHBOARD -->
         <section id="view-dashboard" class="app-view space-y-6 view-animate">
-          <div class="relative overflow-hidden rounded-2xl bg-[#101B2D] text-white p-6 sm:p-8 shadow-md border border-[#1E293B]">
-            <svg class="absolute inset-0 w-full h-full opacity-[0.06] pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#101B2D] via-[#132238] to-[#0B1322] text-white p-6 sm:p-8 lg:p-9 shadow-lg border border-[#1E293B]">
+            <svg class="absolute inset-0 w-full h-full opacity-[0.05] pointer-events-none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <pattern id="islamicGeo" width="60" height="60" patternUnits="userSpaceOnUse">
                   <path d="M30 0 L38 22 L60 30 L38 38 L30 60 L22 38 L0 30 L22 22 Z" fill="none" stroke="#C6A66B" stroke-width="1"/>
@@ -377,39 +377,90 @@
               </defs>
               <rect width="100%" height="100%" fill="url(#islamicGeo)"/>
             </svg>
+            <div class="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[#C6A66B]/10 blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-20 -bottom-24 w-64 h-64 rounded-full bg-[#2563EB]/15 blur-3xl pointer-events-none"></div>
 
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div class="max-w-2xl">
-                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#1E293B] border border-[#C6A66B]/30 text-[#C6A66B] text-[11px] font-semibold mb-3">
-                  <span>دِرَاسَة</span><span>•</span><span>Digital Integrated Record &amp; Assessment System for Academics</span>
+            <div class="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-7 items-center">
+              <!-- Kolom Kiri: Sapaan Dinamis & Konteks Unit Sekolah -->
+              <div class="xl:col-span-7 space-y-3.5">
+                <div class="inline-flex items-center space-x-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.06] backdrop-blur-xs border border-[#C6A66B]/30 text-[#C6A66B] text-[11px] font-semibold">
+                  <span class="font-bold text-xs">دِرَاسَة</span>
+                  <span class="opacity-40">•</span>
+                  <span class="tracking-wide">Digital Integrated Record &amp; Assessment System</span>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
-                  <span id="timeGreetingText">Selamat Pagi</span>, <span class="text-[#C6A66B]">Pak Andika</span>
-                </h1>
-                <p class="text-slate-300 text-xs sm:text-sm mt-2 leading-relaxed">
-                  Pusat kendali administrasi pembelajaran terintegrasi untuk <strong class="text-white">SMP IT Darussalam Al-Bisri</strong>, <strong class="text-white">SMPN 1 Sukaresmi</strong>, dan <strong class="text-white">SMA Plus Adda'wah</strong>.
-                </p>
+
+                <div>
+                  <h1 class="text-2xl sm:text-3xl lg:text-[32px] font-extrabold tracking-tight leading-tight">
+                    <span id="timeGreetingText">Selamat Malam</span>, <span id="dashboardUserGreetingName" class="text-[#C6A66B]">Andika Kurnia Rachman</span>
+                  </h1>
+                  <p id="dashboardSchoolScopeText" class="text-slate-300 text-xs sm:text-sm mt-2.5 leading-relaxed max-w-2xl">
+                    Pusat kendali administrasi pembelajaran terintegrasi untuk <strong class="text-white font-semibold">SMP IT Darussalam Al-Bisri</strong>, <strong class="text-white font-semibold">SMPN 1 Sukaresmi</strong>, dan <strong class="text-white font-semibold">SMA Plus Adda'wah</strong>.
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-slate-300">
+                  <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10">
+                    <i class="fa-solid fa-user-tie text-[#C6A66B]"></i>
+                    <span id="dashboardUserRolePill">Guru Utama</span>
+                  </span>
+                  <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10">
+                    <i class="fa-solid fa-building-columns text-[#C6A66B]"></i>
+                    <span id="dashboardActiveUnitPill">Semua Sekolah (3 Unit)</span>
+                  </span>
+                </div>
               </div>
 
-              <div class="flex flex-wrap gap-2.5 flex-shrink-0">
-                <button type="button" onclick="switchMenu('jadwal')" class="bg-[#C6A66B] hover:bg-amber-500 text-[#101B2D] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow transition flex items-center space-x-2">
-                  <i class="fa-solid fa-calendar-days"></i><span>Jadwal Saya</span>
-                </button>
-                <button type="button" onclick="switchMenu('presensi')" class="bg-[#2563EB] hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm shadow transition flex items-center space-x-2">
-                  <i class="fa-solid fa-clipboard-check"></i><span>Presensi</span>
-                </button>
-                <button type="button" onclick="switchMenu('jurnal')" class="bg-white/10 hover:bg-white/15 border border-white/20 text-white px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition flex items-center space-x-2">
-                  <i class="fa-solid fa-book-open text-[#C6A66B]"></i><span>Jurnal</span>
-                </button>
-                <button type="button" onclick="switchMenu('nilai')" class="bg-white/10 hover:bg-white/15 border border-white/20 text-white px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition flex items-center space-x-2">
-                  <i class="fa-solid fa-award text-[#C6A66B]"></i><span>Penilaian</span>
-                </button>
-                <button type="button" onclick="switchMenu('tp')" class="bg-white/10 hover:bg-white/15 border border-white/20 text-white px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition flex items-center space-x-2">
-                  <i class="fa-solid fa-bullseye text-[#C6A66B]"></i><span>Master TP</span>
-                </button>
-                <button type="button" onclick="switchMenu('ai-perangkat')" class="bg-gradient-to-r from-[#2563EB] to-indigo-600 hover:from-blue-600 hover:to-indigo-700 border border-blue-400/30 text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow transition flex items-center space-x-2">
-                  <i class="fa-solid fa-wand-magic-sparkles text-[#C6A66B]"></i><span>AI Perangkat Ajar</span>
-                </button>
+              <!-- Kolom Kanan: Panel Grid 3x2 Tombol Akses Cepat -->
+              <div class="xl:col-span-5">
+                <div class="p-3.5 rounded-2xl bg-white/[0.04] backdrop-blur-xs border border-white/10 shadow-inner">
+                  <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-1 mb-2.5 flex items-center justify-between">
+                    <span>Akses Cepat Modul</span>
+                    <span class="text-[#C6A66B]">6 Layanan Utama</span>
+                  </p>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <button type="button" onclick="switchMenu('jadwal')" class="group flex flex-col items-start justify-between p-3 rounded-xl bg-gradient-to-br from-[#C6A66B] to-[#B59254] hover:brightness-105 text-[#101B2D] shadow-sm transition cursor-pointer">
+                      <div class="w-8 h-8 rounded-lg bg-[#101B2D]/15 flex items-center justify-center mb-2">
+                        <i class="fa-solid fa-calendar-days text-sm"></i>
+                      </div>
+                      <span class="font-extrabold text-xs tracking-tight">Jadwal Saya</span>
+                    </button>
+
+                    <button type="button" onclick="switchMenu('presensi')" class="group flex flex-col items-start justify-between p-3 rounded-xl bg-[#2563EB] hover:bg-blue-600 text-white shadow-sm transition cursor-pointer">
+                      <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center mb-2">
+                        <i class="fa-solid fa-clipboard-check text-sm"></i>
+                      </div>
+                      <span class="font-bold text-xs tracking-tight">Presensi</span>
+                    </button>
+
+                    <button type="button" onclick="switchMenu('jurnal')" class="group flex flex-col items-start justify-between p-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 text-white transition cursor-pointer">
+                      <div class="w-8 h-8 rounded-lg bg-[#C6A66B]/15 text-[#C6A66B] flex items-center justify-center mb-2">
+                        <i class="fa-solid fa-book-open text-sm"></i>
+                      </div>
+                      <span class="font-semibold text-xs tracking-tight">Jurnal KBM</span>
+                    </button>
+
+                    <button type="button" onclick="switchMenu('nilai')" class="group flex flex-col items-start justify-between p-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 text-white transition cursor-pointer">
+                      <div class="w-8 h-8 rounded-lg bg-[#C6A66B]/15 text-[#C6A66B] flex items-center justify-center mb-2">
+                        <i class="fa-solid fa-award text-sm"></i>
+                      </div>
+                      <span class="font-semibold text-xs tracking-tight">Penilaian</span>
+                    </button>
+
+                    <button type="button" onclick="switchMenu('tp')" class="group flex flex-col items-start justify-between p-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 text-white transition cursor-pointer">
+                      <div class="w-8 h-8 rounded-lg bg-[#C6A66B]/15 text-[#C6A66B] flex items-center justify-center mb-2">
+                        <i class="fa-solid fa-bullseye text-sm"></i>
+                      </div>
+                      <span class="font-semibold text-xs tracking-tight">Master TP</span>
+                    </button>
+
+                    <button type="button" onclick="switchMenu('ai-perangkat')" class="group flex flex-col items-start justify-between p-3 rounded-xl bg-gradient-to-br from-indigo-600/90 to-[#2563EB]/90 hover:from-indigo-500 hover:to-blue-500 border border-blue-400/30 text-white shadow-sm transition cursor-pointer">
+                      <div class="w-8 h-8 rounded-lg bg-white/15 text-[#C6A66B] flex items-center justify-center mb-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+                      </div>
+                      <span class="font-bold text-xs tracking-tight">AI Perangkat</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -979,66 +1030,66 @@
       return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
-    function showToast(msg, isErr = false) {
-      const b = document.getElementById('toastBanner');
-      const m = document.getElementById('toastMessage');
-      const ic = document.getElementById('toastIcon');
-      if (!b || !m) return;
-      m.innerText = msg;
-      ic.className = isErr ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-circle-check text-[#C6A66B]';
-      b.classList.remove('hidden');
-      b.classList.add('flex');
-      setTimeout(() => { b.classList.add('hidden'); b.classList.remove('flex'); }, 3500);
+    function formatTeacherGreetingDisplay(user) {
+      if (!user) return 'Pendidik';
+      const rawName = String(user.nama || user.username || '').trim();
+      if (!rawName) return 'Pendidik';
+      // Ambil nama inti sebelum gelar (misal: "Andika Kurnia Rachman, S.Pd., M.Pd." -> "Andika Kurnia Rachman")
+      const mainName = rawName.split(',')[0].trim();
+      return mainName || rawName;
     }
 
-    function openModal(id) { const m = document.getElementById(id); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
-    function closeModal(id) { const m = document.getElementById(id); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
-
-    /* LOGIN */
-    function toggleLoginPasswordVisibility() {
-      const inp = document.getElementById('loginPasswordInput');
-      const ic = document.getElementById('loginEyeIcon');
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-      if (ic) ic.className = inp.type === 'password' ? 'fa-solid fa-eye text-xs' : 'fa-solid fa-eye-slash text-xs';
+    function getUserInitials(nameStr) {
+      const clean = String(nameStr || 'AK').split(',')[0].trim();
+      const parts = clean.split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'GR';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
     }
 
-    function quickBypassDefaultGuruLogin() {
-      unlockWorkspaceAfterLogin({ username: 'andika', nama: 'Andika Kurnia Rachman, S.Pd., M.Pd.', role: 'Guru Utama' });
-      showToast('Masuk cepat berhasil! Menyinkronkan data Google Sheets...');
-    }
+    function updateDashboardHeroContext() {
+      const user = window.DIRASA_SESSION || { nama: 'Andika Kurnia Rachman, S.Pd., M.Pd.', role: 'Guru Utama' };
+      const greetingName = formatTeacherGreetingDisplay(user);
+      const greetNameEl = document.getElementById('dashboardUserGreetingName');
+      if (greetNameEl) greetNameEl.innerText = greetingName;
 
-    function handleLoginAction() {
-      const u = (document.getElementById('loginUsernameInput')?.value || '').trim();
-      const p = (document.getElementById('loginPasswordInput')?.value || '').trim();
-      const errBanner = document.getElementById('loginErrorBanner');
-      if (errBanner) errBanner.classList.add('hidden');
+      const rolePill = document.getElementById('dashboardUserRolePill');
+      if (rolePill) rolePill.innerText = user.role || 'Pendidik';
 
-      if (u.toLowerCase() === 'andika' && p === 'dirasa2026') {
-        return quickBypassDefaultGuruLogin();
+      const selectedUnit = appState.globalSchool || 'ALL';
+      const scopeTextEl = document.getElementById('dashboardSchoolScopeText');
+      const unitPillEl = document.getElementById('dashboardActiveUnitPill');
+
+      if (selectedUnit === 'ALL') {
+        if (scopeTextEl) {
+          scopeTextEl.innerHTML = `Pusat kendali administrasi pembelajaran terintegrasi untuk <strong class="text-white font-semibold">SMP IT Darussalam Al-Bisri</strong>, <strong class="text-white font-semibold">SMPN 1 Sukaresmi</strong>, dan <strong class="text-white font-semibold">SMA Plus Adda'wah</strong>.`;
+        }
+        if (unitPillEl) unitPillEl.innerText = 'Semua Sekolah (3 Unit)';
+      } else {
+        if (scopeTextEl) {
+          scopeTextEl.innerHTML = `Pusat kendali administrasi pembelajaran terintegrasi untuk satuan pendidikan <strong class="text-white font-semibold">${esc(selectedUnit)}</strong>.`;
+        }
+        if (unitPillEl) unitPillEl.innerText = selectedUnit;
       }
-      callBackendApi('verifyLogin', { username: u, password: p })
-        .then(res => {
-          if (res && res.success) {
-            unlockWorkspaceAfterLogin(res.user);
-            showToast(res.message || 'Berhasil masuk!');
-          } else {
-            document.getElementById('loginErrorText').innerText = (res && res.message) || 'Username atau Password salah.';
-            errBanner.classList.remove('hidden');
-          }
-        })
-        .catch(err => {
-          document.getElementById('loginErrorText').innerText = err.message || 'Gagal login.';
-          errBanner.classList.remove('hidden');
-        });
     }
 
     function unlockWorkspaceAfterLogin(user) {
       window.DIRASA_SESSION = user;
       const gate = document.getElementById('loginGateOverlay');
       if (gate) gate.remove();
-      if (user && user.nama && document.getElementById('topbarUserName')) {
-        document.getElementById('topbarUserName').innerText = user.nama;
+      if (user) {
+        const displayFull = user.nama || user.username || 'Pendidik';
+        if (document.getElementById('topbarUserName')) {
+          document.getElementById('topbarUserName').innerText = displayFull;
+        }
+        if (document.getElementById('topbarUserAvatar')) {
+          document.getElementById('topbarUserAvatar').innerText = getUserInitials(displayFull);
+        }
+        if (document.getElementById('secNewUsername') && user.username) {
+          document.getElementById('secNewUsername').value = user.username;
+        }
       }
+      updateDashboardHeroContext();
       refreshDatabase();
       checkGeminiKeyStatusOnServer();
     }
@@ -1127,6 +1178,7 @@
 
     /* DASHBOARD */
     function renderDashboard() {
+      updateDashboardHeroContext();
       const db = appState.db;
       document.getElementById('totalSiswaBadge').innerText = `${db.siswa.length} Siswa`;
       document.getElementById('statAbsensiCount').innerText = `${db.absensi.length} Baris`;
@@ -1782,8 +1834,9 @@
 
     function handleChangeCredentials(e) {
       e.preventDefault();
+      const activeUser = (window.DIRASA_SESSION && window.DIRASA_SESSION.username) ? window.DIRASA_SESSION.username : 'andika';
       callBackendApi('updateAccountCredentials', {
-        currentUsername: 'andika',
+        currentUsername: activeUser,
         oldPassword: document.getElementById('secOldPassword').value.trim(),
         newUsername: document.getElementById('secNewUsername').value.trim(),
         newPassword: document.getElementById('secNewPassword').value.trim()
