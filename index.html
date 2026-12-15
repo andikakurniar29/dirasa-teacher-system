@@ -141,59 +141,59 @@
         <div class="pt-3 border-t border-slate-100 flex justify-end space-x-2">
           <button type="button" onclick="closeModal('siswaModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-semibold">Batal</button>
           <button type="submit" class="px-4 py-2 rounded-xl bg-[#2563EB] text-white font-bold">Simpan Siswa</button>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="closeModal('tpModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#2563EB] text-white font-bold">Simpan TP &amp; LM</button>
+          </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL TAMBAH/EDIT MASTER TP + LINGKUP MATERI -->
-  <div id="tpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#101B2D]/60 backdrop-blur-xs p-4 no-print">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200">
+  <!-- MODAL DUPLIKAT TP & LM KE SEKOLAH / KELAS LAIN -->
+  <div id="duplicateTpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#101B2D]/60 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-        <h3 id="tpModalTitle" class="font-bold text-base text-[#101B2D]">Tambah Tujuan Pembelajaran (TP) &amp; Lingkup Materi</h3>
-        <button type="button" onclick="closeModal('tpModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        <div>
+          <h3 class="font-bold text-base text-[#101B2D]">Duplikat TP &amp; Lingkup Materi</h3>
+          <p class="text-[11px] text-slate-500">Salin cepat perangkat TP &amp; LM ke sekolah atau tingkat kelas lain.</p>
+        </div>
+        <button type="button" onclick="closeModal('duplicateTpModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form onsubmit="handleSaveTPModal(event)" class="space-y-3 text-xs">
-        <input type="hidden" id="tpModalRowNum">
+      <form onsubmit="handleConfirmDuplicateTP(event)" class="space-y-3 text-xs">
+        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-900 space-y-1">
+          <div class="font-extrabold" id="dupTpSourceLabel">TP.BING.8.1 • LM 1</div>
+          <p class="text-[11px] line-clamp-2" id="dupTpSourceDesc">Rumusan TP sumber...</p>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Unit Sekolah Tujuan *</label>
+          <select id="dupTpTargetSekolah" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold">
+            <option value="SMP IT Darussalam Al-Bisri">SMP IT Darussalam Al-Bisri</option>
+            <option value="SMPN 1 Sukaresmi">SMPN 1 Sukaresmi</option>
+            <option value="SMA Plus Adda'wah">SMA Plus Adda'wah</option>
+          </select>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold text-slate-600 mb-1">Unit Sekolah *</label>
-            <select id="tpModalSekolah" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5">
-              <option value="SMP IT Darussalam Al-Bisri">SMP IT Darussalam Al-Bisri</option>
-              <option value="SMPN 1 Sukaresmi">SMPN 1 Sukaresmi</option>
-              <option value="SMA Plus Adda'wah">SMA Plus Adda'wah</option>
-            </select>
+            <label class="block font-bold text-slate-600 mb-1">Kode TP Baru *</label>
+            <input type="text" id="dupTpTargetKode" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono font-bold">
           </div>
           <div>
-            <label class="block font-bold text-slate-600 mb-1">Mata Pelajaran *</label>
-            <input type="text" id="tpModalMapel" required placeholder="Bahasa Inggris / Bahasa Indonesia" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5">
-          </div>
-        </div>
-        <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label class="block font-bold text-slate-600 mb-1">Kode TP *</label>
-            <input type="text" id="tpModalKode" required placeholder="TP.8.1" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono font-bold">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-600 mb-1">Fase / Kelas *</label>
-            <input type="text" id="tpModalFase" required placeholder="Fase D / Kelas 8" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-600 mb-1">KKTP *</label>
-            <input type="number" id="tpModalKktp" required value="75" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+            <label class="block font-bold text-slate-600 mb-1">Fase / Kelas Tujuan *</label>
+            <input type="text" id="dupTpTargetFase" required placeholder="Fase D / Kelas 8" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold">
           </div>
         </div>
         <div>
-          <label class="block font-bold text-amber-800 mb-1"><i class="fa-solid fa-layer-group mr-1"></i>Lingkup Materi (LM) *</label>
-          <input type="text" id="tpModalMateri" required placeholder="Contoh: LM 1 - Recount Text & Personal Experience" class="w-full bg-amber-50/50 border border-amber-300 rounded-xl p-2.5 font-semibold text-[#101B2D]">
+          <label class="block font-bold text-slate-600 mb-1">Mata Pelajaran *</label>
+          <input type="text" id="dupTpTargetMapel" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold">
         </div>
         <div>
-          <label class="block font-bold text-slate-600 mb-1">Rumusan Tujuan Pembelajaran (TP) *</label>
-          <textarea id="tpModalDeskripsi" rows="3" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5"></textarea>
+          <label class="block font-bold text-amber-800 mb-1">Lingkup Materi (LM) *</label>
+          <input type="text" id="dupTpTargetMateri" required class="w-full bg-amber-50/50 border border-amber-300 rounded-xl p-2.5 font-semibold">
         </div>
         <div class="pt-3 border-t border-slate-100 flex justify-end space-x-2">
-          <button type="button" onclick="closeModal('tpModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-semibold">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#2563EB] text-white font-bold">Simpan TP &amp; LM</button>
+          <button type="button" onclick="closeModal('duplicateTpModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#101B2D] text-[#C6A66B] font-bold"><i class="fa-solid fa-copy mr-1"></i>Duplikat Sekarang</button>
         </div>
       </form>
     </div>
@@ -603,27 +603,118 @@
 
         <!-- VIEW 3: MASTER TP & LINGKUP MATERI -->
         <section id="view-tp" class="app-view hidden space-y-6 view-animate">
-          <div class="saas-card p-6 space-y-4">
+          <!-- 4 Kartu KPI Ringkasan Bank TP & LM -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="saas-card p-4 flex items-center justify-between">
+              <div>
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total TP Aktif</p>
+                <p id="tpKpiTotal" class="text-2xl font-extrabold text-[#101B2D] mt-1">0 TP</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center"><i class="fa-solid fa-bullseye"></i></div>
+            </div>
+            <div class="saas-card p-4 flex items-center justify-between">
+              <div>
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Lingkup Materi (LM)</p>
+                <p id="tpKpiLmCount" class="text-2xl font-extrabold text-amber-700 mt-1">0 LM</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></div>
+            </div>
+            <div class="saas-card p-4 flex items-center justify-between">
+              <div>
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Rata-Rata KKTP</p>
+                <p id="tpKpiAvgKktp" class="text-2xl font-extrabold text-emerald-600 mt-1">75</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-chart-line"></i></div>
+            </div>
+            <div class="saas-card p-4 flex items-center justify-between">
+              <div>
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Cakupan Mapel</p>
+                <p id="tpKpiMapelCount" class="text-2xl font-extrabold text-[#101B2D] mt-1">0 Mapel</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-slate-100 text-[#101B2D] flex items-center justify-center"><i class="fa-solid fa-book-open"></i></div>
+            </div>
+          </div>
+
+          <div class="saas-card p-6 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <h2 class="text-lg font-extrabold text-[#101B2D]">Bank Tujuan Pembelajaran (TP) &amp; Lingkup Materi (LM)</h2>
-                <p class="text-xs text-slate-500">Sumber utama Jurnal Mengajar, Kolom Penilaian TP+LM, dan AI Perangkat Ajar.</p>
+                <p class="text-xs text-slate-500">Filter berantai Sekolah &rarr; Kelas/Fase &rarr; Mata Pelajaran &rarr; Lingkup Materi, serta pintasan langsung ke AI Modul &amp; Penilaian.</p>
               </div>
-              <button type="button" onclick="openAddTPModal()" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs shadow transition self-start">
-                <i class="fa-solid fa-plus mr-1"></i> Tambah TP &amp; LM
-              </button>
+              <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+                  <button type="button" id="btnTpModeCards" onclick="setTpViewMode('cards')" class="px-3 py-1.5 rounded-lg bg-white text-[#101B2D] shadow-xs transition cursor-pointer">
+                    <i class="fa-solid fa-layer-group mr-1 text-amber-700"></i>Per Lingkup Materi
+                  </button>
+                  <button type="button" id="btnTpModeTable" onclick="setTpViewMode('table')" class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-[#101B2D] transition cursor-pointer">
+                    <i class="fa-solid fa-table-list mr-1"></i>Tabel Master
+                  </button>
+                </div>
+                <button type="button" onclick="openAddTPModal()" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs shadow transition cursor-pointer">
+                  <i class="fa-solid fa-plus mr-1"></i>Tambah TP &amp; LM
+                </button>
+              </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <select id="filterTpMapel" onchange="renderMasterTPTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold">
-                <option value="ALL">Semua Mata Pelajaran</option>
-              </select>
-              <input type="text" id="filterTpSearch" oninput="renderMasterTPTable()" placeholder="Cari kode TP, Lingkup Materi (LM), atau deskripsi..." class="bg-slate-50 border border-slate-300 rounded-xl p-2.5">
+
+            <!-- Filter Berantai 3 Tingkat + Pencarian -->
+            <div class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">1. Unit Sekolah</label>
+                  <select id="filterTpSekolah" onchange="onTpFilterSchoolChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold text-[#101B2D]">
+                    <option value="ALL">Semua Sekolah (3 Unit)</option>
+                    <option value="SMP IT Darussalam Al-Bisri">SMP IT Darussalam Al-Bisri</option>
+                    <option value="SMPN 1 Sukaresmi">SMPN 1 Sukaresmi</option>
+                    <option value="SMA Plus Adda'wah">SMA Plus Adda'wah</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">2. Tingkat Kelas / Fase</label>
+                  <select id="filterTpKelas" onchange="onTpFilterKelasChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold text-[#101B2D]">
+                    <option value="ALL">Semua Kelas / Fase</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">3. Mata Pelajaran</label>
+                  <select id="filterTpMapel" onchange="onTpFilterMapelChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold text-[#101B2D]">
+                    <option value="ALL">Semua Mata Pelajaran</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Kata Kunci TP / LM</label>
+                  <input type="text" id="filterTpSearch" oninput="renderMasterTPView()" placeholder="Cari kode TP, LM, deskripsi..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5">
+                </div>
+                <div class="flex items-end">
+                  <button type="button" onclick="resetTpFilters()" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition cursor-pointer">
+                    <i class="fa-solid fa-filter-circle-xmark mr-1"></i>Reset Filter
+                  </button>
+                </div>
+              </div>
+
+              <!-- Pill Filter Dinamis Lingkup Materi (LM) -->
+              <div class="pt-1">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800"><i class="fa-solid fa-tags mr-1"></i>Filter Cepat Lingkup Materi (LM):</span>
+                </div>
+                <div id="tpLmFilterPills" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+              </div>
             </div>
-            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+
+            <!-- Mode 1: Kartu Terkelompok Per Lingkup Materi (Default) -->
+            <div id="tpCardsByLmContainer" class="space-y-4"></div>
+
+            <!-- Mode 2: Tabel Master Lengkap -->
+            <div id="tpTableContainer" class="hidden overflow-x-auto border border-slate-200 rounded-2xl">
               <table class="w-full text-left border-collapse text-xs">
                 <thead class="bg-[#101B2D] text-[#C6A66B]">
                   <tr>
-                    <th class="p-3">Kode TP</th><th class="p-3">Unit &amp; Mapel</th><th class="p-3">Fase/Kelas</th><th class="p-3">Lingkup Materi (LM) &amp; Rumusan TP</th><th class="p-3 text-center">KKTP</th><th class="p-3 text-right">Aksi</th>
+                    <th class="p-3">Kode TP</th>
+                    <th class="p-3">Unit Sekolah</th>
+                    <th class="p-3">Tingkat / Fase</th>
+                    <th class="p-3">Mata Pelajaran</th>
+                    <th class="p-3">Lingkup Materi (LM) &amp; Rumusan TP</th>
+                    <th class="p-3 text-center">KKTP</th>
+                    <th class="p-3 text-right">Aksi &amp; Integrasi</th>
                   </tr>
                 </thead>
                 <tbody id="tpTableBody" class="divide-y divide-slate-100"></tbody>
@@ -1456,6 +1547,8 @@
       activeMenu: 'dashboard',
       globalSchool: 'ALL',
       aiDocType: 'ATP',
+      tpViewMode: 'cards',
+      tpFilterLm: 'ALL',
       jadwalFilterDay: 'ALL',
       jadwalViewMode: 'cards',
       presensiResultMode: 'detail',
@@ -1470,6 +1563,7 @@
     let lastGeneratedAIMarkdown = '';
     let lastGeneratedAIDocTitle = 'Perangkat_Ajar_DIRASA';
     let lastGeneratedAIMeta = null;
+    let duplicatingTpSourceItem = null;
     let schoolChartInstance = null;
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1714,7 +1808,7 @@
 
     function handleGlobalSchoolChange() {
       appState.globalSchool = document.getElementById('globalSchoolSelect')?.value || 'ALL';
-      ['filterSiswaSekolah', 'filterJadwalSekolah', 'filterPresensiSekolah', 'filterNilaiSavedSekolah'].forEach(id => {
+      ['filterSiswaSekolah', 'filterTpSekolah', 'filterJadwalSekolah', 'filterPresensiSekolah', 'filterNilaiSavedSekolah'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = appState.globalSchool;
       });
@@ -1730,8 +1824,7 @@
     function hydrateAllViews() {
       renderDashboard();
       renderSiswaTable();
-      populateTPFilter();
-      renderMasterTPTable();
+      onTpFilterSchoolChange();
       populateAIMapelOptions();
       renderArsipAITable();
       populateJadwalFilters();
@@ -2171,31 +2264,379 @@
       callBackendApi('hapusSiswa', { rowNum, expectedName: nama }).then(msg => { showToast(msg); refreshDatabase(); }).catch(err => showToast(err.message, true));
     }
 
-    /* MASTER TP & LINGKUP MATERI */
-    function populateTPFilter() {
-      const mapels = [...new Set(appState.db.tp.map(t => t[2]).filter(Boolean))];
-      document.getElementById('filterTpMapel').innerHTML = `<option value="ALL">Semua Mata Pelajaran (${appState.db.tp.length} TP)</option>` + mapels.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+    /* MASTER TP & LINGKUP MATERI — FILTER BERANTAI 3 TINGKAT + MODE KARTU PER LM */
+    function setTpViewMode(mode) {
+      appState.tpViewMode = mode;
+      const btnCards = document.getElementById('btnTpModeCards');
+      const btnTable = document.getElementById('btnTpModeTable');
+      const cardsBox = document.getElementById('tpCardsByLmContainer');
+      const tableBox = document.getElementById('tpTableContainer');
+
+      if (mode === 'cards') {
+        if (btnCards) btnCards.className = 'px-3 py-1.5 rounded-lg bg-white text-[#101B2D] shadow-xs transition cursor-pointer';
+        if (btnTable) btnTable.className = 'px-3 py-1.5 rounded-lg text-slate-500 hover:text-[#101B2D] transition cursor-pointer';
+        if (cardsBox) cardsBox.classList.remove('hidden');
+        if (tableBox) tableBox.classList.add('hidden');
+      } else {
+        if (btnTable) btnTable.className = 'px-3 py-1.5 rounded-lg bg-white text-[#101B2D] shadow-xs transition cursor-pointer';
+        if (btnCards) btnCards.className = 'px-3 py-1.5 rounded-lg text-slate-500 hover:text-[#101B2D] transition cursor-pointer';
+        if (tableBox) tableBox.classList.remove('hidden');
+        if (cardsBox) cardsBox.classList.add('hidden');
+      }
+      renderMasterTPView();
     }
 
-    function renderMasterTPTable() {
+    function setTpLmPillFilter(lmVal) {
+      appState.tpFilterLm = lmVal;
+      renderMasterTPView();
+    }
+
+    function matchesTpGradeFilter(tpRow, selectedGradeFilter) {
+      if (!selectedGradeFilter || selectedGradeFilter === 'ALL') return true;
+      const combined = `${tpRow[0]} ${tpRow[3]}`.toUpperCase();
+      if (selectedGradeFilter === '7') return /\b(7|VII)\b/.test(combined);
+      if (selectedGradeFilter === '8') return /\b(8|VIII)\b/.test(combined);
+      if (selectedGradeFilter === '9') return /\b(9|IX)\b/.test(combined);
+      if (selectedGradeFilter === 'FASE_D') return /FASE\s*D|\b(7|8|9|VII|VIII|IX)\b/.test(combined);
+      if (selectedGradeFilter === '10') return /\b(10|X)\b/.test(combined) && !/\b(11|12|XI|XII)\b/.test(combined);
+      if (selectedGradeFilter === '11') return /\b(11|XI)\b/.test(combined);
+      if (selectedGradeFilter === '12') return /\b(12|XII)\b/.test(combined);
+      if (selectedGradeFilter === 'FASE_EF') return /FASE\s*[EF]|\b(10|11|12|X|XI|XII)\b/.test(combined);
+      return combined.includes(selectedGradeFilter.toUpperCase());
+    }
+
+    function onTpFilterSchoolChange() {
+      const sek = document.getElementById('filterTpSekolah')?.value || 'ALL';
+      const kelasSel = document.getElementById('filterTpKelas');
+      if (kelasSel) {
+        const prevKls = kelasSel.value;
+        let opts = `<option value="ALL">Semua Kelas / Fase</option>`;
+        if (sek === 'SMP IT Darussalam Al-Bisri' || sek === 'SMPN 1 Sukaresmi') {
+          opts += `
+            <option value="FASE_D">Semua Fase D (SMP)</option>
+            <option value="7">Kelas 7 (VII)</option>
+            <option value="8">Kelas 8 (VIII)</option>
+            <option value="9">Kelas 9 (IX)</option>
+          `;
+        } else if (sek === "SMA Plus Adda'wah") {
+          opts += `
+            <option value="FASE_EF">Semua Fase E &amp; F (SMA)</option>
+            <option value="10">Kelas 10 (Fase E)</option>
+            <option value="11">Kelas 11 (Fase F)</option>
+            <option value="12">Kelas 12 (Fase F)</option>
+          `;
+        } else {
+          opts += `
+            <option value="FASE_D">Fase D — Jenjang SMP (7–9)</option>
+            <option value="7">Kelas 7 (SMP)</option>
+            <option value="8">Kelas 8 (SMP)</option>
+            <option value="9">Kelas 9 (SMP)</option>
+            <option value="FASE_EF">Fase E/F — Jenjang SMA (10–12)</option>
+            <option value="10">Kelas 10 (SMA)</option>
+            <option value="11">Kelas 11 (SMA)</option>
+            <option value="12">Kelas 12 (SMA)</option>
+          `;
+        }
+        kelasSel.innerHTML = opts;
+        if (prevKls && [...kelasSel.options].some(o => o.value === prevKls)) kelasSel.value = prevKls;
+      }
+      onTpFilterKelasChange();
+    }
+
+    function onTpFilterKelasChange() {
+      const sek = document.getElementById('filterTpSekolah')?.value || 'ALL';
+      const kls = document.getElementById('filterTpKelas')?.value || 'ALL';
+      const mapelSel = document.getElementById('filterTpMapel');
+      if (mapelSel) {
+        const prevMp = mapelSel.value;
+        const scopedTps = (appState.db.tp || []).filter(t =>
+          (sek === 'ALL' || t[1] === sek) &&
+          matchesTpGradeFilter(t, kls)
+        );
+        const mapels = [...new Set(scopedTps.map(t => t[2]).filter(Boolean))];
+        mapelSel.innerHTML = `<option value="ALL">Semua Mata Pelajaran (${mapels.length})</option>` +
+          mapels.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+        if (prevMp && mapels.includes(prevMp)) mapelSel.value = prevMp;
+      }
+      appState.tpFilterLm = 'ALL';
+      renderMasterTPView();
+    }
+
+    function onTpFilterMapelChange() {
+      appState.tpFilterLm = 'ALL';
+      renderMasterTPView();
+    }
+
+    function resetTpFilters() {
+      appState.tpFilterLm = 'ALL';
+      if (document.getElementById('filterTpSekolah')) document.getElementById('filterTpSekolah').value = 'ALL';
+      if (document.getElementById('filterTpSearch')) document.getElementById('filterTpSearch').value = '';
+      onTpFilterSchoolChange();
+    }
+
+    function renderMasterTPView() {
+      const sek = document.getElementById('filterTpSekolah')?.value || 'ALL';
+      const kls = document.getElementById('filterTpKelas')?.value || 'ALL';
       const mp = document.getElementById('filterTpMapel')?.value || 'ALL';
       const q = (document.getElementById('filterTpSearch')?.value || '').toLowerCase();
-      const list = appState.db.tp.filter(t => (mp === 'ALL' || t[2] === mp) && (!q || `${t[0]} ${t[2]} ${t[4]} ${t[6]}`.toLowerCase().includes(q)));
-      document.getElementById('tpTableBody').innerHTML = list.map(t => `
-        <tr>
-          <td class="p-3 font-mono font-extrabold text-[#2563EB]">${esc(t[0])}</td>
-          <td class="p-3 font-bold">${esc(t[2])}<div class="text-[10px] font-normal text-slate-400">${esc(t[1] || '-')}</div></td>
-          <td class="p-3">${esc(t[3])}</td>
-          <td class="p-3 space-y-1">
-            ${t[6] ? `<span class="inline-block px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-[10px] text-amber-800 font-extrabold"><i class="fa-solid fa-layer-group mr-1"></i>${esc(t[6])}</span>` : ''}
-            <p class="text-slate-700">${esc(t[4])}</p>
-          </td>
-          <td class="p-3 text-center font-bold">${esc(t[5])}</td>
-          <td class="p-3 text-right space-x-1 whitespace-nowrap">
-            <button type="button" onclick="openEditTPModal(${t[7]})" class="px-2 py-1 rounded bg-slate-100 font-bold">Edit</button>
-            <button type="button" onclick="deleteTPRow(${t[7]}, '${esc(t[0])}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold">Hapus</button>
-          </td>
-        </tr>`).join('') || `<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada Tujuan Pembelajaran.</td></tr>`;
+
+      // 1. Filter tingkat Sekolah, Kelas/Fase, Mapel, & Kata Kunci
+      const baseFiltered = (appState.db.tp || []).filter(t => {
+        if (sek !== 'ALL' && t[1] !== sek) return false;
+        if (!matchesTpGradeFilter(t, kls)) return false;
+        if (mp !== 'ALL' && t[2] !== mp) return false;
+        if (q && !`${t[0]} ${t[1]} ${t[2]} ${t[3]} ${t[4]} ${t[6]}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      // 2. Bangun daftar Lingkup Materi (LM) unik untuk Pill Filter
+      const lmCounts = {};
+      baseFiltered.forEach(t => {
+        const lmName = (t[6] || 'Lingkup Materi Umum').trim();
+        lmCounts[lmName] = (lmCounts[lmName] || 0) + 1;
+      });
+      const lmKeys = Object.keys(lmCounts);
+      if (appState.tpFilterLm !== 'ALL' && !lmKeys.includes(appState.tpFilterLm)) {
+        appState.tpFilterLm = 'ALL';
+      }
+
+      const pillsBox = document.getElementById('tpLmFilterPills');
+      if (pillsBox) {
+        const pillItems = [
+          { key: 'ALL', label: 'Semua Lingkup Materi', count: baseFiltered.length },
+          ...lmKeys.map(k => ({ key: k, label: k, count: lmCounts[k] }))
+        ];
+        pillsBox.innerHTML = pillItems.map(item => {
+          const active = appState.tpFilterLm === item.key;
+          const cls = active
+            ? 'px-3 py-1.5 rounded-xl bg-amber-600 text-white font-extrabold shadow-xs transition cursor-pointer'
+            : 'px-3 py-1.5 rounded-xl bg-amber-50/80 hover:bg-amber-100 text-amber-900 border border-amber-200/80 font-bold transition cursor-pointer';
+          return `<button type="button" onclick="setTpLmPillFilter('${esc(item.key)}')" class="${cls}">
+            ${esc(item.label)} <span class="ml-1 opacity-80">(${item.count})</span>
+          </button>`;
+        }).join('');
+      }
+
+      // 3. Hasil akhir setelah filter pill LM
+      const finalList = baseFiltered.filter(t => {
+        if (appState.tpFilterLm === 'ALL') return true;
+        const lmName = (t[6] || 'Lingkup Materi Umum').trim();
+        return lmName === appState.tpFilterLm;
+      });
+
+      // 4. Update 4 Kartu KPI Ringkasan
+      const distinctLms = new Set(finalList.map(t => (t[6] || 'Lingkup Materi Umum').trim()));
+      const distinctMapels = new Set(finalList.map(t => t[2]).filter(Boolean));
+      const kktpNums = finalList.map(t => Number(t[5] || 75)).filter(n => !isNaN(n));
+      const avgKktp = kktpNums.length ? Math.round(kktpNums.reduce((a, b) => a + b, 0) / kktpNums.length) : appState.weights.kktp;
+
+      if (document.getElementById('tpKpiTotal')) document.getElementById('tpKpiTotal').innerText = `${finalList.length} TP`;
+      if (document.getElementById('tpKpiLmCount')) document.getElementById('tpKpiLmCount').innerText = `${distinctLms.size} LM`;
+      if (document.getElementById('tpKpiAvgKktp')) document.getElementById('tpKpiAvgKktp').innerText = avgKktp;
+      if (document.getElementById('tpKpiMapelCount')) document.getElementById('tpKpiMapelCount').innerText = `${distinctMapels.size} Mapel`;
+
+      // 5. Render Mode 1: Kartu Terkelompok per Lingkup Materi (LM)
+      const cardsContainer = document.getElementById('tpCardsByLmContainer');
+      if (cardsContainer) {
+        if (finalList.length === 0) {
+          cardsContainer.innerHTML = `<div class="p-8 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-slate-500 text-xs">
+            <i class="fa-solid fa-folder-open text-2xl text-slate-400 mb-2"></i>
+            <p class="font-bold">Tidak ditemukan Tujuan Pembelajaran &amp; Lingkup Materi pada filter ini.</p>
+          </div>`;
+        } else {
+          const groupedByLm = {};
+          finalList.forEach(t => {
+            const lmTitle = (t[6] || 'Lingkup Materi Umum').trim();
+            if (!groupedByLm[lmTitle]) groupedByLm[lmTitle] = [];
+            groupedByLm[lmTitle].push(t);
+          });
+
+          cardsContainer.innerHTML = Object.entries(groupedByLm).map(([lmTitle, items]) => {
+            const sample = items[0];
+            const groupKktpAvg = Math.round(items.reduce((acc, x) => acc + Number(x[5] || 75), 0) / items.length);
+            return `
+              <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5 space-y-3.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-[11px]">
+                        <i class="fa-solid fa-layer-group mr-1"></i>${esc(lmTitle)}
+                      </span>
+                      <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${getSchoolBadgeColor(sample[1] || '')}">${esc(sample[1] || 'Semua Sekolah')}</span>
+                      <span class="px-2 py-0.5 rounded-md bg-blue-50 text-[#2563EB] font-bold text-[10px]">${esc(sample[2])} • ${esc(sample[3])}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500 self-start sm:self-center">
+                    <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[#101B2D]">${items.length} Tujuan Pembelajaran</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">KKTP: ${groupKktpAvg}</span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                  ${items.map(t => `
+                    <div class="bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs flex flex-col justify-between space-y-3 hover:border-[#2563EB]/40 transition">
+                      <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="font-mono font-extrabold text-xs text-[#2563EB] bg-blue-50 px-2.5 py-0.5 rounded-lg">${esc(t[0])}</span>
+                          <span class="text-[11px] font-bold text-slate-500">${esc(t[3])} • KKTP <strong class="text-[#101B2D]">${esc(t[5])}</strong></span>
+                        </div>
+                        <p class="text-xs text-slate-700 leading-relaxed">${esc(t[4])}</p>
+                      </div>
+
+                      <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <button type="button" onclick="launchAIWithTP(${t[7]})" class="px-2.5 py-1 rounded-lg bg-[#101B2D] hover:bg-[#1E293B] text-[#C6A66B] font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>+ Modul AI
+                          </button>
+                          <button type="button" onclick="launchNilaiWithTP(${t[7]})" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#2563EB] font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-award mr-1"></i>Input Nilai
+                          </button>
+                        </div>
+                        <div class="flex items-center gap-1">
+                          <button type="button" onclick="openDuplicateTPModal(${t[7]})" title="Duplikat TP ke Sekolah/Kelas Lain" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-copy"></i>
+                          </button>
+                          <button type="button" onclick="openEditTPModal(${t[7]})" title="Edit TP & LM" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-pen"></i>
+                          </button>
+                          <button type="button" onclick="deleteTPRow(${t[7]}, '${esc(t[0])}')" title="Hapus TP" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-trash"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 6. Render Mode 2: Tabel Master Lengkap
+      const tbody = document.getElementById('tpTableBody');
+      if (tbody) {
+        tbody.innerHTML = finalList.map(t => `
+          <tr>
+            <td class="p-3 font-mono font-extrabold text-[#2563EB] whitespace-nowrap">${esc(t[0])}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded border text-[10px] font-bold ${getSchoolBadgeColor(t[1] || '')}">${esc(t[1] || '-')}</span></td>
+            <td class="p-3 font-semibold whitespace-nowrap">${esc(t[3])}</td>
+            <td class="p-3 font-bold">${esc(t[2])}</td>
+            <td class="p-3 space-y-1">
+              ${t[6] ? `<span class="inline-block px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-[10px] text-amber-800 font-extrabold"><i class="fa-solid fa-layer-group mr-1"></i>${esc(t[6])}</span>` : ''}
+              <p class="text-slate-700">${esc(t[4])}</p>
+            </td>
+            <td class="p-3 text-center font-extrabold">${esc(t[5])}</td>
+            <td class="p-3 text-right space-x-1 whitespace-nowrap">
+              <button type="button" onclick="launchAIWithTP(${t[7]})" class="px-2 py-1 rounded bg-[#101B2D] text-[#C6A66B] font-bold">+ Modul AI</button>
+              <button type="button" onclick="launchNilaiWithTP(${t[7]})" class="px-2 py-1 rounded bg-blue-50 text-[#2563EB] font-bold">Nilai</button>
+              <button type="button" onclick="openDuplicateTPModal(${t[7]})" class="px-2 py-1 rounded bg-amber-50 text-amber-800 font-bold" title="Duplikat">Duplikat</button>
+              <button type="button" onclick="openEditTPModal(${t[7]})" class="px-2 py-1 rounded bg-slate-100 font-bold">Edit</button>
+              <button type="button" onclick="deleteTPRow(${t[7]}, '${esc(t[0])}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold">Hapus</button>
+            </td>
+          </tr>`).join('') || `<tr><td colspan="7" class="p-6 text-center text-slate-400">Tidak ada Tujuan Pembelajaran yang sesuai filter.</td></tr>`;
+      }
+    }
+
+    function launchAIWithTP(rowNum) {
+      const t = (appState.db.tp || []).find(x => Number(x[7]) === Number(rowNum));
+      if (!t) return;
+      switchMenu('ai-perangkat');
+      selectAIDocType('MODUL_AJAR');
+      if (t[1] && SCHOOL_LIST.includes(t[1]) && document.getElementById('aiSekolahSelect')) {
+        document.getElementById('aiSekolahSelect').value = t[1];
+      }
+      if (t[3] && document.getElementById('aiKelasInput')) {
+        document.getElementById('aiKelasInput').value = t[3];
+      }
+      const mpSel = document.getElementById('aiMapelSelect');
+      if (mpSel && t[2]) {
+        if (![...mpSel.options].some(o => o.value.toLowerCase() === t[2].toLowerCase())) {
+          mpSel.innerHTML += `<option value="${esc(t[2])}">${esc(t[2])}</option>`;
+        }
+        mpSel.value = [...mpSel.options].find(o => o.value.toLowerCase() === t[2].toLowerCase())?.value || t[2];
+        populateAITPSelection();
+      }
+      const tpSel = document.getElementById('aiTpPickerSelect');
+      const filtered = appState.db.tp.filter(x => x[2].toLowerCase() === (t[2] || '').toLowerCase());
+      const idx = filtered.findIndex(x => Number(x[7]) === Number(rowNum));
+      if (tpSel && idx !== -1) {
+        tpSel.value = String(idx);
+      }
+      document.getElementById('aiTpMateriText').value = `[${t[0]} | ${t[6] || 'Lingkup Materi'}] ${t[4]}`;
+      showToast(`TP ${t[0]} (${t[6] || 'LM'}) dimuat ke AI Perangkat Ajar!`);
+    }
+
+    function launchNilaiWithTP(rowNum) {
+      const t = (appState.db.tp || []).find(x => Number(x[7]) === Number(rowNum));
+      if (!t) return;
+      switchMenu('nilai');
+      if (t[1] && SCHOOL_LIST.includes(t[1]) && document.getElementById('nilaiSekolah')) {
+        document.getElementById('nilaiSekolah').value = t[1];
+        onNilaiSchoolChange();
+      }
+      const mpSel = document.getElementById('nilaiMapelSelect');
+      if (mpSel && t[2]) {
+        const matchedOpt = [...mpSel.options].find(o => o.value.toLowerCase() === t[2].toLowerCase());
+        if (matchedOpt) {
+          mpSel.value = matchedOpt.value;
+          onNilaiMapelSelectChange();
+        }
+      }
+      if (t[5] && document.getElementById('nilaiActiveKktpInput')) {
+        document.getElementById('nilaiActiveKktpInput').value = Number(t[5]) || appState.weights.kktp;
+      }
+      appState.nilaiTpColumns[0] = {
+        kodeTp: t[0],
+        lm: t[6] || 'Lingkup Materi 1',
+        deskripsi: t[4] || ''
+      };
+      updateNilaiFormulaBannerLabel();
+      renderNilaiTpLmConfigCards();
+      renderNilaiInputGrid();
+      showToast(`TP ${t[0]} (${t[6] || 'LM'}) dimuat ke Kolom Penilaian!`);
+    }
+
+    function openDuplicateTPModal(rowNum) {
+      const t = (appState.db.tp || []).find(x => Number(x[7]) === Number(rowNum));
+      if (!t) return;
+      duplicatingTpSourceItem = t;
+      document.getElementById('dupTpSourceLabel').innerText = `${t[0]} • ${t[6] || 'Lingkup Materi'}`;
+      document.getElementById('dupTpSourceDesc').innerText = t[4] || '-';
+      const otherSchool = SCHOOL_LIST.find(s => s !== t[1]) || SCHOOL_LIST[0];
+      document.getElementById('dupTpTargetSekolah').value = otherSchool;
+      document.getElementById('dupTpTargetKode').value = `${t[0]}-COPY`;
+      document.getElementById('dupTpTargetFase').value = t[3] || 'Fase D / Kelas 8';
+      document.getElementById('dupTpTargetMapel').value = t[2] || '';
+      document.getElementById('dupTpTargetMateri').value = t[6] || '';
+      openModal('duplicateTpModal');
+    }
+
+    function handleConfirmDuplicateTP(e) {
+      e.preventDefault();
+      if (!duplicatingTpSourceItem) return;
+      const row = [
+        document.getElementById('dupTpTargetKode').value.trim(),
+        document.getElementById('dupTpTargetSekolah').value,
+        document.getElementById('dupTpTargetMapel').value.trim(),
+        document.getElementById('dupTpTargetFase').value.trim(),
+        duplicatingTpSourceItem[4],
+        duplicatingTpSourceItem[5] || 75,
+        document.getElementById('dupTpTargetMateri').value.trim()
+      ];
+      callBackendApi('simpanTP', { row })
+        .then(msg => {
+          closeModal('duplicateTpModal');
+          showToast(msg);
+          refreshDatabase();
+        })
+        .catch(() => {
+          const nextRow = (appState.db.tp.length || 0) + 10;
+          appState.db.tp.push([...row, nextRow]);
+          closeModal('duplicateTpModal');
+          onTpFilterSchoolChange();
+          showToast(`TP "${row[0]}" berhasil diduplikat ke ${row[1]} (Mode Pratinjau)!`);
+        });
     }
 
     function openAddTPModal() {
