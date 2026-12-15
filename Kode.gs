@@ -171,7 +171,6 @@ function verifyLogin(username, password) {
     // Lanjut ke pengecekan kredensial bawaan jika akses sheet belum diotorisasi
   }
 
-  // Fallback kredensial guru utama agar tidak pernah tertahan di gerbang login
   if (inputUser === "andika" && inputPass === "dirasa2026") {
     return {
       success: true,
@@ -513,7 +512,7 @@ function getAllData() {
       });
     }
 
-    // 4. BACA TAB Absensi (sertakan sheetRowNum di indeks ke-7 untuk Edit & Hapus)
+    // 4. BACA TAB Absensi
     const sheetAbsensi = ss.getSheetByName("Absensi");
     const absensiRows = [];
     if (sheetAbsensi) {
@@ -529,13 +528,13 @@ function getAllData() {
             r[4] || "",
             r[5] || "",
             r[6] || "",
-            idx + 2 // sheetRowNum
+            idx + 2
           ]);
         });
       }
     }
 
-    // 5. BACA TAB Jurnal (sertakan sheetRowNum di indeks ke-8 untuk fitur Edit & Hapus)
+    // 5. BACA TAB Jurnal
     const sheetJurnal = ss.getSheetByName("Jurnal");
     const jurnalRows = [];
     if (sheetJurnal) {
@@ -552,7 +551,7 @@ function getAllData() {
             r[5] || "",
             r[6] || "",
             r[7] || "",
-            idx + 2 // sheetRowNum
+            idx + 2
           ]);
         });
       }
@@ -606,9 +605,6 @@ function simpanAbsensi(rows) {
   return "Absensi berhasil disimpan ke Google Sheets!";
 }
 
-/**
- * Memperbarui 1 baris riwayat presensi siswa pada tab Absensi
- */
 function updateAbsensiRow(rowNum, rowValues) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Absensi");
@@ -623,9 +619,6 @@ function updateAbsensiRow(rowNum, rowValues) {
   return "Riwayat presensi siswa berhasil diperbarui!";
 }
 
-/**
- * Menghapus 1 baris riwayat presensi siswa dari tab Absensi
- */
 function hapusAbsensiRow(rowNum) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Absensi");
@@ -640,9 +633,6 @@ function hapusAbsensiRow(rowNum) {
   return "Riwayat presensi siswa berhasil dihapus.";
 }
 
-/**
- * Menambah siswa baru atau memperbarui data siswa yang sudah ada pada tab Master_Siswa
- */
 function simpanAtauUpdateSiswa(data) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Master_Siswa");
@@ -682,9 +672,6 @@ function simpanAtauUpdateSiswa(data) {
     : `Siswa baru "${data.nama}" berhasil ditambahkan ke Master_Siswa!`;
 }
 
-/**
- * Menghapus baris siswa keluar/mutasi dari tab Master_Siswa berdasarkan nomor baris Sheets
- */
 function hapusSiswa(rowNum, expectedName) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Master_Siswa");
@@ -710,9 +697,6 @@ function simpanJurnal(row) {
   return "Jurnal mengajar berhasil disimpan!";
 }
 
-/**
- * Memperbarui baris jurnal mengajar yang sudah tersimpan di tab Jurnal
- */
 function updateJurnalRow(rowNum, rowValues) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Jurnal");
@@ -727,9 +711,6 @@ function updateJurnalRow(rowNum, rowValues) {
   return "Riwayat jurnal mengajar berhasil diperbarui!";
 }
 
-/**
- * Menghapus baris jurnal mengajar dari tab Jurnal
- */
 function hapusJurnalRow(rowNum) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Jurnal");
@@ -771,9 +752,6 @@ function simpanTP(row) {
   return "Tujuan Pembelajaran (TP) berhasil ditambahkan ke Master_TP!";
 }
 
-/**
- * Memperbarui 1 baris data TP pada tab Master_TP berdasarkan nomor baris Google Sheets
- */
 function updateMasterTPRow(rowNum, data) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Master_TP") || ss.getSheetByName("TP");
@@ -804,9 +782,6 @@ function updateMasterTPRow(rowNum, data) {
   return `Tujuan Pembelajaran "${data.kode}" berhasil diperbarui di Master_TP!`;
 }
 
-/**
- * Menghapus 1 baris data TP dari tab Master_TP berdasarkan nomor baris Google Sheets
- */
 function hapusMasterTPRow(rowNum, expectedKode) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Master_TP") || ss.getSheetByName("TP");
@@ -874,7 +849,6 @@ function getGeminiApiKeyStatus() {
 
 /**
  * Endpoint Server-Side untuk Generate ATP, Modul Ajar, & Bahan Ajar via Gemini API
- * Menghindari masalah CORS / API Key kosong pada Google Apps Script Web App
  */
 function generatePerangkatAjarAI(params) {
   const apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
