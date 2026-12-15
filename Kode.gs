@@ -103,10 +103,8 @@ function ensureAuthSheet(ss) {
   if (!sheetAuth) {
     sheetAuth = ss.insertSheet("Users_Auth");
   }
-  if (sheetAuth.getLastRow() <= 1) {
-    if (sheetAuth.getLastRow() === 0) {
-      sheetAuth.appendRow(["Username", "Password", "Nama_Lengkap", "NIP", "Role", "Status"]);
-    }
+  if (sheetAuth.getLastRow() === 0) {
+    sheetAuth.appendRow(["Username", "Password", "Nama_Lengkap", "NIP", "Role", "Status"]);
     sheetAuth.appendRow(["andika", "dirasa2026", "Andika Kurnia Rachman, S.Pd., M.Pd.", "", "Guru Utama", "AKTIF"]);
     formatTableHeader(sheetAuth, 6);
   }
@@ -114,78 +112,51 @@ function ensureAuthSheet(ss) {
 }
 
 /**
- * Helper pembersih karakter tak terlihat (zero-width space / NBSP) pada kredensial
- */
-function cleanCredentialString(val) {
-  return String(val === null || val === undefined ? "" : val)
-    .replace(/[\u200B-\u200D\uFEFF\u00A0]/g, "")
-    .trim();
-}
-
-/**
  * Verifikasi Username & Password pada tab Users_Auth di Google Sheets
  */
 function verifyLogin(username, password) {
-  const inputUser = cleanCredentialString(username).toLowerCase();
-  const inputPass = cleanCredentialString(password);
-
-  if (!inputUser || !inputPass) {
-    return { success: false, message: "Username dan Password wajib diisi." };
-  }
-
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    if (ss) {
-      const sheetAuth = ensureAuthSheet(ss);
-      const rows = sheetAuth.getDataRange().getDisplayValues();
+    const ss = getTargetSpreadsheet();
+    const sheetAuth = ensureAuthSheet(ss);
+    const rows = sheetAuth.getDataRange().getDisplayValues();
 
-      for (let i = 1; i < rows.length; i++) {
-        const rUser   = cleanCredentialString(rows[i][0]).toLowerCase();
-        const rPass   = cleanCredentialString(rows[i][1]);
-        const rNama   = cleanCredentialString(rows[i][2]) || "Andika Kurnia Rachman, S.Pd., M.Pd.";
-        const rNip    = cleanCredentialString(rows[i][3]);
-        const rRole   = cleanCredentialString(rows[i][4]) || "Pendidik";
-        const rStatus = cleanCredentialString(rows[i][5] || "AKTIF").toUpperCase();
+    const inputUser = String(username || "").trim().toLowerCase();
+    const inputPass = String(password || "").trim();
 
-        if (!rUser) continue;
+    if (!inputUser || !inputPass) {
+      return { success: false, message: "Username dan Password wajib diisi." };
+    }
 
-        if (rUser === inputUser && rPass === inputPass) {
-          if (rStatus && rStatus !== "AKTIF" && rStatus !== "ACTIVE") {
-            return { success: false, message: "Akun Anda berstatus NONAKTIF. Hubungi administrator." };
-          }
-          return {
-            success: true,
-            message: "Login berhasil! Memuat ruang kerja DIRASA...",
-            user: {
-              rowNum: i + 1,
-              username: cleanCredentialString(rows[i][0]),
-              nama: rNama,
-              nip: rNip,
-              role: rRole
-            }
-          };
+    for (let i = 1; i < rows.length; i++) {
+      const rUser   = String(rows[i][0] || "").trim().toLowerCase();
+      const rPass   = String(rows[i][1] || "").trim();
+      const rNama   = String(rows[i][2] || "Andika Kurnia Rachman, S.Pd., M.Pd.").trim();
+      const rNip    = String(rows[i][3] || "").trim();
+      const rRole   = String(rows[i][4] || "Pendidik").trim();
+      const rStatus = String(rows[i][5] || "AKTIF").trim().toUpperCase();
+
+      if (rUser === inputUser && rPass === inputPass) {
+        if (rStatus !== "AKTIF") {
+          return { success: false, message: "Akun Anda berstatus NONAKTIF. Hubungi administrator." };
         }
+        return {
+          success: true,
+          message: "Login berhasil! Memuat ruang kerja DIRASA...",
+          user: {
+            rowNum: i + 1,
+            username: String(rows[i][0] || "").trim(),
+            nama: rNama,
+            nip: rNip,
+            role: rRole
+          }
+        };
       }
     }
+
+    return { success: false, message: "Username atau Password tidak sesuai." };
   } catch (err) {
-    // Lanjut ke pengecekan kredensial bawaan jika akses sheet belum diotorisasi
+    return { success: false, message: "Error Server: " + err.message };
   }
-
-  if (inputUser === "andika" && inputPass === "dirasa2026") {
-    return {
-      success: true,
-      message: "Login berhasil! Memuat ruang kerja DIRASA...",
-      user: {
-        rowNum: 2,
-        username: "andika",
-        nama: "Andika Kurnia Rachman, S.Pd., M.Pd.",
-        nip: "",
-        role: "Guru Utama"
-      }
-    };
-  }
-
-  return { success: false, message: "Username atau Password tidak sesuai dengan data di tab Users_Auth." };
 }
 
 /**
@@ -512,7 +483,7 @@ function getAllData() {
       });
     }
 
-    // 4. BACA TAB Absensi
+    // 4. BACA TAB Absensi (sertakan sheetRowNum di indeks ke-7 untuk Edit & Hapus)
     const sheetAbsensi = ss.getSheetByName("Absensi");
     const absensiRows = [];
     if (sheetAbsensi) {
@@ -528,13 +499,13 @@ function getAllData() {
             r[4] || "",
             r[5] || "",
             r[6] || "",
-            idx + 2
+            idx + 2 // sheetRowNum
           ]);
         });
       }
     }
 
-    // 5. BACA TAB Jurnal
+    // 5. BACA TAB Jurnal (sertakan sheetRowNum di indeks ke-8 untuk fitur Edit & Hapus)
     const sheetJurnal = ss.getSheetByName("Jurnal");
     const jurnalRows = [];
     if (sheetJurnal) {
@@ -551,7 +522,7 @@ function getAllData() {
             r[5] || "",
             r[6] || "",
             r[7] || "",
-            idx + 2
+            idx + 2 // sheetRowNum
           ]);
         });
       }
@@ -605,6 +576,9 @@ function simpanAbsensi(rows) {
   return "Absensi berhasil disimpan ke Google Sheets!";
 }
 
+/**
+ * Memperbarui 1 baris riwayat presensi siswa pada tab Absensi
+ */
 function updateAbsensiRow(rowNum, rowValues) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Absensi");
@@ -619,6 +593,9 @@ function updateAbsensiRow(rowNum, rowValues) {
   return "Riwayat presensi siswa berhasil diperbarui!";
 }
 
+/**
+ * Menghapus 1 baris riwayat presensi siswa dari tab Absensi
+ */
 function hapusAbsensiRow(rowNum) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Absensi");
@@ -633,6 +610,9 @@ function hapusAbsensiRow(rowNum) {
   return "Riwayat presensi siswa berhasil dihapus.";
 }
 
+/**
+ * Menambah siswa baru atau memperbarui data siswa yang sudah ada pada tab Master_Siswa
+ */
 function simpanAtauUpdateSiswa(data) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Master_Siswa");
@@ -672,6 +652,9 @@ function simpanAtauUpdateSiswa(data) {
     : `Siswa baru "${data.nama}" berhasil ditambahkan ke Master_Siswa!`;
 }
 
+/**
+ * Menghapus baris siswa keluar/mutasi dari tab Master_Siswa berdasarkan nomor baris Sheets
+ */
 function hapusSiswa(rowNum, expectedName) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Master_Siswa");
@@ -697,6 +680,9 @@ function simpanJurnal(row) {
   return "Jurnal mengajar berhasil disimpan!";
 }
 
+/**
+ * Memperbarui baris jurnal mengajar yang sudah tersimpan di tab Jurnal
+ */
 function updateJurnalRow(rowNum, rowValues) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Jurnal");
@@ -711,6 +697,9 @@ function updateJurnalRow(rowNum, rowValues) {
   return "Riwayat jurnal mengajar berhasil diperbarui!";
 }
 
+/**
+ * Menghapus baris jurnal mengajar dari tab Jurnal
+ */
 function hapusJurnalRow(rowNum) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Jurnal");
@@ -752,6 +741,9 @@ function simpanTP(row) {
   return "Tujuan Pembelajaran (TP) berhasil ditambahkan ke Master_TP!";
 }
 
+/**
+ * Memperbarui 1 baris data TP pada tab Master_TP berdasarkan nomor baris Google Sheets
+ */
 function updateMasterTPRow(rowNum, data) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Master_TP") || ss.getSheetByName("TP");
@@ -782,6 +774,9 @@ function updateMasterTPRow(rowNum, data) {
   return `Tujuan Pembelajaran "${data.kode}" berhasil diperbarui di Master_TP!`;
 }
 
+/**
+ * Menghapus 1 baris data TP dari tab Master_TP berdasarkan nomor baris Google Sheets
+ */
 function hapusMasterTPRow(rowNum, expectedKode) {
   const ss = getTargetSpreadsheet();
   const sheet = ss.getSheetByName("Master_TP") || ss.getSheetByName("TP");
@@ -822,107 +817,4 @@ function formatTableHeader(sheet, colCount) {
   range.setFontWeight("bold");
   sheet.setFrozenRows(1);
   sheet.autoResizeColumns(1, colCount);
-}
-
-/**
- * Menyimpan Gemini API Key dengan aman di ScriptProperties Google Apps Script
- */
-function saveGeminiApiKey(apiKey) {
-  const cleanKey = String(apiKey || "").trim();
-  if (!cleanKey) {
-    throw new Error("API Key Gemini tidak boleh kosong.");
-  }
-  PropertiesService.getScriptProperties().setProperty("GEMINI_API_KEY", cleanKey);
-  return "Gemini API Key berhasil disimpan dengan aman di server Apps Script!";
-}
-
-/**
- * Mengecek apakah Gemini API Key sudah dikonfigurasi di server
- */
-function getGeminiApiKeyStatus() {
-  const key = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY") || "";
-  return {
-    configured: key.length > 10,
-    masked: key.length > 10 ? (key.slice(0, 6) + "••••••••" + key.slice(-4)) : ""
-  };
-}
-
-/**
- * Endpoint Server-Side untuk Generate ATP, Modul Ajar, & Bahan Ajar via Gemini API
- */
-function generatePerangkatAjarAI(params) {
-  const apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
-  if (!apiKey) {
-    throw new Error("Gemini API Key belum diatur. Silakan masukkan API Key Gemini Anda pada menu Pengaturan > Integrasi Gemini AI terlebih dahulu.");
-  }
-
-  const docType = params.docType || "ATP";
-  const sekolah = params.sekolah || "-";
-  const kelas = params.kelas || "-";
-  const mapel = params.mapel || "-";
-  const tpMateri = params.tpMateri || "-";
-  const alokasi = params.alokasi || "-";
-  const model = params.model || "Deep Learning";
-  const extra = params.extra || "";
-  const teacherName = params.teacherName || "Andika Kurnia Rachman, S.Pd., M.Pd.";
-  const tahunAjaran = params.tahunAjaran || "2026/2027";
-  const semester = params.semester || "Ganjil";
-
-  const docTypeNames = {
-    ATP: "Alur Tujuan Pembelajaran (ATP)",
-    MODUL_AJAR: "Modul Ajar Kurikulum Merdeka",
-    BAHAN_AJAR: "Bahan Ajar & Lembar Kerja Peserta Didik (LKPD)"
-  };
-
-  const systemInstruction = "Anda adalah pakar kurikulum dan pengembang perangkat pembelajaran Kurikulum Merdeka di Indonesia. Susunlah dokumen administrasi guru secara profesional, sistematis, siap cetak, dan menggunakan Bahasa Indonesia baku yang komunikatif. Gunakan format Markdown terstruktur (heading, tabel Markdown yang rapi, daftar poin, dan penekanan tebal).";
-
-  let strukturWajib = "";
-  if (docType === "ATP") {
-    strukturWajib = "1. Identitas Alur Tujuan Pembelajaran (ATP) & Rasional Mata Pelajaran\n2. Capaian Pembelajaran (CP) Elemen Terkait\n3. Tabel Alur Tujuan Pembelajaran (ATP) terurut logis (kolom: No, Kode TP, Rumusan Tujuan Pembelajaran, Lingkup Materi/Materi Pokok, Alokasi JP, Dimensi Profil Lulusan, dan Asesmen)\n4. Pemetaan Distribusi Semester Ganjil & Genap";
-  } else if (docType === "MODUL_AJAR") {
-    strukturWajib = "1. Informasi Umum (Identitas Sekolah, Penyusun, Kelas/Fase, Alokasi Waktu, Kompetensi Awal, Dimensi Profil Lulusan, Sarana Prasarana, Target Peserta Didik, Model Pembelajaran)\n2. Komponen Inti (Tujuan Pembelajaran, Pemahaman Bermakna, Pertanyaan Pemantik)\n3. Langkah-Langkah Kegiatan Pembelajaran (Pendahuluan, Kegiatan Inti sesuai model " + model + ", dan Penutup)\n4. Asesmen Pembelajaran (Asesmen Diagnostik, Formatif, Sumatif beserta Rubrik Penilaian)\n5. Pengayaan, Remedial, serta Refleksi Guru & Peserta Didik";
-  } else {
-    strukturWajib = "1. Identitas Bahan Ajar & Tujuan Pembelajaran\n2. Peta Konsep & Apersepsi Kontekstual\n3. Uraian Materi Pokok Mendalam (sistematis, komunikatif, dilengkapi contoh nyata)\n4. Rangkuman Materi & Glosarium Istilah Penting\n5. Lembar Kerja Peserta Didik (LKPD) & Latihan Soal Evaluasi beserta Kunci Jawaban & Pedoman Penskoran";
-  }
-
-  const userPrompt = "Buatkan dokumen **" + (docTypeNames[docType] || docType) + "** yang lengkap dan siap digunakan dengan identitas berikut:\n" +
-    "- Satuan Pendidikan: " + sekolah + "\n" +
-    "- Mata Pelajaran: " + mapel + "\n" +
-    "- Kelas / Rombel: " + kelas + "\n" +
-    "- Tahun Ajaran / Semester: " + tahunAjaran + " / Semester " + semester + "\n" +
-    "- Nama Penyusun (Guru): " + teacherName + "\n" +
-    "- Alokasi Waktu: " + alokasi + "\n" +
-    "- Model / Pendekatan Pembelajaran: " + model + "\n\n" +
-    "Data Tujuan Pembelajaran (TP) & Lingkup Materi:\n" + tpMateri + "\n\n" +
-    (extra ? "Permintaan Khusus Guru: " + extra + "\n\n" : "") +
-    "Struktur wajib yang harus dimuat:\n" + strukturWajib;
-
-  const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=" + encodeURIComponent(apiKey);
-  const payload = {
-    contents: [{ parts: [{ text: userPrompt }] }],
-    systemInstruction: {
-      parts: [{ text: systemInstruction }]
-    }
-  };
-
-  const response = UrlFetchApp.fetch(url, {
-    method: "post",
-    contentType: "application/json",
-    payload: JSON.stringify(payload),
-    muteHttpExceptions: true
-  });
-
-  const code = response.getResponseCode();
-  const json = JSON.parse(response.getContentText() || "{}");
-  if (code !== 200) {
-    const errMsg = (json.error && json.error.message) ? json.error.message : ("HTTP Error " + code);
-    throw new Error("Gemini API Error: " + errMsg);
-  }
-
-  const generatedText = json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text;
-  if (!generatedText) {
-    throw new Error("Respons dari Gemini AI kosong. Silakan coba lagi.");
-  }
-
-  return generatedText;
 }
