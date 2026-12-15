@@ -1,0 +1,531 @@
+<!-- ... existing code ... -->
+  <!-- Mobile Backdrop -->
+  <div id="mobileBackdrop" onclick="toggleMobileDrawer(false)" style="display: none;" class="fixed inset-0 bg-[#101B2D]/60 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+  <div class="min-h-full flex">
+<!-- ... existing code ... -->
+        <button type="button" id="btnLoginSubmit" onclick="handleLoginAction()" class="w-full py-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center space-x-2 mt-2 cursor-pointer">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>Masuk ke Aplikasi DIRASA</span>
+        </button>
+
+        <button type="button" id="btnQuickLogin" onclick="quickBypassDefaultGuruLogin()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#101B2D] font-bold text-xs transition flex items-center justify-center space-x-1.5 cursor-pointer">
+          <i class="fa-solid fa-bolt text-[#C6A66B]"></i>
+          <span>Masuk Cepat (Guru Utama: andika)</span>
+        </button>
+
+        <div class="pt-3 border-t border-slate-100 text-center">
+<!-- ... existing code ... -->
+              <!-- KARTU KONFIGURASI GEMINI API KEY (SERVER-SIDE APPS SCRIPT) -->
+              <div class="saas-card p-6 space-y-3">
+<!-- ... existing code ... -->
+                </form>
+              </div>
+
+              <!-- KARTU KONEKSI BACKEND API (UNTUK GITHUB PAGES) -->
+              <div class="saas-card p-6 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div class="flex items-center space-x-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-[#101B2D] text-[#C6A66B] flex items-center justify-center text-xs">
+                      <i class="fa-solid fa-link"></i>
+                    </div>
+                    <div>
+                      <h3 class="font-bold text-sm text-[#101B2D]">Endpoint API Google Sheets</h3>
+                      <p class="text-[11px] text-slate-400">URL Web App Apps Script penghubung database GitHub Pages.</p>
+                    </div>
+                  </div>
+                  <span id="apiBridgeStatusBadge" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Terhubung</span>
+                </div>
+                <div class="space-y-2 text-xs">
+                  <input type="url" id="settingGasApiUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono text-[11px] text-[#101B2D]">
+                  <div class="flex justify-end">
+                    <button type="button" onclick="saveGasApiUrlConfig()" class="px-4 py-2 rounded-xl bg-[#101B2D] hover:bg-[#1E293B] text-[#C6A66B] font-bold shadow-xs transition">
+                      Simpan &amp; Tes Koneksi API
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="saas-card p-6 space-y-4">
+<!-- ... existing code ... -->
+    const SCHOOL_LIST = [
+      'SMP IT Darussalam Al-Bisri',
+      'SMPN 1 Sukaresmi',
+      "SMA Plus Adda'wah"
+    ];
+
+    // URL Web App Apps Script sebagai Backend API untuk GitHub Pages
+    const DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx7AeI9uJtvdHeB3mgdM16Rq8iJnDfFeNKpR8m-WVA-46Cg77Lf2w4SP-HD_ubOXG0JCg/exec';
+    window.DIRASA_API_URL = DEFAULT_GAS_API_URL;
+    try {
+      const savedUrl = localStorage.getItem('dirasa_gas_api_url');
+      if (savedUrl) window.DIRASA_API_URL = savedUrl;
+    } catch (e) {}
+
+    window.DIRASA_SESSION = null;
+
+    /**
+     * Bridge Universal: Otomatis menggunakan google.script.run jika di Apps Script,
+     * atau HTTP POST/GET fetch() jika dijalankan dari GitHub Pages.
+     */
+    function callBackendApi(action, payload = {}) {
+      return new Promise((resolve, reject) => {
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          const runner = google.script.run
+            .withSuccessHandler(res => resolve(res))
+            .withFailureHandler(err => reject(err));
+
+          switch (action) {
+            case 'getAllData': return runner.getAllData();
+            case 'verifyLogin': return runner.verifyLogin(payload.username, payload.password);
+            case 'simpanAtauUpdateSiswa': return runner.simpanAtauUpdateSiswa(payload.data || payload);
+            case 'hapusSiswa': return runner.hapusSiswa(payload.rowNum, payload.expectedName);
+            case 'simpanTP': return runner.simpanTP(payload.row);
+            case 'updateMasterTPRow': return runner.updateMasterTPRow(payload.rowNum, payload.data);
+            case 'hapusMasterTPRow': return runner.hapusMasterTPRow(payload.rowNum, payload.expectedKode);
+            case 'simpanJadwalBaru': return runner.simpanJadwalBaru(payload.row);
+            case 'hapusJadwalRow': return runner.hapusJadwalRow(payload.rowNum);
+            case 'simpanAbsensi': return runner.simpanAbsensi(payload.rows);
+            case 'updateAbsensiRow': return runner.updateAbsensiRow(payload.rowNum, payload.rowValues);
+            case 'hapusAbsensiRow': return runner.hapusAbsensiRow(payload.rowNum);
+            case 'simpanJurnal': return runner.simpanJurnal(payload.row);
+            case 'updateJurnalRow': return runner.updateJurnalRow(payload.rowNum, payload.rowValues);
+            case 'hapusJurnalRow': return runner.hapusJurnalRow(payload.rowNum);
+            case 'simpanNilai': return runner.simpanNilai(payload.rows);
+            case 'setupDatabase': return runner.setupDatabase();
+            case 'updateAccountCredentials': return runner.updateAccountCredentials(payload.currentUsername, payload.oldPassword, payload.newUsername, payload.newPassword);
+            case 'saveGeminiApiKey': return runner.saveGeminiApiKey(payload.apiKey);
+            case 'getGeminiApiKeyStatus': return runner.getGeminiApiKeyStatus();
+            case 'generatePerangkatAjarAI': return runner.generatePerangkatAjarAI(payload.params || payload);
+            default: return reject(new Error('Unknown action: ' + action));
+          }
+        }
+
+        // Mode GitHub Pages -> Panggil Google Apps Script Web App API via fetch
+        const apiUrl = window.DIRASA_API_URL || DEFAULT_GAS_API_URL;
+        fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, payload })
+        })
+          .then(r => r.json())
+          .then(json => {
+            if (json && json.ok) resolve(json.data);
+            else reject(new Error((json && json.error) || 'Gagal memproses permintaan API.'));
+          })
+          .catch(err => reject(err));
+      });
+    }
+
+    function saveGasApiUrlConfig() {
+      const inp = document.getElementById('settingGasApiUrl');
+      const val = (inp?.value || '').trim();
+      if (!val) {
+        showToast('Masukkan URL Web App Apps Script terlebih dahulu.', true);
+        return;
+      }
+      window.DIRASA_API_URL = val;
+      try { localStorage.setItem('dirasa_gas_api_url', val); } catch (e) {}
+      showToast('URL API disimpan! Menguji sinkronisasi data...');
+      refreshDatabase();
+    }
+
+    const appState = {
+// ... existing code ...
+        const pTgl = document.getElementById('presensiTanggal');
+        const jTgl = document.getElementById('jurnalTanggal');
+        if (pTgl) pTgl.value = todayISO;
+        if (jTgl) jTgl.value = todayISO;
+        const gasUrlInp = document.getElementById('settingGasApiUrl');
+        if (gasUrlInp) gasUrlInp.value = window.DIRASA_API_URL || DEFAULT_GAS_API_URL;
+
+        setTimeGreeting();
+        renderNilaiConfigAndHeaders();
+      } catch (e) {
+// ... existing code ...
+      // Cek akun kustom lain ke tab Users_Auth di Google Sheets
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memverifikasi Akun...</span>';
+      }
+
+      callBackendApi('verifyLogin', { username, password })
+        .then(res => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Masuk ke Aplikasi DIRASA</span>';
+          }
+          if (res && res.success) {
+            unlockWorkspaceAfterLogin(res.user);
+            showToast(res.message || 'Berhasil masuk ke DIRASA.');
+          } else {
+            if (errText) errText.innerText = (res && res.message) ? res.message : 'Username atau Password salah.';
+            if (errBox) errBox.classList.remove('hidden');
+          }
+        })
+        .catch(err => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Masuk ke Aplikasi DIRASA</span>';
+          }
+          if (errText) errText.innerText = 'Gagal memeriksa akun: ' + (err?.message || 'Error');
+          if (errBox) errBox.classList.remove('hidden');
+        });
+    }
+
+    function unlockWorkspaceAfterLogin(user) {
+      window.DIRASA_SESSION = user;
+      const gate = document.getElementById('loginGateOverlay');
+      if (gate) {
+        gate.remove();
+      }
+
+      const backdrop = document.getElementById('mobileBackdrop');
+      if (backdrop) {
+        backdrop.style.display = 'none';
+        backdrop.classList.add('hidden');
+      }
+
+      if (user && user.nama) {
+// ... existing code ...
+    function logoutSession() {
+      window.DIRASA_SESSION = null;
+      location.reload();
+    }
+
+    function checkGeminiKeyStatusOnServer() {
+      const badge = document.getElementById('geminiKeyStatusBadge');
+      if (!badge) return;
+      callBackendApi('getGeminiApiKeyStatus')
+        .then(res => {
+          if (res && res.configured) {
+            badge.className = 'px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold';
+            badge.innerText = 'Aktif (' + res.masked + ')';
+          } else {
+            badge.className = 'px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold';
+            badge.innerText = 'Belum Diatur';
+          }
+        })
+        .catch(() => {
+          badge.innerText = 'Periksa API';
+        });
+    }
+
+    function handleSaveGeminiApiKey(e) {
+      e.preventDefault();
+      const keyVal = document.getElementById('settingGeminiApiKey')?.value.trim();
+      const btn = document.getElementById('btnSaveGeminiKey');
+      if (!keyVal) return;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = 'Menyimpan...';
+      }
+      callBackendApi('saveGeminiApiKey', { apiKey: keyVal })
+        .then(msg => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerText = 'Simpan API Key';
+          }
+          document.getElementById('settingGeminiApiKey').value = '';
+          checkGeminiKeyStatusOnServer();
+          showToast(msg);
+        })
+        .catch(err => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerText = 'Simpan API Key';
+          }
+          showToast('Gagal menyimpan API Key: ' + err.message, true);
+        });
+    }
+
+    function setTimeGreeting() {
+// ... existing code ...
+    function refreshDatabase() {
+      setSyncStatus('loading');
+      callBackendApi('getAllData')
+        .then(data => {
+          appState.db = {
+            siswa: data.siswa || [],
+            tp: data.tp || [],
+            mapelMaster: data.mapelMaster || [],
+            materiMaster: data.materiMaster || [],
+            jadwal: data.jadwal || [],
+            absensi: data.absensi || [],
+            jurnal: data.jurnal || [],
+            nilai: data.nilai || []
+          };
+          setSyncStatus('ok');
+          hydrateAllViews();
+        })
+        .catch(err => {
+          setSyncStatus('error');
+          const rawMsg = err?.message || 'Error';
+          showToast('Gagal memuat data Sheets: ' + rawMsg, true);
+        });
+    }
+
+    function hydrateAllViews() {
+// ... existing code ...
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.style.display = 'block';
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.style.display = 'none';
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function toggleSidebarCollapse() {
+// ... existing code ...
+      const btn = document.getElementById('btnSaveSiswaModal');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan...</span>';
+
+      callBackendApi('simpanAtauUpdateSiswa', { data: payload })
+        .then(msg => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Simpan Data Siswa</span>';
+          closeSiswaModal();
+          showToast(msg);
+          refreshDatabase();
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Simpan Data Siswa</span>';
+          showToast('Gagal menyimpan siswa: ' + err.message, true);
+        });
+    }
+
+    function confirmDeleteSiswa(rowNum, nama) {
+      openConfirmDialog(
+        'Hapus Data Siswa',
+        `Apakah Anda yakin ingin menghapus "${nama}" dari tab Master_Siswa di Google Sheets?`,
+        () => {
+          callBackendApi('hapusSiswa', { rowNum, expectedName: nama })
+            .then(msg => {
+              showToast(msg);
+              refreshDatabase();
+            })
+            .catch(err => showToast('Gagal menghapus: ' + err.message, true));
+        }
+      );
+    }
+
+    /* ==========================================================================
+// ... existing code ...
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan Presensi...</span>';
+        }
+        callBackendApi('simpanAbsensi', { rows })
+          .then(msg => {
+            if (btn) {
+              btn.disabled = false;
+              btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Simpan Presensi Sekarang</span>';
+            }
+            showToast(isAutoSave ? 'Presensi otomatis tersimpan ke Google Sheets!' : msg);
+            refreshDatabase();
+          })
+          .catch(err => {
+            if (btn) {
+              btn.disabled = false;
+              btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Simpan Presensi Sekarang</span>';
+            }
+            showToast('Gagal menyimpan presensi: ' + err.message, true);
+          });
+      };
+
+      if (isAutoSave) {
+// ... existing code ...
+      const btn = document.getElementById('btnSaveTPModal');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan...</span>';
+
+      const req = rowNum
+        ? callBackendApi('updateMasterTPRow', { rowNum: Number(rowNum), data: { kode, sekolah, mapel, fase, deskripsi, kktp, materi } })
+        : callBackendApi('simpanTP', { row: [kode, sekolah, mapel, fase, deskripsi, kktp, materi] });
+
+      req.then(msg => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Simpan TP</span>';
+          closeTPModal();
+          showToast(msg);
+          refreshDatabase();
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Simpan TP</span>';
+          showToast('Gagal menyimpan TP: ' + err.message, true);
+        });
+    }
+
+    function confirmDeleteTP(rowNum, kodeTP) {
+      openConfirmDialog(
+        'Hapus Tujuan Pembelajaran',
+        `Apakah Anda yakin ingin menghapus "${kodeTP}" dari tab Master_TP di Google Sheets?`,
+        () => {
+          callBackendApi('hapusMasterTPRow', { rowNum, expectedKode: kodeTP })
+            .then(msg => {
+              showToast(msg);
+              refreshDatabase();
+            })
+            .catch(err => showToast('Gagal menghapus TP: ' + err.message, true));
+        }
+      );
+    }
+
+    /* ==========================================================================
+// ... existing code ...
+      const row = [tgl, jam, sekolah, kelas, mapel, tp, materi, refleksi];
+      callBackendApi('simpanJurnal', { row })
+        .then(msg => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Simpan Jurnal Mengajar Sekarang</span>';
+          }
+          document.getElementById('jurnalRefleksi').value = '';
+          showToast(isAutoSave ? 'Jurnal mengajar otomatis tersimpan!' : msg);
+          refreshDatabase();
+        })
+        .catch(err => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Simpan Jurnal Mengajar Sekarang</span>';
+          }
+          showToast('Gagal menyimpan jurnal: ' + err.message, true);
+        });
+    }
+
+    function resetJurnalFilters() {
+// ... existing code ...
+      const btn = document.getElementById('btnSaveEditJurnal');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan...</span>';
+
+      callBackendApi('updateJurnalRow', { rowNum, rowValues: updatedRow })
+        .then(msg => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Simpan Perubahan</span>';
+          closeEditJurnalModal();
+          showToast(msg);
+          refreshDatabase();
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Simpan Perubahan</span>';
+          showToast('Gagal memperbarui jurnal: ' + err.message, true);
+        });
+    }
+
+    function confirmDeleteJurnal(rowNum, tanggal, mapel) {
+      openConfirmDialog(
+        'Hapus Riwayat Jurnal Mengajar',
+        `Apakah Anda yakin ingin menghapus catatan jurnal "${mapel}" tanggal ${tanggal} dari Google Sheets?`,
+        () => {
+          callBackendApi('hapusJurnalRow', { rowNum })
+            .then(msg => {
+              showToast(msg);
+              refreshDatabase();
+            })
+            .catch(err => showToast('Gagal menghapus jurnal: ' + err.message, true));
+        }
+      );
+    }
+
+    /* ==========================================================================
+// ... existing code ...
+      const btn = document.getElementById('btnSubmitNilai');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan Nilai...</span>';
+      }
+      callBackendApi('simpanNilai', { rows })
+        .then(msg => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Simpan Data Nilai Sekarang</span>';
+          }
+          showToast(isAutoSave ? 'Data nilai otomatis tersimpan!' : msg);
+          refreshDatabase();
+        })
+        .catch(err => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Simpan Data Nilai Sekarang</span>';
+          }
+          showToast('Gagal menyimpan nilai: ' + err.message, true);
+        });
+    }
+
+    function resetNilaiHistoryFilters() {
+// ... existing code ...
+        document.getElementById('jadwalModalMapel').value.trim(),
+        'Sesi Terjadwal'
+      ];
+      callBackendApi('simpanJadwalBaru', { row })
+        .then(msg => {
+          closeAddJadwalModal();
+          showToast(msg);
+          refreshDatabase();
+        })
+        .catch(err => showToast('Gagal menyimpan jadwal: ' + err.message, true));
+    }
+
+    function deleteJadwalSession(rowNum) {
+      openConfirmDialog('Hapus Sesi Jadwal', 'Hapus sesi mengajar ini dari tab Master_Jadwal?', () => {
+        callBackendApi('hapusJadwalRow', { rowNum })
+          .then(msg => { showToast(msg); refreshDatabase(); })
+          .catch(err => showToast('Gagal menghapus jadwal: ' + err.message, true));
+      });
+    }
+
+    function triggerAutoSaveTimer(moduleName) {
+// ... existing code ...
+    function runSetupDatabaseFromUI() {
+      callBackendApi('setupDatabase')
+        .then(msg => { showToast(msg); refreshDatabase(); })
+        .catch(err => showToast('Gagal setup database: ' + err.message, true));
+    }
+
+    function handleChangeCredentials(e) {
+      e.preventDefault();
+      const curUser = (window.DIRASA_SESSION && window.DIRASA_SESSION.username) ? window.DIRASA_SESSION.username : 'andika';
+      const newUser = document.getElementById('secNewUsername').value.trim();
+      const oldPass = document.getElementById('secOldPassword').value.trim();
+      const newPass = document.getElementById('secNewPassword').value.trim();
+
+      callBackendApi('updateAccountCredentials', { currentUsername: curUser, oldPassword: oldPass, newUsername: newUser, newPassword: newPass })
+        .then(msg => {
+          document.getElementById('secOldPassword').value = '';
+          document.getElementById('secNewPassword').value = '';
+          showToast(msg);
+        })
+        .catch(err => showToast(err.message, true));
+    }
+
+    function openConfirmDialog(title, body, onProceed) {
+// ... existing code ...
+      try {
+        let generatedMarkdown = await callBackendApi('generatePerangkatAjarAI', {
+          params: {
+            docType,
+            sekolah,
+            kelas,
+            mapel,
+            tpMateri,
+            alokasi,
+            model,
+            extra,
+            teacherName,
+            tahunAjaran,
+            semester
+          }
+        });
+
+        lastGeneratedAIMarkdown = generatedMarkdown;
+        lastGeneratedAIDocTitle = `${docType}_${mapel.replace(/\s+/g, '_')}_Kelas_${kelas.replace(/\s+/g, '_')}`;
+// ... existing code ...
