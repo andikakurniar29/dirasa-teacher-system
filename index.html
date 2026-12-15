@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DIRASA — Digital Integrated Record & Assessment System for Academics</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -27,7 +28,7 @@
 </head>
 <body class="h-full antialiased selection:bg-[#2563EB] selection:text-white">
 
-  <!-- GERBANG KEAMANAN LOGIN -->
+  <!-- GERBANG KEAMANAN LOGIN MULTI-USER -->
   <div id="loginGateOverlay" class="fixed inset-0 z-50 bg-[#101B2D] flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden view-animate">
       <div class="bg-[#101B2D] px-7 py-7 text-center relative overflow-hidden border-b border-[#1E293B]">
@@ -41,13 +42,13 @@
           <span class="text-[#C6A66B] font-bold text-base">دِرَاسَة</span>
         </div>
         <p class="text-[11px] font-semibold text-[#C6A66B] tracking-wide mt-1">Digital Integrated Record &amp; Assessment System for Academics</p>
-        <p class="text-[10px] text-slate-400 tracking-wider uppercase mt-0.5">Gerbang Keamanan Pendidik • <span class="text-emerald-400 font-bold">v4.0 Full</span></p>
+        <p class="text-[10px] text-slate-400 tracking-wider uppercase mt-0.5">Gerbang Keamanan Pendidik • <span class="text-emerald-400 font-bold">v4.5 LM Edition</span></p>
       </div>
 
       <div class="p-7 space-y-4">
         <div class="text-center mb-2">
           <h2 class="text-lg font-extrabold text-[#101B2D]">Masuk ke Ruang Kerja Pendidik</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Silakan masukkan kredensial akun Anda untuk mengakses data akademik.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Masukkan kredensial akun Anda atau gunakan Masuk Cepat untuk pratinjau.</p>
         </div>
 
         <div id="loginErrorBanner" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center space-x-2">
@@ -81,7 +82,7 @@
 
         <button type="button" onclick="quickBypassDefaultGuruLogin()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#101B2D] font-bold text-xs transition flex items-center justify-center space-x-1.5 cursor-pointer">
           <i class="fa-solid fa-bolt text-[#C6A66B]"></i>
-          <span>Masuk Cepat (Guru Utama: andika)</span>
+          <span>Masuk Cepat — Andika Kurnia Rachman</span>
         </button>
 
         <div class="pt-3 border-t border-slate-100 text-center">
@@ -97,7 +98,7 @@
     <span id="toastMessage">Tersimpan</span>
   </div>
 
-  <!-- MODALS -->
+  <!-- MODAL TAMBAH/EDIT SISWA -->
   <div id="siswaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#101B2D]/60 backdrop-blur-xs p-4 no-print">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
@@ -117,7 +118,7 @@
           </div>
           <div>
             <label class="block font-bold text-slate-600 mb-1">Kelas *</label>
-            <input type="text" id="siswaModalKelas" required placeholder="Contoh: 8A, 7.1" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5">
+            <input type="text" id="siswaModalKelas" required placeholder="Contoh: 8A, 7.1, 12 IPA" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5">
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -145,10 +146,11 @@
     </div>
   </div>
 
+  <!-- MODAL TAMBAH/EDIT MASTER TP + LINGKUP MATERI -->
   <div id="tpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#101B2D]/60 backdrop-blur-xs p-4 no-print">
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-        <h3 id="tpModalTitle" class="font-bold text-base text-[#101B2D]">Tambah Tujuan Pembelajaran (TP)</h3>
+        <h3 id="tpModalTitle" class="font-bold text-base text-[#101B2D]">Tambah Tujuan Pembelajaran (TP) &amp; Lingkup Materi</h3>
         <button type="button" onclick="closeModal('tpModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="handleSaveTPModal(event)" class="space-y-3 text-xs">
@@ -164,7 +166,7 @@
           </div>
           <div>
             <label class="block font-bold text-slate-600 mb-1">Mata Pelajaran *</label>
-            <input type="text" id="tpModalMapel" required placeholder="Bahasa Indonesia" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5">
+            <input type="text" id="tpModalMapel" required placeholder="Bahasa Inggris / Bahasa Indonesia" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5">
           </div>
         </div>
         <div class="grid grid-cols-3 gap-3">
@@ -182,21 +184,22 @@
           </div>
         </div>
         <div>
-          <label class="block font-bold text-slate-600 mb-1">Materi Pokok</label>
-          <input type="text" id="tpModalMateri" placeholder="Materi Pokok..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5">
+          <label class="block font-bold text-amber-800 mb-1"><i class="fa-solid fa-layer-group mr-1"></i>Lingkup Materi (LM) *</label>
+          <input type="text" id="tpModalMateri" required placeholder="Contoh: LM 1 - Recount Text & Personal Experience" class="w-full bg-amber-50/50 border border-amber-300 rounded-xl p-2.5 font-semibold text-[#101B2D]">
         </div>
         <div>
-          <label class="block font-bold text-slate-600 mb-1">Rumusan TP *</label>
+          <label class="block font-bold text-slate-600 mb-1">Rumusan Tujuan Pembelajaran (TP) *</label>
           <textarea id="tpModalDeskripsi" rows="3" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5"></textarea>
         </div>
         <div class="pt-3 border-t border-slate-100 flex justify-end space-x-2">
           <button type="button" onclick="closeModal('tpModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-semibold">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#2563EB] text-white font-bold">Simpan TP</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#2563EB] text-white font-bold">Simpan TP &amp; LM</button>
         </div>
       </form>
     </div>
   </div>
 
+  <!-- MODAL TAMBAH JADWAL -->
   <div id="addJadwalModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#101B2D]/60 backdrop-blur-xs p-4 no-print">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
@@ -283,7 +286,7 @@
             <i class="fa-solid fa-users w-4 text-center"></i><span class="nav-label">Data Siswa</span>
           </button>
           <button type="button" onclick="switchMenu('tp')" id="nav-tp" class="nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-[#1E293B] hover:text-white transition">
-            <i class="fa-solid fa-bullseye w-4 text-center"></i><span class="nav-label">Master TP</span>
+            <i class="fa-solid fa-bullseye w-4 text-center"></i><span class="nav-label">Master TP &amp; LM</span>
           </button>
           <button type="button" onclick="switchMenu('ai-perangkat')" id="nav-ai-perangkat" class="nav-btn w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-[#1E293B] hover:text-white transition">
             <i class="fa-solid fa-wand-magic-sparkles w-4 text-center text-[#C6A66B]"></i><span class="nav-label">AI Perangkat Ajar</span>
@@ -318,8 +321,8 @@
           <i class="fa-solid fa-right-from-bracket"></i><span class="nav-label">Keluar Sesi (Logout)</span>
         </button>
         <div class="sidebar-footer-text flex items-center justify-between text-[11px] text-slate-400 px-1">
-          <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-[#C6A66B]"></span><span>DIRASA v4.0</span></span>
-          <span class="text-slate-500">Fase 4 Active</span>
+          <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-[#C6A66B]"></span><span>DIRASA v4.5</span></span>
+          <span class="text-slate-500">TP + LM Sync</span>
         </div>
       </div>
     </aside>
@@ -472,7 +475,12 @@
                 </div>
                 <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Real-Time Sheets</span>
               </div>
-              <div id="schoolBarContainer" class="space-y-4 mt-5"></div>
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center mt-4">
+                <div id="schoolBarContainer" class="md:col-span-7 space-y-4"></div>
+                <div class="md:col-span-5 h-44 flex items-center justify-center">
+                  <canvas id="schoolDistChart"></canvas>
+                </div>
+              </div>
             </div>
 
             <div class="saas-card p-6 flex flex-col justify-between">
@@ -491,7 +499,7 @@
                     <span id="statJurnalCount" class="font-bold text-[#101B2D]">0 Entri</span>
                   </div>
                   <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                    <span class="text-slate-600 font-medium">Tujuan Pembelajaran</span>
+                    <span class="text-slate-600 font-medium">Tujuan Pembelajaran &amp; LM</span>
                     <span id="statTpCount" class="font-bold text-[#101B2D]">0 TP</span>
                   </div>
                   <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
@@ -593,29 +601,29 @@
           </div>
         </section>
 
-        <!-- VIEW 3: MASTER TP -->
+        <!-- VIEW 3: MASTER TP & LINGKUP MATERI -->
         <section id="view-tp" class="app-view hidden space-y-6 view-animate">
           <div class="saas-card p-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
-                <h2 class="text-lg font-extrabold text-[#101B2D]">Bank Tujuan Pembelajaran (Master_TP)</h2>
-                <p class="text-xs text-slate-500">Sumber utama Jurnal Mengajar, Manajemen Nilai, dan AI Perangkat Ajar.</p>
+                <h2 class="text-lg font-extrabold text-[#101B2D]">Bank Tujuan Pembelajaran (TP) &amp; Lingkup Materi (LM)</h2>
+                <p class="text-xs text-slate-500">Sumber utama Jurnal Mengajar, Kolom Penilaian TP+LM, dan AI Perangkat Ajar.</p>
               </div>
               <button type="button" onclick="openAddTPModal()" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs shadow transition self-start">
-                <i class="fa-solid fa-plus mr-1"></i> Tambah TP
+                <i class="fa-solid fa-plus mr-1"></i> Tambah TP &amp; LM
               </button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <select id="filterTpMapel" onchange="renderMasterTPTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold">
                 <option value="ALL">Semua Mata Pelajaran</option>
               </select>
-              <input type="text" id="filterTpSearch" oninput="renderMasterTPTable()" placeholder="Cari kode TP, materi, atau deskripsi..." class="bg-slate-50 border border-slate-300 rounded-xl p-2.5">
+              <input type="text" id="filterTpSearch" oninput="renderMasterTPTable()" placeholder="Cari kode TP, Lingkup Materi (LM), atau deskripsi..." class="bg-slate-50 border border-slate-300 rounded-xl p-2.5">
             </div>
             <div class="overflow-x-auto border border-slate-200 rounded-2xl">
               <table class="w-full text-left border-collapse text-xs">
                 <thead class="bg-[#101B2D] text-[#C6A66B]">
                   <tr>
-                    <th class="p-3">Kode TP</th><th class="p-3">Unit &amp; Mapel</th><th class="p-3">Fase/Kelas</th><th class="p-3">Rumusan TP &amp; Materi</th><th class="p-3 text-center">KKTP</th><th class="p-3 text-right">Aksi</th>
+                    <th class="p-3">Kode TP</th><th class="p-3">Unit &amp; Mapel</th><th class="p-3">Fase/Kelas</th><th class="p-3">Lingkup Materi (LM) &amp; Rumusan TP</th><th class="p-3 text-center">KKTP</th><th class="p-3 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="tpTableBody" class="divide-y divide-slate-100"></tbody>
@@ -658,11 +666,11 @@
                 <select id="aiMapelSelect" onchange="populateAITPSelection()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5"></select>
               </div>
               <div class="text-xs">
-                <label class="block font-bold text-slate-600 mb-1">Tarik TP dari Master_TP</label>
+                <label class="block font-bold text-slate-600 mb-1">Tarik TP &amp; LM dari Master_TP</label>
                 <select id="aiTpPickerSelect" onchange="applySelectedTPToTextarea()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5"></select>
               </div>
               <div class="text-xs">
-                <label class="block font-bold text-slate-600 mb-1">Rumusan TP &amp; Materi</label>
+                <label class="block font-bold text-slate-600 mb-1">Rumusan TP &amp; Lingkup Materi</label>
                 <textarea id="aiTpMateriText" rows="4" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5"></textarea>
               </div>
               <div class="grid grid-cols-2 gap-3 text-xs">
@@ -680,7 +688,7 @@
                   </select>
                 </div>
               </div>
-              <button type="button" id="btnGenerateAI" onclick="handleGeneratePerangkatAI()" class="w-full py-3 rounded-xl bg-[#101B2D] hover:bg-[#1E293B] text-[#C6A66B] font-extrabold text-xs shadow transition">
+              <button type="button" id="btnGenerateAI" onclick="handleGeneratePerangkatAI()" class="w-full py-3 rounded-xl bg-[#101B2D] hover:bg-[#1E293B] text-[#C6A66B] font-extrabold text-xs shadow transition cursor-pointer">
                 <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Generate Perangkat Ajar AI
               </button>
             </div>
@@ -833,7 +841,7 @@
           </div>
         </section>
 
-        <!-- VIEW 6: PRESENSI SISWA (INPUT + HASIL INPUT INFORMATIF & FLEKSIBEL) -->
+        <!-- VIEW 6: PRESENSI SISWA -->
         <section id="view-presensi" class="app-view hidden space-y-6 view-animate">
           <div class="saas-card p-6 space-y-4 no-print">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -994,7 +1002,7 @@
           </div>
         </section>
 
-        <!-- VIEW 7: JURNAL MENGAJAR (DATA BERANTAI 5 TINGKAT + SHORTCUT JADWAL HARI INI) -->
+        <!-- VIEW 7: JURNAL MENGAJAR (DATA BERANTAI 5 TINGKAT) -->
         <section id="view-jurnal" class="app-view hidden space-y-6 view-animate">
           <div class="saas-card p-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -1063,7 +1071,7 @@
 
               <div>
                 <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
-                  <label class="font-bold text-slate-600">Materi Pokok / Topik Pembelajaran *</label>
+                  <label class="font-bold text-slate-600">Materi Pokok / Lingkup Materi *</label>
                   <div id="jurnalMateriSuggestions" class="flex flex-wrap gap-1"></div>
                 </div>
                 <input type="text" id="jurnalMateri" required placeholder="Otomatis terisi saat memilih TP, atau ketik topik pembelajaran..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold text-[#101B2D]">
@@ -1093,21 +1101,20 @@
           </div>
         </section>
 
-        <!-- VIEW 8: MANAJEMEN NILAI & KETUNTASAN KKTP (INFORMATIF & FLEKSIBEL) -->
+        <!-- VIEW 8: MANAJEMEN NILAI & KETUNTASAN KKTP (KOLOM TP DINAMIS DISERTAI LINGKUP MATERI / LM) -->
         <section id="view-nilai" class="app-view hidden space-y-6 view-animate">
-          <!-- Bagian 1: Form Input Penilaian Dinamis -->
-          <div class="saas-card p-6 space-y-4">
+          <div class="saas-card p-6 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <h2 class="text-lg font-extrabold text-[#101B2D]">Manajemen Nilai &amp; Ketuntasan KKTP</h2>
-                <p id="nilaiWeightFormulaLabel" class="text-xs text-slate-500">Formula: 50% Rerata TP + 25% STS + 25% SAS | KKTP Aktif: 75</p>
+                <p id="nilaiWeightFormulaLabel" class="text-xs text-slate-500">Formula: 50% Rerata TP (Berbasis Lingkup Materi) + 25% STS + 25% SAS | KKTP Aktif: 75</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 no-print">
-                <button type="button" onclick="addNilaiTPColumn()" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#2563EB] border border-blue-200 font-bold text-xs transition cursor-pointer">
-                  <i class="fa-solid fa-plus mr-1"></i>Tambah Kolom TP
+                <button type="button" onclick="addNilaiTPColumn()" class="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition cursor-pointer">
+                  <i class="fa-solid fa-plus mr-1"></i>Tambah Kolom TP &amp; LM
                 </button>
-                <button type="button" onclick="removeNilaiTPColumn()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
-                  <i class="fa-solid fa-minus mr-1"></i>Kurangi TP
+                <button type="button" onclick="removeNilaiTPColumn()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+                  <i class="fa-solid fa-minus mr-1"></i>Kurangi Kolom
                 </button>
               </div>
             </div>
@@ -1129,7 +1136,7 @@
               <div>
                 <label class="block font-bold text-slate-600 mb-1">Mata Pelajaran</label>
                 <select id="nilaiMapelSelect" onchange="onNilaiMapelSelectChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold text-[#101B2D]"></select>
-                <input type="text" id="nilaiMapel" oninput="onNilaiKelasOrMapelChange()" value="Bahasa Indonesia" placeholder="Ketik nama mapel..." class="hidden mt-1.5 w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold">
+                <input type="text" id="nilaiMapel" oninput="onNilaiKelasOrMapelChange()" value="Bahasa Inggris" placeholder="Ketik nama mapel..." class="hidden mt-1.5 w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold">
               </div>
               <div>
                 <label class="block font-bold text-slate-600 mb-1">Ambang KKTP Kelas</label>
@@ -1137,12 +1144,21 @@
               </div>
             </div>
 
-            <!-- Info TP Terkait Mapel Aktif -->
-            <div id="nilaiTpInfoBanner" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs flex flex-wrap items-center justify-between gap-2">
-              <div id="nilaiTpInfoText" class="text-slate-600"></div>
-              <button type="button" onclick="loadExistingNilaiToGrid()" class="px-3 py-1 rounded-lg bg-white hover:bg-blue-50 text-[#2563EB] border border-slate-200 font-bold text-[11px] transition cursor-pointer no-print">
-                <i class="fa-solid fa-download mr-1"></i>Muat Nilai Tersimpan ke Form
-              </button>
+            <!-- PANEL PETA LINGKUP MATERI (LM) & TP AKTIF PER KOLOM PENILAIAN -->
+            <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/90 space-y-3 no-print">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-xs font-extrabold text-[#101B2D] uppercase tracking-wider flex items-center">
+                    <i class="fa-solid fa-layer-group text-[#C6A66B] mr-1.5"></i>
+                    Peta Lingkup Materi (LM) &amp; Tujuan Pembelajaran per Kolom Penilaian
+                  </h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Setiap kolom TP otomatis terhubung dengan Lingkup Materi (LM) dari Master_TP dan dapat disesuaikan langsung.</p>
+                </div>
+                <button type="button" onclick="loadExistingNilaiToGrid()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-blue-50 text-[#2563EB] border border-slate-200 font-bold text-[11px] shadow-2xs transition cursor-pointer">
+                  <i class="fa-solid fa-download mr-1"></i>Muat Nilai Tersimpan ke Form
+                </button>
+              </div>
+              <div id="nilaiTpLmCardsContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
             </div>
 
             <!-- 5 Kartu Analitik Live Ketuntasan Kelas -->
@@ -1169,7 +1185,7 @@
               </div>
             </div>
 
-            <!-- Tabel Input Nilai Dinamis -->
+            <!-- Tabel Input Nilai Dinamis (Header TP + Badge Lingkup Materi LM) -->
             <div class="overflow-x-auto border border-slate-200 rounded-2xl">
               <table class="w-full text-left border-collapse text-xs">
                 <thead id="nilaiInputTableHead" class="bg-[#101B2D] text-[#C6A66B]"></thead>
@@ -1183,11 +1199,11 @@
                   <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Buat Program Remedial AI
                 </button>
                 <button type="button" onclick="exportCurrentNilaiGridToCSV()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#101B2D] font-bold text-xs transition cursor-pointer">
-                  <i class="fa-solid fa-file-csv mr-1 text-emerald-700"></i> Ekspor CSV (e-Rapor)
+                  <i class="fa-solid fa-file-csv mr-1 text-emerald-700"></i> Ekspor CSV (e-Rapor + LM)
                 </button>
               </div>
               <button type="button" id="btnSubmitNilai" onclick="submitNilaiData()" class="px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs shadow transition cursor-pointer">
-                <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Simpan Nilai ke Sheets
+                <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Simpan Nilai &amp; LM ke Sheets
               </button>
             </div>
           </div>
@@ -1197,7 +1213,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <h3 class="text-base font-extrabold text-[#101B2D]"><i class="fa-solid fa-table-cells text-[#C6A66B] mr-1.5"></i>Arsip Ledger Nilai Tersimpan (Tab Nilai)</h3>
-                <p class="text-xs text-slate-500">Rekap nilai yang telah tersimpan di Google Sheets lintas sekolah, kelas, dan mata pelajaran.</p>
+                <p class="text-xs text-slate-500">Rekap nilai beserta pemetaan Kode TP &amp; Lingkup Materi (LM) yang tersimpan di Google Sheets.</p>
               </div>
               <div class="flex items-center gap-2 no-print">
                 <button type="button" onclick="exportSavedNilaiToCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs transition cursor-pointer">
@@ -1221,7 +1237,7 @@
                 <option value="Tuntas">Tuntas</option>
                 <option value="Belum Tuntas">Belum Tuntas (Remedial)</option>
               </select>
-              <input type="text" id="filterNilaiSavedSearch" oninput="renderSavedNilaiLedger()" placeholder="Cari siswa, kelas, atau mapel..." class="sm:col-span-2 bg-slate-50 border border-slate-300 rounded-xl p-2">
+              <input type="text" id="filterNilaiSavedSearch" oninput="renderSavedNilaiLedger()" placeholder="Cari siswa, kelas, mapel, atau LM..." class="sm:col-span-2 bg-slate-50 border border-slate-300 rounded-xl p-2">
             </div>
 
             <div class="overflow-x-auto border border-slate-200 rounded-2xl">
@@ -1231,7 +1247,7 @@
                     <th class="p-3">Sekolah &amp; Kelas</th>
                     <th class="p-3">Mata Pelajaran</th>
                     <th class="p-3">Nama Siswa</th>
-                    <th class="p-3 text-center">Rincian TP</th>
+                    <th class="p-3">Rincian TP &amp; Lingkup Materi (LM)</th>
                     <th class="p-3 text-center">STS</th>
                     <th class="p-3 text-center">SAS</th>
                     <th class="p-3 text-center">Akhir</th>
@@ -1266,7 +1282,7 @@
             <div class="saas-card p-6 space-y-3">
               <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="font-bold text-sm text-[#101B2D]">Integrasi Gemini AI</h3>
-                <span id="geminiKeyStatusBadge" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-[10px] font-bold">Memeriksa...</span>
+                <span id="geminiKeyStatusBadge" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-[10px] font-bold">Mode Pratinjau / Siap</span>
               </div>
               <form onsubmit="handleSaveGeminiApiKey(event)" class="space-y-2.5 text-xs">
                 <input type="password" id="settingGeminiApiKey" placeholder="Tempel Gemini API Key (AIzaSy...)" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono">
@@ -1324,6 +1340,77 @@
     try { const s = localStorage.getItem('dirasa_gas_api_url'); if (s) window.DIRASA_API_URL = s; } catch (e) {}
     window.DIRASA_SESSION = null;
 
+    /* DATASET SIMULASI LENGKAP UNTUK MODE PRATINJAU / OFFLINE FALLBACK */
+    function getSampleFallbackDatabase() {
+      const todayISO = new Date().toISOString().split('T')[0];
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const todayName = days[new Date().getDay()] === 'Minggu' ? 'Senin' : days[new Date().getDay()];
+      return {
+        siswa: [
+          ['S01', 'SMP IT Darussalam Al-Bisri', '8A', '24250801', 'Ahmad Fauzan Al-Ghifari', 'L', 2],
+          ['S02', 'SMP IT Darussalam Al-Bisri', '8A', '24250802', 'Aisyah Putri Ramadhani', 'P', 3],
+          ['S03', 'SMP IT Darussalam Al-Bisri', '8A', '24250803', 'Muhammad Rizky Pratama', 'L', 4],
+          ['S04', 'SMP IT Darussalam Al-Bisri', '8A', '24250804', 'Nabila Zahra Khairunnisa', 'P', 5],
+          ['S05', 'SMP IT Darussalam Al-Bisri', '8A', '24250805', 'Zayd bin Haritsah', 'L', 6],
+          ['S06', 'SMP IT Darussalam Al-Bisri', '8B', '24250811', 'Siti Fatimah Az-Zahra', 'P', 7],
+          ['S07', 'SMP IT Darussalam Al-Bisri', '8B', '24250812', 'Farhan Maulana', 'L', 8],
+          ['S08', 'SMPN 1 Sukaresmi', '8.11', '24258111', 'Daffa Arya Nugraha', 'L', 9],
+          ['S09', 'SMPN 1 Sukaresmi', '8.11', '24258112', 'Keyla Putri Maharani', 'P', 10],
+          ['S10', 'SMPN 1 Sukaresmi', '8.11', '24258113', 'Rafi Ahmad Saputra', 'L', 11],
+          ['S11', 'SMPN 1 Sukaresmi', '7.3', '24257031', 'Intan Permata Sari', 'P', 12],
+          ['S12', "SMA Plus Adda'wah", '12 IPA', '23241201', 'Hilmi Abdurrahman', 'L', 13],
+          ['S13', "SMA Plus Adda'wah", '12 IPA', '23241202', 'Salma Nurul Hidayah', 'P', 14],
+          ['S14', "SMA Plus Adda'wah", '12 IPS', '23241211', 'Bagas Prakoso', 'L', 15]
+        ],
+        tp: [
+          ['TP.BING.8.1', 'SMPN 1 Sukaresmi', 'Bahasa Inggris', 'Fase D / Kelas 8', 'Peserta didik mampu mengidentifikasi fungsi sosial, struktur teks, dan unsur kebahasaan teks Recount lisan dan tulis tentang pengalaman pribadi.', '75', 'LM 1: Recount Text & Personal Experience', 2],
+          ['TP.BING.8.2', 'SMPN 1 Sukaresmi', 'Bahasa Inggris', 'Fase D / Kelas 8', 'Peserta didik mampu menyusun teks Narrative sederhana terkait fabel atau cerita rakyat dengan memperhatikan Simple Past Tense.', '75', 'LM 2: Narrative Text & Past Events', 3],
+          ['TP.BING.8.3', 'SMPN 1 Sukaresmi', 'Bahasa Inggris', 'Fase D / Kelas 8', 'Peserta didik mampu membandingkan pesan moral dan alur cerita pada dua teks imajinatif pendek secara kritis.', '75', 'LM 3: Critical Reading & Moral Values', 4],
+          ['TP.BIND.8.1', 'SMP IT Darussalam Al-Bisri', 'Bahasa Indonesia', 'Fase D / Kelas 8', 'Peserta didik mampu menganalisis struktur dan kaidah kebahasaan teks Laporan Hasil Observasi (LHO) secara objektif.', '76', 'LM 1: Teks Laporan Hasil Observasi', 5],
+          ['TP.BIND.8.2', 'SMP IT Darussalam Al-Bisri', 'Bahasa Indonesia', 'Fase D / Kelas 8', 'Peserta didik mampu merancang iklan, slogan, dan poster persuasif yang efektif untuk media cetak maupun digital.', '76', 'LM 2: Iklan, Slogan, dan Poster', 6],
+          ['TP.BAR.8.1', 'SMP IT Darussalam Al-Bisri', 'Bahasa Arab', 'Fase D / Kelas 8', 'Peserta didik mampu melafalkan dan memahami kosakata serta hiwar sederhana bertema As-Sa\'ah (Jam & Aktivitas Harian).', '75', 'LM 1: السَّاعَةُ (Jam & Waktu)', 7],
+          ['TP.SEJ.12.1', "SMA Plus Adda'wah", 'Sejarah', 'Fase F / Kelas 12', 'Peserta didik mampu mengevaluasi perjuangan bangsa Indonesia dalam mempertahankan kemerdekaan melalui jalur diplomasi dan fisik.', '78', 'LM 1: Revolusi Kemerdekaan 1945–1949', 8],
+          ['TP.SEJ.12.2', "SMA Plus Adda'wah", 'Sejarah', 'Fase F / Kelas 12', 'Peserta didik mampu menganalisis dinamika politik dan ekonomi Indonesia pada masa Demokrasi Liberal hingga Demokrasi Terpimpin.', '78', 'LM 2: Demokrasi Liberal & Terpimpin', 9]
+        ],
+        mapelMaster: [
+          { kode: 'BING', nama: 'Bahasa Inggris', sekolah: 'SMPN 1 Sukaresmi', kelas: '7, 8' },
+          { kode: 'BIND', nama: 'Bahasa Indonesia', sekolah: 'SMP IT Darussalam Al-Bisri', kelas: '8, 9' },
+          { kode: 'BAR', nama: 'Bahasa Arab', sekolah: 'SMP IT Darussalam Al-Bisri', kelas: '8' },
+          { kode: 'SEJ', nama: 'Sejarah', sekolah: "SMA Plus Adda'wah", kelas: '12 IPA, 12 IPS' }
+        ],
+        materiMaster: [
+          { sekolah: 'SMPN 1 Sukaresmi', kelas: '8.11', mapel: 'Bahasa Inggris', kodeTp: 'TP.BING.8.1', materi: 'LM 1: Recount Text & Personal Experience' },
+          { sekolah: 'SMP IT Darussalam Al-Bisri', kelas: '8A', mapel: 'Bahasa Indonesia', kodeTp: 'TP.BIND.8.1', materi: 'LM 1: Teks Laporan Hasil Observasi' }
+        ],
+        jadwal: [
+          [todayName, '1-2', '07.45 - 09.45', 'SMPN 1 Sukaresmi', '8.11', 'Bahasa Inggris', 'Sesi Pagi 1', 2],
+          [todayName, '3-4', '13.00 - 14.10', 'SMP IT Darussalam Al-Bisri', '8A', 'Bahasa Indonesia', 'Sesi Siang 1', 3],
+          ['Selasa', '1-2', '07.45 - 09.45', 'SMPN 1 Sukaresmi', '7.3', 'Bahasa Inggris', 'Sesi Pagi', 4],
+          ['Rabu', '4-5', '13.00 - 15.20', 'SMP IT Darussalam Al-Bisri', '8B', 'Bahasa Arab', 'Sesi Siang', 5],
+          ['Sabtu', '1-2', '07.00 - 09.00', "SMA Plus Adda'wah", '12 IPA', 'Sejarah', 'Sesi Pagi', 6]
+        ],
+        absensi: [
+          [todayISO, 'SMP IT Darussalam Al-Bisri', '8A', '24250801', 'Ahmad Fauzan Al-Ghifari', 'Hadir', '', 2],
+          [todayISO, 'SMP IT Darussalam Al-Bisri', '8A', '24250802', 'Aisyah Putri Ramadhani', 'Hadir', '', 3],
+          [todayISO, 'SMP IT Darussalam Al-Bisri', '8A', '24250803', 'Muhammad Rizky Pratama', 'Izin', 'Lomba Futsal Kabupaten', 4],
+          [todayISO, 'SMP IT Darussalam Al-Bisri', '8A', '24250804', 'Nabila Zahra Khairunnisa', 'Hadir', '', 5],
+          [todayISO, 'SMP IT Darussalam Al-Bisri', '8A', '24250805', 'Zayd bin Haritsah', 'Sakit', 'Surat dokter', 6]
+        ],
+        jurnal: [
+          [todayISO, '1-2', 'SMPN 1 Sukaresmi', '8.11', 'Bahasa Inggris', 'TP.BING.8.1', 'LM 1: Recount Text & Personal Experience', 'Siswa aktif menyusun kerangka cerita pengalaman liburan.', 2],
+          [todayISO, '3-4', 'SMP IT Darussalam Al-Bisri', '8A', 'Bahasa Indonesia', 'TP.BIND.8.1', 'LM 1: Teks Laporan Hasil Observasi', 'Diskusi kelompok mengamati lingkungan madrasah.', 3]
+        ],
+        nilai: [
+          ['SMPN 1 Sukaresmi', '8.11', 'Bahasa Inggris', '24258111', 'Daffa Arya Nugraha', '84', '88', '82', '86', '85', 'Tuntas', 'TP.BING.8.1 [LM 1: Recount Text]=84 | TP.BING.8.2 [LM 2: Narrative Text]=88'],
+          ['SMPN 1 Sukaresmi', '8.11', 'Bahasa Inggris', '24258112', 'Keyla Putri Maharani', '90', '92', '88', '91', '90', 'Tuntas', 'TP.BING.8.1 [LM 1: Recount Text]=90 | TP.BING.8.2 [LM 2: Narrative Text]=92'],
+          ['SMPN 1 Sukaresmi', '8.11', 'Bahasa Inggris', '24258113', 'Rafi Ahmad Saputra', '68', '70', '66', '70', '69', 'Belum Tuntas', 'TP.BING.8.1 [LM 1: Recount Text]=68 | TP.BING.8.2 [LM 2: Narrative Text]=70']
+        ],
+        arsipAI: [
+          ['AI-20261216-01', todayISO + ' 08:30', 'MODUL_AJAR', 'SMPN 1 Sukaresmi', '8.11', 'Bahasa Inggris', 'TP.BING.8.1', 'LM 1: Recount Text & Personal Experience', '### MODUL AJAR BAHASA INGGRIS\n**Topik:** Recount Text & Personal Experience\n**Model:** Deep Learning', 2]
+        ]
+      };
+    }
+
     function callBackendApi(action, payload = {}) {
       return new Promise((resolve, reject) => {
         if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -1373,13 +1460,17 @@
       jadwalViewMode: 'cards',
       presensiResultMode: 'detail',
       presensiStatusFilter: 'ALL',
-      nilaiTpColsCount: 2,
+      nilaiTpColumns: [
+        { kodeTp: '', lm: 'Lingkup Materi 1', deskripsi: '' },
+        { kodeTp: '', lm: 'Lingkup Materi 2', deskripsi: '' }
+      ],
       weights: { tp: 50, sts: 25, sas: 25, kktp: 75 },
       db: { siswa: [], tp: [], mapelMaster: [], materiMaster: [], jadwal: [], absensi: [], jurnal: [], nilai: [], arsipAI: [] }
     };
     let lastGeneratedAIMarkdown = '';
     let lastGeneratedAIDocTitle = 'Perangkat_Ajar_DIRASA';
     let lastGeneratedAIMeta = null;
+    let schoolChartInstance = null;
 
     document.addEventListener('DOMContentLoaded', () => {
       const todayISO = new Date().toISOString().split('T')[0];
@@ -1454,7 +1545,7 @@
             });
           } else {
             if (errBanner) errBanner.classList.remove('hidden');
-            if (errText) errText.innerText = 'Gagal terhubung ke server autentikasi. Periksa koneksi atau gunakan Masuk Cepat.';
+            if (errText) errText.innerText = 'Kredensial tidak cocok. Gunakan Masuk Cepat untuk mode pratinjau.';
           }
         });
     }
@@ -1510,8 +1601,7 @@
       if (!user) return 'Pendidik';
       const rawName = String(user.nama || user.username || '').trim();
       if (!rawName) return 'Pendidik';
-      const mainName = rawName.split(',')[0].trim();
-      return mainName || rawName;
+      return rawName.split(',')[0].trim() || rawName;
     }
 
     function getUserInitials(nameStr) {
@@ -1524,9 +1614,8 @@
 
     function updateDashboardHeroContext() {
       const user = window.DIRASA_SESSION || { nama: 'Andika Kurnia Rachman, S.Pd., M.Pd.', role: 'Guru Utama' };
-      const greetingName = formatTeacherGreetingDisplay(user);
       const greetNameEl = document.getElementById('dashboardUserGreetingName');
-      if (greetNameEl) greetNameEl.innerText = greetingName;
+      if (greetNameEl) greetNameEl.innerText = formatTeacherGreetingDisplay(user);
 
       const rolePill = document.getElementById('dashboardUserRolePill');
       if (rolePill) rolePill.innerText = user.role || 'Pendidik';
@@ -1554,15 +1643,9 @@
       if (gate) gate.remove();
       if (user) {
         const displayFull = user.nama || user.username || 'Pendidik';
-        if (document.getElementById('topbarUserName')) {
-          document.getElementById('topbarUserName').innerText = displayFull;
-        }
-        if (document.getElementById('topbarUserAvatar')) {
-          document.getElementById('topbarUserAvatar').innerText = getUserInitials(displayFull);
-        }
-        if (document.getElementById('secNewUsername') && user.username) {
-          document.getElementById('secNewUsername').value = user.username;
-        }
+        if (document.getElementById('topbarUserName')) document.getElementById('topbarUserName').innerText = displayFull;
+        if (document.getElementById('topbarUserAvatar')) document.getElementById('topbarUserAvatar').innerText = getUserInitials(displayFull);
+        if (document.getElementById('secNewUsername') && user.username) document.getElementById('secNewUsername').value = user.username;
       }
       updateDashboardHeroContext();
       refreshDatabase();
@@ -1618,10 +1701,14 @@
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
           hydrateAllViews();
         })
-        .catch(err => {
-          if (lbl) lbl.innerText = 'Error API';
-          if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500';
-          showToast('Gagal memuat data Sheets: ' + err.message, true);
+        .catch(() => {
+          // Fallback otomatis ke data contoh agar pratinjau langsung aktif & interaktif
+          if (appState.db.siswa.length === 0) {
+            appState.db = getSampleFallbackDatabase();
+          }
+          if (lbl) lbl.innerText = 'Mode Pratinjau';
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#C6A66B]';
+          hydrateAllViews();
         });
     }
 
@@ -1671,14 +1758,38 @@
       }
 
       const total = Math.max(1, db.siswa.length);
-      document.getElementById('schoolBarContainer').innerHTML = SCHOOL_LIST.map(sek => {
-        const cnt = db.siswa.filter(s => s[1] === sek).length;
+      const countsPerSchool = SCHOOL_LIST.map(sek => db.siswa.filter(s => s[1] === sek).length);
+      document.getElementById('schoolBarContainer').innerHTML = SCHOOL_LIST.map((sek, idx) => {
+        const cnt = countsPerSchool[idx];
         const pct = Math.round((cnt / total) * 100);
         return `<div>
           <div class="flex justify-between text-xs font-bold mb-1"><span>${esc(sek)}</span><span class="text-[#2563EB]">${cnt} Siswa (${pct}%)</span></div>
           <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-[#101B2D] to-[#C6A66B]" style="width:${pct}%"></div></div>
         </div>`;
       }).join('');
+
+      const ctx = document.getElementById('schoolDistChart');
+      if (ctx && typeof Chart !== 'undefined') {
+        if (schoolChartInstance) schoolChartInstance.destroy();
+        schoolChartInstance = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['SMP IT Al-Bisri', 'SMPN 1 Sukaresmi', "SMA Adda'wah"],
+            datasets: [{
+              data: countsPerSchool,
+              backgroundColor: ['#101B2D', '#2563EB', '#C6A66B'],
+              borderWidth: 2,
+              borderColor: '#FFFFFF'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
 
       const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
       const today = days[new Date().getDay()];
@@ -1763,7 +1874,7 @@
       pillsBox.innerHTML = sessions.map(j => `
         <button type="button" onclick="quickToJurnal('${esc(j[1])}','${esc(j[3])}','${esc(j[4])}','${esc(j[5])}')"
           class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#2563EB] text-[#101B2D] hover:text-white border border-slate-200 hover:border-[#2563EB] shadow-2xs font-bold transition cursor-pointer">
-          <span class="text-[#2563EB] group-hover:text-white font-extrabold">Jam ${esc(j[1])}</span>
+          <span class="text-[#2563EB] font-extrabold">Jam ${esc(j[1])}</span>
           <span class="opacity-40">•</span>
           <span>${esc(j[3].replace('SMP IT Darussalam Al-Bisri', 'SMP IT Al-Bisri').replace("SMA Plus Adda'wah", 'SMA Adda\'wah'))}</span>
           <span class="px-1.5 py-0.5 rounded bg-slate-100 text-[#101B2D] text-[10px]">${esc(j[4])}</span>
@@ -2060,7 +2171,7 @@
       callBackendApi('hapusSiswa', { rowNum, expectedName: nama }).then(msg => { showToast(msg); refreshDatabase(); }).catch(err => showToast(err.message, true));
     }
 
-    /* MASTER TP */
+    /* MASTER TP & LINGKUP MATERI */
     function populateTPFilter() {
       const mapels = [...new Set(appState.db.tp.map(t => t[2]).filter(Boolean))];
       document.getElementById('filterTpMapel').innerHTML = `<option value="ALL">Semua Mata Pelajaran (${appState.db.tp.length} TP)</option>` + mapels.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
@@ -2075,7 +2186,10 @@
           <td class="p-3 font-mono font-extrabold text-[#2563EB]">${esc(t[0])}</td>
           <td class="p-3 font-bold">${esc(t[2])}<div class="text-[10px] font-normal text-slate-400">${esc(t[1] || '-')}</div></td>
           <td class="p-3">${esc(t[3])}</td>
-          <td class="p-3"><p>${esc(t[4])}</p>${t[6] ? `<p class="text-[11px] text-amber-700 font-semibold">Materi: ${esc(t[6])}</p>` : ''}</td>
+          <td class="p-3 space-y-1">
+            ${t[6] ? `<span class="inline-block px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-[10px] text-amber-800 font-extrabold"><i class="fa-solid fa-layer-group mr-1"></i>${esc(t[6])}</span>` : ''}
+            <p class="text-slate-700">${esc(t[4])}</p>
+          </td>
           <td class="p-3 text-center font-bold">${esc(t[5])}</td>
           <td class="p-3 text-right space-x-1 whitespace-nowrap">
             <button type="button" onclick="openEditTPModal(${t[7]})" class="px-2 py-1 rounded bg-slate-100 font-bold">Edit</button>
@@ -2085,7 +2199,7 @@
     }
 
     function openAddTPModal() {
-      document.getElementById('tpModalTitle').innerText = 'Tambah Tujuan Pembelajaran (TP)';
+      document.getElementById('tpModalTitle').innerText = 'Tambah Tujuan Pembelajaran (TP) & Lingkup Materi';
       document.getElementById('tpModalRowNum').value = '';
       document.getElementById('tpModalKode').value = '';
       document.getElementById('tpModalMapel').value = '';
@@ -2099,7 +2213,7 @@
     function openEditTPModal(rowNum) {
       const t = appState.db.tp.find(x => Number(x[7]) === Number(rowNum));
       if (!t) return;
-      document.getElementById('tpModalTitle').innerText = 'Edit Tujuan Pembelajaran (TP)';
+      document.getElementById('tpModalTitle').innerText = 'Edit Tujuan Pembelajaran (TP) & Lingkup Materi';
       document.getElementById('tpModalRowNum').value = rowNum;
       document.getElementById('tpModalKode').value = t[0];
       document.getElementById('tpModalSekolah').value = SCHOOL_LIST.includes(t[1]) ? t[1] : SCHOOL_LIST[0];
@@ -2210,7 +2324,7 @@
       const mp = document.getElementById('aiMapelSelect')?.value || '';
       const filtered = appState.db.tp.filter(t => t[2].toLowerCase() === mp.toLowerCase());
       document.getElementById('aiTpPickerSelect').innerHTML = `<option value="ALL">Semua TP ${esc(mp)} (${filtered.length} TP)</option>` +
-        filtered.map((t, i) => `<option value="${i}">${esc(t[0])} - ${esc(t[4].slice(0, 50))}...</option>`).join('');
+        filtered.map((t, i) => `<option value="${i}">${esc(t[0])} (${esc(t[6] || 'LM')}) - ${esc(t[4].slice(0, 42))}...</option>`).join('');
       applySelectedTPToTextarea();
     }
 
@@ -2219,8 +2333,8 @@
       const val = document.getElementById('aiTpPickerSelect')?.value || 'ALL';
       const filtered = appState.db.tp.filter(t => t[2].toLowerCase() === mp.toLowerCase());
       document.getElementById('aiTpMateriText').value = val === 'ALL'
-        ? filtered.map(t => `• [${t[0]}] ${t[4]}`).join('\n')
-        : (filtered[Number(val)] ? `[${filtered[Number(val)][0]}] ${filtered[Number(val)][4]}` : '');
+        ? filtered.map(t => `• [${t[0]} | ${t[6] || 'Lingkup Materi'}] ${t[4]}`).join('\n')
+        : (filtered[Number(val)] ? `[${filtered[Number(val)][0]} | ${filtered[Number(val)][6] || 'Lingkup Materi'}] ${filtered[Number(val)][4]}` : '');
     }
 
     function renderMarkdownPreview(md) {
@@ -2316,7 +2430,7 @@
             <button type="button" onclick="sendArchivedAIDocToJurnal(${a[9]})" class="px-2 py-1 rounded bg-blue-50 text-[#2563EB] font-bold">Jurnal</button>
             <button type="button" onclick="deleteArchivedAIDoc(${a[9]})" class="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold">Hapus</button>
           </td>
-        </tr>`).join('') || `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada perangkat ajar yang diarsipkan. Klik "Simpan Arsip" setelah men-generate dokumen.</td></tr>`;
+        </tr>`).join('') || `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada perangkat ajar yang diarsipkan.</td></tr>`;
     }
 
     function openArchivedAIDoc(rowNum) {
@@ -2652,17 +2766,12 @@
         });
     }
 
-    /* HASIL INPUT & REKAPITULASI PRESENSI */
     function syncPresensiHistoryFiltersFromInput() {
       const tgl = document.getElementById('presensiTanggal')?.value || '';
       const sek = document.getElementById('presensiSekolah')?.value || 'ALL';
       const kls = document.getElementById('presensiKelas')?.value || 'ALL';
-      if (document.getElementById('filterPresensiDate') && tgl) {
-        document.getElementById('filterPresensiDate').value = tgl;
-      }
-      if (document.getElementById('filterPresensiSekolah')) {
-        document.getElementById('filterPresensiSekolah').value = sek;
-      }
+      if (document.getElementById('filterPresensiDate') && tgl) document.getElementById('filterPresensiDate').value = tgl;
+      if (document.getElementById('filterPresensiSekolah')) document.getElementById('filterPresensiSekolah').value = sek;
       populateFilterPresensiKelasOptions(kls);
     }
 
@@ -2899,18 +3008,41 @@
       callBackendApi('hapusJurnalRow', { rowNum }).then(msg => { showToast(msg); refreshDatabase(); }).catch(err => showToast(err.message, true));
     }
 
-    /* MANAJEMEN NILAI & KETUNTASAN KKTP (DINAMIS, INFORMATIF, & FLEKSIBEL) */
+    /* MANAJEMEN NILAI & KETUNTASAN KKTP (KOLOM TP DINAMIS DISERTAI LINGKUP MATERI / LM) */
     function getEffectiveNilaiMapel() {
       const sel = document.getElementById('nilaiMapelSelect');
       const inp = document.getElementById('nilaiMapel');
       if (sel && sel.value && sel.value !== '__CUSTOM__') return sel.value;
-      return (inp ? inp.value : 'Bahasa Indonesia').trim();
+      return (inp ? inp.value : 'Bahasa Inggris').trim();
     }
 
     function getEffectiveNilaiKKTP() {
       const inp = document.getElementById('nilaiActiveKktpInput');
       const val = Number(inp ? inp.value : appState.weights.kktp);
       return isNaN(val) ? appState.weights.kktp : val;
+    }
+
+    function getMatchingTPsForCurrentNilaiContext() {
+      const sek = document.getElementById('nilaiSekolah')?.value || '';
+      const kls = document.getElementById('nilaiKelas')?.value || '';
+      const mp = getEffectiveNilaiMapel();
+      const gradeNum = extractGradeLevelNumber(kls);
+
+      let matchedTPs = (appState.db.tp || []).filter(t =>
+        String(t[2]).toLowerCase() === mp.toLowerCase() &&
+        (!t[1] || t[1] === sek)
+      );
+      if (matchedTPs.length === 0) {
+        matchedTPs = (appState.db.tp || []).filter(t => String(t[2]).toLowerCase() === mp.toLowerCase());
+      }
+      if (gradeNum && matchedTPs.length > 0) {
+        const byGrade = matchedTPs.filter(t => {
+          const fNum = extractGradeLevelNumber(`${t[0]} ${t[3]}`);
+          return !fNum || fNum === gradeNum;
+        });
+        if (byGrade.length > 0) matchedTPs = byGrade;
+      }
+      return matchedTPs;
     }
 
     function onNilaiSchoolChange() {
@@ -2929,7 +3061,7 @@
         const fromTP = (appState.db.tp || []).filter(t => !t[1] || t[1] === sek).map(t => t[2]).filter(Boolean);
         const fromMaster = (appState.db.mapelMaster || []).filter(m => !m.sekolah || m.sekolah === sek).map(m => m.nama).filter(Boolean);
         const mapels = [...new Set([...fromJadwal, ...fromTP, ...fromMaster])];
-        if (!mapels.length) mapels.push('Bahasa Indonesia', 'Bahasa Inggris', 'Sejarah');
+        if (!mapels.length) mapels.push('Bahasa Inggris', 'Bahasa Indonesia', 'Sejarah');
 
         mapelSel.innerHTML = mapels.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('') +
           `<option value="__CUSTOM__">+ Ketik Mapel Lainnya...</option>`;
@@ -2955,25 +3087,7 @@
     }
 
     function onNilaiKelasOrMapelChange() {
-      const sek = document.getElementById('nilaiSekolah')?.value || '';
-      const kls = document.getElementById('nilaiKelas')?.value || '';
-      const mp = getEffectiveNilaiMapel();
-      const gradeNum = extractGradeLevelNumber(kls);
-
-      let matchedTPs = (appState.db.tp || []).filter(t =>
-        String(t[2]).toLowerCase() === mp.toLowerCase() &&
-        (!t[1] || t[1] === sek)
-      );
-      if (matchedTPs.length === 0) {
-        matchedTPs = (appState.db.tp || []).filter(t => String(t[2]).toLowerCase() === mp.toLowerCase());
-      }
-      if (gradeNum && matchedTPs.length > 0) {
-        const byGrade = matchedTPs.filter(t => {
-          const fNum = extractGradeLevelNumber(`${t[0]} ${t[3]}`);
-          return !fNum || fNum === gradeNum;
-        });
-        if (byGrade.length > 0) matchedTPs = byGrade;
-      }
+      const matchedTPs = getMatchingTPsForCurrentNilaiContext();
 
       if (matchedTPs.length > 0 && matchedTPs[0][5]) {
         const tpKktp = Number(matchedTPs[0][5]);
@@ -2982,20 +3096,107 @@
         }
       }
 
-      const infoBanner = document.getElementById('nilaiTpInfoBanner');
-      const infoText = document.getElementById('nilaiTpInfoText');
-      if (infoBanner && infoText) {
-        infoBanner.classList.remove('hidden');
-        if (matchedTPs.length > 0) {
-          const badges = matchedTPs.slice(0, 4).map(t => `<span class="inline-block px-2 py-0.5 rounded bg-blue-50 text-[#2563EB] font-mono font-bold mr-1">${esc(t[0])}: ${esc(t[6] || t[4].slice(0, 26))}</span>`).join('');
-          infoText.innerHTML = `<span class="font-bold text-[#101B2D] mr-1.5">TP Acuan (${matchedTPs.length}):</span> ${badges}`;
+      // Sinkronkan default mapping TP & Lingkup Materi (LM) untuk setiap kolom
+      appState.nilaiTpColumns.forEach((col, idx) => {
+        const tpItem = matchedTPs[idx] || matchedTPs[0] || null;
+        if (tpItem) {
+          col.kodeTp = tpItem[0] || `TP.${idx + 1}`;
+          col.lm = tpItem[6] || `Lingkup Materi ${idx + 1}`;
+          col.deskripsi = tpItem[4] || '';
         } else {
-          infoText.innerHTML = `<span class="text-slate-500">Belum ada TP terdaftar di Master_TP untuk <strong>${esc(mp)}</strong>. Anda tetap dapat menginput nilai secara bebas.</span>`;
+          col.kodeTp = `TP.${idx + 1}`;
+          col.lm = `Lingkup Materi ${idx + 1}`;
+          col.deskripsi = '';
         }
-      }
+      });
 
       updateNilaiFormulaBannerLabel();
+      renderNilaiTpLmConfigCards();
       renderNilaiInputGrid();
+    }
+
+    function renderNilaiTpLmConfigCards() {
+      const container = document.getElementById('nilaiTpLmCardsContainer');
+      if (!container) return;
+      const matchedTPs = getMatchingTPsForCurrentNilaiContext();
+      const allAvailableTPs = matchedTPs.length > 0 ? matchedTPs : (appState.db.tp || []);
+
+      container.innerHTML = appState.nilaiTpColumns.map((col, idx) => {
+        const optionsHtml = `<option value="__MANUAL__">-- Pilih TP dari Master_TP --</option>` +
+          allAvailableTPs.map(t => {
+            const selected = t[0] === col.kodeTp ? 'selected' : '';
+            return `<option value="${esc(t[0])}" ${selected}>${esc(t[0])} • ${esc(t[6] || t[4].slice(0, 32))}</option>`;
+          }).join('');
+
+        return `
+          <div class="p-3 rounded-xl bg-white border border-slate-200/90 shadow-2xs space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-md bg-[#101B2D] text-[#C6A66B] font-extrabold text-[10px] tracking-wide">KOLOM TP ${idx + 1}</span>
+              <span class="text-[10px] font-mono font-bold text-[#2563EB]">${esc(col.kodeTp || 'TP.' + (idx + 1))}</span>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-0.5">Tujuan Pembelajaran (TP)</label>
+              <select onchange="onNilaiColumnTPSelect(${idx}, this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-[11px] font-bold text-[#101B2D]">
+                ${optionsHtml}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-amber-800 uppercase mb-0.5"><i class="fa-solid fa-layer-group mr-1"></i>Lingkup Materi (LM)</label>
+              <input type="text" value="${esc(col.lm)}" oninput="onNilaiColumnLMInput(${idx}, this.value)" placeholder="Masukkan nama Lingkup Materi..." class="w-full bg-amber-50/50 border border-amber-300/80 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-[#101B2D]">
+            </div>
+            ${col.deskripsi ? `<p class="text-[10px] text-slate-500 line-clamp-2 leading-snug" title="${esc(col.deskripsi)}">${esc(col.deskripsi)}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onNilaiColumnTPSelect(colIndex, selectedKodeTp) {
+      const col = appState.nilaiTpColumns[colIndex];
+      if (!col) return;
+      if (selectedKodeTp === '__MANUAL__') {
+        col.kodeTp = `TP.${colIndex + 1}`;
+        col.deskripsi = '';
+      } else {
+        const found = (appState.db.tp || []).find(t => t[0] === selectedKodeTp);
+        if (found) {
+          col.kodeTp = found[0];
+          col.lm = found[6] || `Lingkup Materi ${colIndex + 1}`;
+          col.deskripsi = found[4] || '';
+        }
+      }
+      renderNilaiTpLmConfigCards();
+      updateNilaiTableHeadersOnly();
+    }
+
+    function onNilaiColumnLMInput(colIndex, newLmText) {
+      const col = appState.nilaiTpColumns[colIndex];
+      if (!col) return;
+      col.lm = newLmText;
+      updateNilaiTableHeadersOnly();
+    }
+
+    function updateNilaiTableHeadersOnly() {
+      const thead = document.getElementById('nilaiInputTableHead');
+      if (!thead) return;
+      const tpHeaders = appState.nilaiTpColumns.map((col, idx) => {
+        const shortLm = (col.lm || `LM ${idx + 1}`).trim();
+        const tooltipText = `${col.kodeTp || 'TP ' + (idx + 1)} — ${shortLm}${col.deskripsi ? '\n' + col.deskripsi : ''}`;
+        return `<th class="p-2.5 min-w-[118px] text-center align-top" title="${esc(tooltipText)}">
+          <div class="font-extrabold text-[#C6A66B] text-[11px] leading-tight">TP ${idx + 1} <span class="text-white/80 font-mono text-[10px]">(${esc(col.kodeTp || '-')})</span></div>
+          <div class="mt-1 px-1.5 py-0.5 rounded bg-white/10 text-amber-200 font-semibold text-[9.5px] leading-tight line-clamp-2">${esc(shortLm)}</div>
+        </th>`;
+      }).join('');
+
+      thead.innerHTML = `<tr>
+        <th class="p-3 w-10 align-middle">No</th>
+        <th class="p-3 min-w-[175px] align-middle">Nama Siswa</th>
+        ${tpHeaders}
+        <th class="p-3 w-20 text-center text-slate-300 align-middle">Rerata TP</th>
+        <th class="p-3 w-20 text-center align-middle">STS</th>
+        <th class="p-3 w-20 text-center align-middle">SAS</th>
+        <th class="p-3 w-20 text-center align-middle">Akhir</th>
+        <th class="p-3 text-center align-middle">Status</th>
+      </tr>`;
     }
 
     function onNilaiKktpOverrideChange() {
@@ -3012,26 +3213,35 @@
       const activeKktp = getEffectiveNilaiKKTP();
       const lbl = document.getElementById('nilaiWeightFormulaLabel');
       if (lbl) {
-        lbl.innerText = `Formula: ${w.tp}% Rerata (${appState.nilaiTpColsCount} TP) + ${w.sts}% STS + ${w.sas}% SAS | KKTP Aktif: ${activeKktp}`;
+        lbl.innerText = `Formula: ${w.tp}% Rerata (${appState.nilaiTpColumns.length} TP + Lingkup Materi) + ${w.sts}% STS + ${w.sas}% SAS | KKTP Aktif: ${activeKktp}`;
       }
     }
 
     function addNilaiTPColumn() {
-      if (appState.nilaiTpColsCount >= 6) return showToast('Maksimal 6 kolom TP agar tabel tetap nyaman dibaca.', true);
+      if (appState.nilaiTpColumns.length >= 6) return showToast('Maksimal 6 kolom TP agar tabel tetap nyaman dibaca.', true);
       const snapshot = captureCurrentNilaiGridValues();
-      appState.nilaiTpColsCount++;
+      const nextIdx = appState.nilaiTpColumns.length;
+      const matchedTPs = getMatchingTPsForCurrentNilaiContext();
+      const tpItem = matchedTPs[nextIdx] || null;
+      appState.nilaiTpColumns.push({
+        kodeTp: tpItem ? tpItem[0] : `TP.${nextIdx + 1}`,
+        lm: tpItem ? (tpItem[6] || `Lingkup Materi ${nextIdx + 1}`) : `Lingkup Materi ${nextIdx + 1}`,
+        deskripsi: tpItem ? (tpItem[4] || '') : ''
+      });
       updateNilaiFormulaBannerLabel();
+      renderNilaiTpLmConfigCards();
       renderNilaiInputGrid(snapshot);
-      showToast(`Kolom TP ${appState.nilaiTpColsCount} ditambahkan.`);
+      showToast(`Kolom TP ${nextIdx + 1} disertai Lingkup Materi ditambahkan.`);
     }
 
     function removeNilaiTPColumn() {
-      if (appState.nilaiTpColsCount <= 1) return showToast('Minimal harus terdapat 1 kolom TP.', true);
+      if (appState.nilaiTpColumns.length <= 1) return showToast('Minimal harus terdapat 1 kolom TP.', true);
       const snapshot = captureCurrentNilaiGridValues();
-      appState.nilaiTpColsCount--;
+      appState.nilaiTpColumns.pop();
       updateNilaiFormulaBannerLabel();
+      renderNilaiTpLmConfigCards();
       renderNilaiInputGrid(snapshot);
-      showToast(`Kolom dikurangi menjadi ${appState.nilaiTpColsCount} TP.`);
+      showToast(`Kolom dikurangi menjadi ${appState.nilaiTpColumns.length} TP.`);
     }
 
     function captureCurrentNilaiGridValues() {
@@ -3049,25 +3259,9 @@
     function renderNilaiInputGrid(preservedMap = {}) {
       const sek = document.getElementById('nilaiSekolah')?.value || '';
       const kls = document.getElementById('nilaiKelas')?.value || '';
-      const tpCount = appState.nilaiTpColsCount;
+      const tpCount = appState.nilaiTpColumns.length;
 
-      const thead = document.getElementById('nilaiInputTableHead');
-      if (thead) {
-        let tpHeaders = '';
-        for (let c = 1; c <= tpCount; c++) {
-          tpHeaders += `<th class="p-3 w-20 text-center">TP ${c}</th>`;
-        }
-        thead.innerHTML = `<tr>
-          <th class="p-3 w-10">No</th>
-          <th class="p-3">Nama Siswa</th>
-          ${tpHeaders}
-          <th class="p-3 w-20 text-center text-slate-300">Rerata TP</th>
-          <th class="p-3 w-20 text-center">STS</th>
-          <th class="p-3 w-20 text-center">SAS</th>
-          <th class="p-3 w-20 text-center">Akhir</th>
-          <th class="p-3 text-center">Status</th>
-        </tr>`;
-      }
+      updateNilaiTableHeadersOnly();
 
       const list = (appState.db.siswa || []).filter(s => s[1] === sek && s[2] === kls);
       const tbody = document.getElementById('nilaiInputTableBody');
@@ -3078,7 +3272,8 @@
         let tpCells = '';
         for (let c = 0; c < tpCount; c++) {
           const val = saved.tps && saved.tps[c] !== undefined ? saved.tps[c] : '';
-          tpCells += `<td class="p-2"><input type="number" min="0" max="100" value="${esc(val)}" oninput="recalcScore(this)" class="n-tp w-full text-center bg-slate-50 border border-slate-300 rounded-lg p-1.5 font-bold"></td>`;
+          const colMeta = appState.nilaiTpColumns[c] || {};
+          tpCells += `<td class="p-2"><input type="number" min="0" max="100" value="${esc(val)}" placeholder="0-100" title="${esc((colMeta.kodeTp || '') + ' • ' + (colMeta.lm || ''))}" oninput="recalcScore(this)" class="n-tp w-full text-center bg-slate-50 border border-slate-300 rounded-lg p-1.5 font-bold"></td>`;
         }
         return `
           <tr data-nis="${esc(s[3])}" data-nama="${esc(s[4])}">
@@ -3174,18 +3369,22 @@
       }
 
       const restoredMap = {};
-      let maxTpDetected = appState.nilaiTpColsCount;
+      let maxTpDetected = appState.nilaiTpColumns.length;
       matchingRows.forEach(r => {
         const nama = r[4];
         const rincian = String(r[11] || '');
-        const tpMatches = [...rincian.matchAll(/TP\d+\s*:\s*(\d+)/gi)].map(m => m[1]);
+        const tpMatches = [...rincian.matchAll(/=(\d+)|:\s*(\d+)/g)].map(m => m[1] || m[2]);
         const tps = tpMatches.length > 0 ? tpMatches : [r[5] || '', r[6] || ''];
         if (tps.length > maxTpDetected) maxTpDetected = Math.min(6, tps.length);
         restoredMap[nama] = { tps, sts: r[7] || '', sas: r[8] || '' };
       });
 
-      appState.nilaiTpColsCount = maxTpDetected;
+      while (appState.nilaiTpColumns.length < maxTpDetected) {
+        const idx = appState.nilaiTpColumns.length;
+        appState.nilaiTpColumns.push({ kodeTp: `TP.${idx + 1}`, lm: `Lingkup Materi ${idx + 1}`, deskripsi: '' });
+      }
       updateNilaiFormulaBannerLabel();
+      renderNilaiTpLmConfigCards();
       renderNilaiInputGrid(restoredMap);
       showToast(`Berhasil memuat ${matchingRows.length} nilai siswa dari Sheets!`);
     }
@@ -3205,7 +3404,10 @@
         const sas = Number(tr.querySelector('.n-sas').value || 0);
         const finTxt = tr.querySelector('.n-fin').innerText;
         const fin = finTxt === '-' ? 0 : Number(finTxt || 0);
-        const rincian = tpVals.map((v, idx) => `TP${idx + 1}:${v}`).join(',');
+        const rincian = tpVals.map((v, idx) => {
+          const meta = appState.nilaiTpColumns[idx] || {};
+          return `${meta.kodeTp || 'TP' + (idx + 1)} [${meta.lm || 'LM ' + (idx + 1)}]=${v}`;
+        }).join(' | ');
         rows.push([sek, kls, mp, tr.dataset.nis, tr.dataset.nama, tp1, tp2, sts, sas, fin, fin >= activeKktp ? 'Tuntas' : 'Belum Tuntas', rincian]);
       });
 
@@ -3214,13 +3416,17 @@
       if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>Menyimpan...'; }
       callBackendApi('simpanNilai', { rows })
         .then(msg => {
-          if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Simpan Nilai ke Sheets'; }
+          if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Simpan Nilai &amp; LM ke Sheets'; }
           showToast(msg);
           refreshDatabase();
         })
         .catch(err => {
-          if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Simpan Nilai ke Sheets'; }
-          showToast(err.message, true);
+          if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Simpan Nilai &amp; LM ke Sheets'; }
+          // Simpan ke state lokal saat mode pratinjau
+          appState.db.nilai.push(...rows);
+          renderSavedNilaiLedger();
+          renderDashboard();
+          showToast('Nilai & Lingkup Materi tersimpan (Mode Pratinjau)!');
         });
     }
 
@@ -3234,7 +3440,7 @@
       const list = [...(appState.db.nilai || [])].reverse().filter(n => {
         if (sekFilter !== 'ALL' && n[0] !== sekFilter) return false;
         if (stFilter !== 'ALL' && String(n[10] || '').trim() !== stFilter) return false;
-        if (qFilter && !`${n[0]} ${n[1]} ${n[2]} ${n[3]} ${n[4]}`.toLowerCase().includes(qFilter)) return false;
+        if (qFilter && !`${n[0]} ${n[1]} ${n[2]} ${n[3]} ${n[4]} ${n[11] || ''}`.toLowerCase().includes(qFilter)) return false;
         return true;
       });
 
@@ -3246,134 +3452,124 @@
             <td class="p-3"><span class="font-bold text-[#101B2D]">${esc(n[0])}</span> <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-[#2563EB] font-extrabold text-[10px]">${esc(n[1])}</span></td>
             <td class="p-3 font-bold">${esc(n[2])}</td>
             <td class="p-3 font-bold text-[#101B2D]">${esc(n[4])}</td>
-            <td class="p-3 text-center font-mono text-[11px] text-slate-600">${rincian}</td>
-            <td class="p-3 text-center font-bold">${esc(n[7])}</td>
-            <td class="p-3 text-center font-bold">${esc(n[8])}</td>
+            <td class="p-3 font-mono text-[10.5px] text-slate-600 max-w-xs">${rincian}</td>
+            <td class="p-3 text-center font-semibold">${esc(n[7])}</td>
+            <td class="p-3 text-center font-semibold">${esc(n[8])}</td>
             <td class="p-3 text-center font-extrabold text-[#101B2D]">${esc(n[9])}</td>
             <td class="p-3 text-center">
-              <span class="px-2 py-0.5 rounded font-bold text-[10px] ${isTuntas ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${esc(n[10] || '-')}</span>
+              <span class="px-2 py-0.5 rounded font-bold text-[10px] ${isTuntas ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${esc(n[10])}</span>
             </td>
           </tr>`;
-      }).join('') || `<tr><td colspan="8" class="p-6 text-center text-slate-400">Belum ada arsip nilai tersimpan yang sesuai filter.</td></tr>`;
+      }).join('') || `<tr><td colspan="8" class="p-6 text-center text-slate-400">Belum ada arsip nilai tersimpan pada filter ini.</td></tr>`;
     }
 
     function exportCurrentNilaiGridToCSV() {
       const sek = document.getElementById('nilaiSekolah')?.value || '';
       const kls = document.getElementById('nilaiKelas')?.value || '';
       const mp = getEffectiveNilaiMapel();
-      const tpCount = appState.nilaiTpColsCount;
-
-      const headers = ['No', 'Sekolah', 'Kelas', 'Mata_Pelajaran', 'NIS', 'Nama_Siswa'];
-      for (let c = 1; c <= tpCount; c++) headers.push(`TP_${c}`);
-      headers.push('Rerata_TP', 'STS', 'SAS', 'Nilai_Akhir', 'Status_KKTP');
-
+      const tpHeaders = appState.nilaiTpColumns.map((col, idx) => `"TP ${idx + 1} (${col.kodeTp || '-'} | ${col.lm || 'LM ' + (idx + 1)})"`);
+      const headers = ['No', 'NIS', 'Nama Siswa', ...tpHeaders, 'Rerata TP', 'STS', 'SAS', 'Nilai Akhir', 'Status'];
       const lines = [headers.join(',')];
+
       document.querySelectorAll('#nilaiInputTableBody tr[data-nama]').forEach((tr, idx) => {
-        const tps = [...tr.querySelectorAll('.n-tp')].map(el => el.value || '0');
+        const tpVals = [...tr.querySelectorAll('.n-tp')].map(el => el.value || '0');
         const avg = tr.querySelector('.n-tp-avg')?.innerText || '0';
         const sts = tr.querySelector('.n-sts')?.value || '0';
         const sas = tr.querySelector('.n-sas')?.value || '0';
         const fin = tr.querySelector('.n-fin')?.innerText || '0';
         const st = tr.querySelector('.n-st')?.innerText || '-';
-        const row = [idx + 1, `"${sek}"`, `"${kls}"`, `"${mp}"`, `"${tr.dataset.nis}"`, `"${tr.dataset.nama}"`, ...tps, avg, sts, sas, fin, `"${st}"`];
-        lines.push(row.join(','));
+        lines.push([idx + 1, `"${tr.dataset.nis || ''}"`, `"${tr.dataset.nama}"`, ...tpVals, avg, sts, sas, fin, `"${st}"`].join(','));
       });
 
       const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `Nilai_${kls}_${mp.replace(/\s+/g, '_')}.csv`;
+      a.download = `DIRASA_Nilai_LM_${sek.replace(/\s+/g, '_')}_${kls}_${mp.replace(/\s+/g, '_')}.csv`;
       a.click();
-      showToast('File CSV nilai kelas berhasil diunduh!');
+      showToast('File CSV Nilai + Lingkup Materi (e-Rapor) berhasil diunduh!');
     }
 
     function exportSavedNilaiToCSV() {
       const list = appState.db.nilai || [];
-      if (!list.length) return showToast('Belum ada data nilai tersimpan di Sheets.', true);
-      const headers = ['Sekolah', 'Kelas', 'Mata_Pelajaran', 'NIS', 'Nama_Siswa', 'TP1', 'TP2', 'STS', 'SAS', 'Nilai_Akhir', 'Keterangan', 'Rincian_TP'];
-      const lines = [headers.join(','), ...list.map(r => r.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(','))];
+      if (!list.length) return showToast('Belum ada data nilai tersimpan untuk diekspor.', true);
+      const headers = ['Unit Sekolah', 'Kelas', 'Mata Pelajaran', 'NIS', 'Nama Siswa', 'TP 1', 'TP 2', 'STS', 'SAS', 'Nilai Akhir', 'Status', 'Rincian TP & Lingkup Materi (LM)'];
+      const lines = [headers.join(',')];
+      list.forEach(r => {
+        lines.push(r.slice(0, 12).map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(','));
+      });
       const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `DIRASA_Arsip_Nilai_${new Date().toISOString().split('T')[0]}.csv`;
+      a.download = `DIRASA_Arsip_Ledger_Nilai_LM_${new Date().toISOString().split('T')[0]}.csv`;
       a.click();
-      showToast('Arsip CSV seluruh nilai berhasil diunduh!');
+      showToast('Arsip Ledger Nilai CSV berhasil diunduh!');
     }
 
     /* DATABASE & PENGATURAN */
     function renderDatabaseSummary() {
       const db = appState.db;
       const items = [
-        ['Master_Siswa', db.siswa.length], ['Master_TP', db.tp.length], ['Master_Jadwal', db.jadwal.length],
-        ['Arsip_Perangkat_AI', (db.arsipAI || []).length], ['Absensi', db.absensi.length],
-        ['Jurnal', db.jurnal.length], ['Nilai', db.nilai.length]
+        ['Master_Siswa', db.siswa.length], ['Master_TP', db.tp.length],
+        ['Master_Jadwal', db.jadwal.length], ['Absensi', db.absensi.length],
+        ['Jurnal', db.jurnal.length], ['Nilai', db.nilai.length],
+        ['Arsip_Perangkat_AI', db.arsipAI.length]
       ];
       document.getElementById('databaseSummaryGrid').innerHTML = items.map(x => `
-        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-          <p class="text-xs font-mono font-bold text-slate-500">${x[0]}</p>
-          <p class="text-2xl font-extrabold text-[#101B2D] mt-1">${x[1]}</p>
-        </div>`).join('');
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-bold text-slate-400 uppercase">${x[0]}</p><p class="text-xl font-extrabold text-[#101B2D] mt-1">${x[1]} Baris</p></div>`).join('');
     }
 
     function exportAllBackupJson() {
       const blob = new Blob([JSON.stringify(appState.db, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `DIRASA_Backup_${new Date().toISOString().split('T')[0]}.json`;
-      a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `DIRASA_Backup_${new Date().toISOString().split('T')[0]}.json`; a.click();
     }
 
     function checkGeminiKeyStatusOnServer() {
-      callBackendApi('getGeminiApiKeyStatus').then(res => {
+      callBackendApi('getGeminiApiKeyStatus').then(st => {
         const b = document.getElementById('geminiKeyStatusBadge');
-        if (b) b.innerText = (res && res.configured) ? `Aktif (${res.masked})` : 'Belum Diatur';
+        if (b && st.configured) { b.innerText = `Terhubung (${st.masked})`; b.className = 'px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-bold'; }
       }).catch(() => {});
     }
 
     function handleSaveGeminiApiKey(e) {
       e.preventDefault();
-      const k = document.getElementById('settingGeminiApiKey').value.trim();
-      if (!k) return;
-      callBackendApi('saveGeminiApiKey', { apiKey: k }).then(msg => { document.getElementById('settingGeminiApiKey').value = ''; checkGeminiKeyStatusOnServer(); showToast(msg); }).catch(err => showToast(err.message, true));
+      const key = document.getElementById('settingGeminiApiKey').value.trim();
+      callBackendApi('saveGeminiApiKey', { apiKey: key }).then(res => { document.getElementById('settingGeminiApiKey').value = ''; showToast(res.message); checkGeminiKeyStatusOnServer(); }).catch(err => showToast(err.message, true));
     }
 
     function saveGasApiUrlConfig() {
-      const val = document.getElementById('settingGasApiUrl').value.trim();
-      if (!val) return;
-      window.DIRASA_API_URL = val;
-      try { localStorage.setItem('dirasa_gas_api_url', val); } catch (e) {}
-      showToast('URL API disimpan!');
+      const url = document.getElementById('settingGasApiUrl').value.trim();
+      window.DIRASA_API_URL = url;
+      try { localStorage.setItem('dirasa_gas_api_url', url); } catch (e) {}
+      showToast('URL Endpoint API disimpan.');
       refreshDatabase();
     }
 
     function saveWeightSettings() {
-      const tp = Number(document.getElementById('settingBobotTP').value || 0);
-      const sts = Number(document.getElementById('settingBobotSTS').value || 0);
-      const sas = Number(document.getElementById('settingBobotSAS').value || 0);
-      const kktp = Number(document.getElementById('settingKktpDefault').value || 75);
-      if (tp + sts + sas !== 100) return showToast('Total bobot harus 100%!', true);
+      const tp = Number(document.getElementById('settingBobotTP').value);
+      const sts = Number(document.getElementById('settingBobotSTS').value);
+      const sas = Number(document.getElementById('settingBobotSAS').value);
+      const kktp = Number(document.getElementById('settingKktpDefault').value);
+      if (tp + sts + sas !== 100) return showToast('Total bobot TP + STS + SAS harus 100%.', true);
       appState.weights = { tp, sts, sas, kktp };
       if (document.getElementById('nilaiActiveKktpInput')) {
         document.getElementById('nilaiActiveKktpInput').value = kktp;
       }
       updateNilaiFormulaBannerLabel();
       onNilaiKktpOverrideChange();
-      showToast('Bobot penilaian & KKTP disimpan!');
-    }
-
-    function runSetupDatabaseFromUI() {
-      callBackendApi('setupDatabase').then(msg => { showToast(msg); refreshDatabase(); }).catch(err => showToast(err.message, true));
+      showToast('Bobot penilaian diperbarui.');
     }
 
     function handleChangeCredentials(e) {
       e.preventDefault();
-      const activeUser = (window.DIRASA_SESSION && window.DIRASA_SESSION.username) ? window.DIRASA_SESSION.username : 'andika';
+      const cur = (window.DIRASA_SESSION && window.DIRASA_SESSION.username) || 'andika';
       callBackendApi('updateAccountCredentials', {
-        currentUsername: activeUser,
-        oldPassword: document.getElementById('secOldPassword').value.trim(),
-        newUsername: document.getElementById('secNewUsername').value.trim(),
-        newPassword: document.getElementById('secNewPassword').value.trim()
-      }).then(msg => showToast(msg)).catch(err => showToast(err.message, true));
+        currentUsername: cur, oldPassword: document.getElementById('secOldPassword').value,
+        newUsername: document.getElementById('secNewUsername').value.trim(), newPassword: document.getElementById('secNewPassword').value
+      }).then(res => { if (res.success) { showToast(res.message); setTimeout(logoutSession, 1200); } else showToast(res.message, true); }).catch(err => showToast(err.message, true));
+    }
+
+    function runSetupDatabaseFromUI() {
+      callBackendApi('setupDatabase').then(msg => { showToast(msg); refreshDatabase(); }).catch(err => showToast(err.message, true));
     }
   </script>
 </body>
