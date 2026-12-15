@@ -41,7 +41,7 @@
           <span class="text-[#C6A66B] font-bold text-base">دِرَاسَة</span>
         </div>
         <p class="text-[11px] font-semibold text-[#C6A66B] tracking-wide mt-1">Digital Integrated Record &amp; Assessment System for Academics</p>
-        <p class="text-[10px] text-slate-400 tracking-wider uppercase mt-0.5">Gerbang Keamanan Pendidik • <span class="text-emerald-400 font-bold">v2.3</span></p>
+        <p class="text-[10px] text-slate-400 tracking-wider uppercase mt-0.5">Gerbang Keamanan Pendidik • <span class="text-emerald-400 font-bold">v3.0 Fase 3</span></p>
       </div>
 
       <div class="p-7 space-y-4">
@@ -251,7 +251,7 @@
   <div id="mobileBackdrop" onclick="toggleMobileDrawer(false)" class="fixed inset-0 bg-[#101B2D]/60 backdrop-blur-xs z-30 hidden lg:hidden no-print"></div>
 
   <div class="min-h-full flex">
-    <!-- SIDEBAR NAVIGATION (#101B2D Navy + #C6A66B Gold) -->
+    <!-- SIDEBAR NAVIGATION -->
     <aside id="appSidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#101B2D] text-slate-300 flex flex-col justify-between transition-all duration-300 -translate-x-full lg:translate-x-0 flex-shrink-0 border-r border-[#1E293B]">
       <div>
         <div class="h-16 px-4 flex items-center justify-between border-b border-[#1E293B]">
@@ -318,8 +318,8 @@
           <i class="fa-solid fa-right-from-bracket"></i><span class="nav-label">Keluar Sesi (Logout)</span>
         </button>
         <div class="sidebar-footer-text flex items-center justify-between text-[11px] text-slate-400 px-1">
-          <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-[#C6A66B]"></span><span>DIRASA System</span></span>
-          <span class="text-slate-500">Cloud Sync</span>
+          <span class="flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-[#C6A66B]"></span><span>DIRASA v3.0</span></span>
+          <span class="text-slate-500">Fase 3 Active</span>
         </div>
       </div>
     </aside>
@@ -432,22 +432,22 @@
                   <h2 class="text-base font-bold text-[#101B2D]">Ringkasan Aktivitas</h2>
                   <i class="fa-solid fa-chart-pie text-[#C6A66B]"></i>
                 </div>
-                <div class="space-y-3 text-sm">
-                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                <div class="space-y-2.5 text-sm">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
                     <span class="text-slate-600 font-medium">Rekaman Presensi</span>
                     <span id="statAbsensiCount" class="font-bold text-[#101B2D]">0 Baris</span>
                   </div>
-                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
                     <span class="text-slate-600 font-medium">Entri Jurnal Mengajar</span>
                     <span id="statJurnalCount" class="font-bold text-[#101B2D]">0 Entri</span>
                   </div>
-                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
                     <span class="text-slate-600 font-medium">Tujuan Pembelajaran</span>
                     <span id="statTpCount" class="font-bold text-[#101B2D]">0 TP</span>
                   </div>
-                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                    <span class="text-slate-600 font-medium">Jadwal Mengajar</span>
-                    <span id="statJadwalCount" class="font-bold text-[#101B2D]">0 Sesi</span>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                    <span class="text-slate-600 font-medium">Arsip Perangkat AI</span>
+                    <span id="statArsipAiCount" class="font-bold text-[#2563EB]">0 Dokumen</span>
                   </div>
                 </div>
               </div>
@@ -575,7 +575,7 @@
           </div>
         </section>
 
-        <!-- VIEW 4: AI PERANGKAT AJAR -->
+        <!-- VIEW 4: AI PERANGKAT AJAR + MEMORI ARSIP FASE 3 -->
         <section id="view-ai-perangkat" class="app-view hidden space-y-6 view-animate">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-5 saas-card p-6 space-y-4">
@@ -635,12 +635,18 @@
             </div>
 
             <div class="lg:col-span-7 saas-card p-6 flex flex-col min-h-[500px]">
-              <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4 no-print">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4 no-print">
                 <span class="text-xs font-extrabold text-[#101B2D]">Pratinjau Dokumen</span>
-                <div class="space-x-1.5">
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="saveCurrentAIResultToArchive()" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold">
+                    <i class="fa-solid fa-bookmark mr-1"></i>Simpan Arsip
+                  </button>
+                  <button type="button" onclick="sendCurrentAIResultToJurnal()" class="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold">
+                    <i class="fa-solid fa-share-from-square mr-1"></i>Kirim ke Jurnal
+                  </button>
                   <button type="button" onclick="copyGeneratedAIContent()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold">Salin</button>
-                  <button type="button" onclick="exportGeneratedAIToWord()" class="px-3 py-1.5 rounded-lg bg-blue-50 text-[#2563EB] text-xs font-bold">Unduh .DOC</button>
-                  <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">Cetak PDF</button>
+                  <button type="button" onclick="exportGeneratedAIToWord()" class="px-3 py-1.5 rounded-lg bg-blue-50 text-[#2563EB] text-xs font-bold">.DOC</button>
+                  <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">PDF</button>
                 </div>
               </div>
               <div id="aiPreviewEmptyState" class="flex-1 flex flex-col items-center justify-center text-center text-slate-400 p-6">
@@ -652,6 +658,32 @@
                 <p class="text-xs font-bold text-[#101B2D]">Gemini AI sedang menyusun dokumen...</p>
               </div>
               <div id="aiPreviewContentArea" class="hidden text-xs leading-relaxed text-slate-800 overflow-x-auto"></div>
+            </div>
+          </div>
+
+          <!-- FASE 3: TABEL PORTOFOLIO ARSIP PERANGKAT AJAR AI -->
+          <div class="saas-card p-6 space-y-4 no-print">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-[#101B2D]"><i class="fa-solid fa-box-archive text-[#C6A66B] mr-1.5"></i>Memori Arsip Perangkat Ajar AI (Arsip_Perangkat_AI)</h3>
+                <p class="text-xs text-slate-500">Buka ulang dokumen AI yang tersimpan di Google Sheets atau kirimkan langsung ke Jurnal Mengajar.</p>
+              </div>
+              <span id="arsipAiCountBadge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">0 Dokumen</span>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-[#101B2D] text-[#C6A66B]">
+                  <tr>
+                    <th class="p-3">Tanggal</th>
+                    <th class="p-3">Jenis</th>
+                    <th class="p-3">Sekolah &amp; Kelas</th>
+                    <th class="p-3">Mapel / TP</th>
+                    <th class="p-3">Ringkasan Materi</th>
+                    <th class="p-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="arsipAiTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -901,6 +933,8 @@
             case 'saveGeminiApiKey': return r.saveGeminiApiKey(payload.apiKey);
             case 'getGeminiApiKeyStatus': return r.getGeminiApiKeyStatus();
             case 'generatePerangkatAjarAI': return r.generatePerangkatAjarAI(payload.params || payload);
+            case 'simpanArsipAI': return r.simpanArsipAI(payload.data || payload);
+            case 'hapusArsipAI': return r.hapusArsipAI(payload.rowNum);
             default: return reject(new Error('Unknown action: ' + action));
           }
         }
@@ -920,10 +954,11 @@
       globalSchool: 'ALL',
       aiDocType: 'ATP',
       weights: { tp: 50, sts: 25, sas: 25, kktp: 75 },
-      db: { siswa: [], tp: [], mapelMaster: [], materiMaster: [], jadwal: [], absensi: [], jurnal: [], nilai: [] }
+      db: { siswa: [], tp: [], mapelMaster: [], materiMaster: [], jadwal: [], absensi: [], jurnal: [], nilai: [], arsipAI: [] }
     };
     let lastGeneratedAIMarkdown = '';
     let lastGeneratedAIDocTitle = 'Perangkat_Ajar_DIRASA';
+    let lastGeneratedAIMeta = null;
 
     document.addEventListener('DOMContentLoaded', () => {
       const todayISO = new Date().toISOString().split('T')[0];
@@ -1045,7 +1080,8 @@
           appState.db = {
             siswa: data.siswa || [], tp: data.tp || [], mapelMaster: data.mapelMaster || [],
             materiMaster: data.materiMaster || [], jadwal: data.jadwal || [],
-            absensi: data.absensi || [], jurnal: data.jurnal || [], nilai: data.nilai || []
+            absensi: data.absensi || [], jurnal: data.jurnal || [], nilai: data.nilai || [],
+            arsipAI: data.arsipAI || []
           };
           if (lbl) lbl.innerText = 'Tersinkron';
           if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
@@ -1075,6 +1111,7 @@
       populateTPFilter();
       renderMasterTPTable();
       populateAIMapelOptions();
+      renderArsipAITable();
       renderJadwalTable();
       populatePresensiKelasOptions();
       populateJurnalDropdowns();
@@ -1090,7 +1127,9 @@
       document.getElementById('statAbsensiCount').innerText = `${db.absensi.length} Baris`;
       document.getElementById('statJurnalCount').innerText = `${db.jurnal.length} Entri`;
       document.getElementById('statTpCount').innerText = `${db.tp.length} TP`;
-      document.getElementById('statJadwalCount').innerText = `${db.jadwal.length} Sesi`;
+      if (document.getElementById('statArsipAiCount')) {
+        document.getElementById('statArsipAiCount').innerText = `${db.arsipAI.length} Dokumen`;
+      }
 
       const total = Math.max(1, db.siswa.length);
       document.getElementById('schoolBarContainer').innerHTML = SCHOOL_LIST.map(sek => {
@@ -1113,7 +1152,6 @@
             <button type="button" onclick="quickToJurnal('${esc(j[1])}','${esc(j[3])}','${esc(j[4])}','${esc(j[5])}')" class="px-2.5 py-1.5 rounded-lg bg-[#2563EB] text-white font-bold text-[11px]">Jurnal</button>
           </div>`).join('');
 
-      // Kehadiran
       const h = db.absensi.filter(a => a[5] === 'Hadir').length;
       const i = db.absensi.filter(a => a[5] === 'Izin').length;
       const s = db.absensi.filter(a => a[5] === 'Sakit').length;
@@ -1125,7 +1163,6 @@
         ['Sakit', s, 'bg-amber-50 text-amber-700'], ['Alpa', al, 'bg-rose-50 text-rose-700']
       ].map(x => `<div class="p-2 rounded-xl ${x[2]}"><p class="text-sm font-extrabold">${x[1]}</p><p class="text-[10px] font-bold">${x[0]}</p></div>`).join('');
 
-      // Nilai
       const scores = db.nilai.map(n => Number(n[9] || 0));
       const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
       const tuntas = scores.filter(v => v >= appState.weights.kktp).length;
@@ -1134,7 +1171,6 @@
         <div class="flex justify-between text-xs"><span class="text-slate-600">Tuntas (≥ ${appState.weights.kktp})</span><span class="font-bold text-emerald-700">${tuntas} Siswa</span></div>
         <div class="flex justify-between text-xs"><span class="text-slate-600">Belum Tuntas</span><span class="font-bold text-rose-600">${scores.length - tuntas} Siswa</span></div>`;
 
-      // Recent Jurnal
       const rec = [...db.jurnal].slice(-3).reverse();
       document.getElementById('dashRecentJurnalList').innerHTML = rec.length === 0
         ? `<p class="text-xs text-slate-400 p-3 bg-slate-50 rounded-xl">Belum ada entri jurnal mengajar.</p>`
@@ -1145,13 +1181,19 @@
           </div>`).join('');
     }
 
-    function quickToJurnal(jam, sek, kls, mapel) {
+    function quickToJurnal(jam, sek, kls, mapel, kodeTp = '', materi = '') {
       switchMenu('jurnal');
-      document.getElementById('jurnalJamKe').value = jam;
-      document.getElementById('jurnalSekolah').value = sek;
+      if (jam) document.getElementById('jurnalJamKe').value = jam;
+      if (sek) document.getElementById('jurnalSekolah').value = sek;
       populateJurnalDropdowns();
-      document.getElementById('jurnalKelas').value = kls;
-      document.getElementById('jurnalMapel').value = mapel;
+      if (kls) {
+        const klsEl = document.getElementById('jurnalKelas');
+        const matchedOpt = [...klsEl.options].find(o => kls.toLowerCase().includes(o.value.toLowerCase()) || o.value.toLowerCase().includes(kls.toLowerCase()));
+        if (matchedOpt) klsEl.value = matchedOpt.value;
+      }
+      if (mapel) document.getElementById('jurnalMapel').value = mapel;
+      if (kodeTp) document.getElementById('jurnalTpSelect').value = kodeTp;
+      if (materi) document.getElementById('jurnalMateri').value = materi;
     }
 
     /* SISWA */
@@ -1287,7 +1329,7 @@
       callBackendApi('hapusMasterTPRow', { rowNum, expectedKode: kode }).then(msg => { showToast(msg); refreshDatabase(); }).catch(err => showToast(err.message, true));
     }
 
-    /* AI PERANGKAT AJAR */
+    /* AI PERANGKAT AJAR + FASE 3 MEMORI ARSIP */
     function selectAIDocType(doc) {
       appState.aiDocType = doc;
       document.querySelectorAll('.ai-doc-btn').forEach(b => {
@@ -1321,6 +1363,10 @@
         : (filtered[Number(val)] ? `[${filtered[Number(val)][0]}] ${filtered[Number(val)][4]}` : '');
     }
 
+    function renderMarkdownPreview(md) {
+      return esc(md).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+    }
+
     async function handleGeneratePerangkatAI() {
       const tpMateri = document.getElementById('aiTpMateriText')?.value.trim();
       if (!tpMateri) return showToast('Pilih atau isi TP terlebih dahulu.', true);
@@ -1329,26 +1375,116 @@
       const area = document.getElementById('aiPreviewContentArea');
       empty.classList.add('hidden'); area.classList.add('hidden'); load.classList.remove('hidden'); load.classList.add('flex');
 
+      const sekolah = document.getElementById('aiSekolahSelect').value;
+      const kelas = document.getElementById('aiKelasInput').value;
+      const mapel = document.getElementById('aiMapelSelect').value;
+      const pickerVal = document.getElementById('aiTpPickerSelect').value;
+      const filtered = appState.db.tp.filter(t => t[2].toLowerCase() === mapel.toLowerCase());
+      const pickedTp = pickerVal !== 'ALL' && filtered[Number(pickerVal)] ? filtered[Number(pickerVal)] : null;
+
       try {
         const res = await callBackendApi('generatePerangkatAjarAI', {
           params: {
             docType: appState.aiDocType,
-            sekolah: document.getElementById('aiSekolahSelect').value,
-            kelas: document.getElementById('aiKelasInput').value,
-            mapel: document.getElementById('aiMapelSelect').value,
+            sekolah,
+            kelas,
+            mapel,
             tpMateri,
             alokasi: document.getElementById('aiAlokasiInput').value,
             model: document.getElementById('aiModelSelect').value
           }
         });
         lastGeneratedAIMarkdown = res;
-        area.innerHTML = esc(res).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+        lastGeneratedAIDocTitle = `${appState.aiDocType}_${mapel.replace(/\s+/g, '_')}`;
+        lastGeneratedAIMeta = {
+          docType: appState.aiDocType,
+          sekolah,
+          kelas,
+          mapel,
+          kodeTp: pickedTp ? pickedTp[0] : 'ALL',
+          ringkasanMateri: pickedTp ? (pickedTp[6] || pickedTp[4].slice(0, 90)) : tpMateri.slice(0, 90),
+          konten: res
+        };
+        area.innerHTML = renderMarkdownPreview(res);
         load.classList.add('hidden'); load.classList.remove('flex'); area.classList.remove('hidden');
         showToast('Perangkat ajar AI berhasil disusun!');
       } catch (err) {
         load.classList.add('hidden'); load.classList.remove('flex'); empty.classList.remove('hidden');
         showToast(err.message, true);
       }
+    }
+
+    function saveCurrentAIResultToArchive() {
+      if (!lastGeneratedAIMarkdown || !lastGeneratedAIMeta) {
+        return showToast('Belum ada dokumen AI yang dapat disimpan.', true);
+      }
+      callBackendApi('simpanArsipAI', { data: lastGeneratedAIMeta })
+        .then(msg => { showToast(msg); refreshDatabase(); })
+        .catch(err => showToast(err.message, true));
+    }
+
+    function sendCurrentAIResultToJurnal() {
+      if (!lastGeneratedAIMeta) {
+        return showToast('Belum ada dokumen AI untuk dikirim ke Jurnal.', true);
+      }
+      quickToJurnal(
+        '',
+        lastGeneratedAIMeta.sekolah,
+        lastGeneratedAIMeta.kelas,
+        lastGeneratedAIMeta.mapel,
+        lastGeneratedAIMeta.kodeTp !== 'ALL' ? lastGeneratedAIMeta.kodeTp : '',
+        lastGeneratedAIMeta.ringkasanMateri
+      );
+      showToast('Data perangkat ajar diteruskan ke Form Jurnal Mengajar!');
+    }
+
+    function renderArsipAITable() {
+      const list = [...(appState.db.arsipAI || [])].reverse();
+      const badge = document.getElementById('arsipAiCountBadge');
+      if (badge) badge.innerText = `${list.length} Dokumen`;
+      const tbody = document.getElementById('arsipAiTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = list.map(a => `
+        <tr>
+          <td class="p-3 font-mono text-[11px] text-slate-500">${esc(a[1])}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-[#2563EB] font-bold text-[10px]">${esc(a[2])}</span></td>
+          <td class="p-3 font-bold">${esc(a[3])}<div class="text-[10px] font-normal text-slate-400">${esc(a[4])}</div></td>
+          <td class="p-3 font-bold">${esc(a[5])} <span class="text-[#2563EB] font-mono">(${esc(a[6])})</span></td>
+          <td class="p-3 text-slate-600 max-w-xs truncate">${esc(a[7])}</td>
+          <td class="p-3 text-right space-x-1 whitespace-nowrap">
+            <button type="button" onclick="openArchivedAIDoc(${a[9]})" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-bold">Buka</button>
+            <button type="button" onclick="sendArchivedAIDocToJurnal(${a[9]})" class="px-2 py-1 rounded bg-blue-50 text-[#2563EB] font-bold">Jurnal</button>
+            <button type="button" onclick="deleteArchivedAIDoc(${a[9]})" class="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold">Hapus</button>
+          </td>
+        </tr>`).join('') || `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada perangkat ajar yang diarsipkan. Klik "Simpan Arsip" setelah men-generate dokumen.</td></tr>`;
+    }
+
+    function openArchivedAIDoc(rowNum) {
+      const item = (appState.db.arsipAI || []).find(x => Number(x[9]) === Number(rowNum));
+      if (!item) return;
+      lastGeneratedAIMarkdown = item[8];
+      lastGeneratedAIDocTitle = `${item[2]}_${String(item[5]).replace(/\s+/g, '_')}`;
+      lastGeneratedAIMeta = {
+        docType: item[2], sekolah: item[3], kelas: item[4], mapel: item[5],
+        kodeTp: item[6], ringkasanMateri: item[7], konten: item[8]
+      };
+      document.getElementById('aiPreviewEmptyState').classList.add('hidden');
+      const area = document.getElementById('aiPreviewContentArea');
+      area.innerHTML = renderMarkdownPreview(item[8]);
+      area.classList.remove('hidden');
+      showToast(`Membuka arsip ${item[2]} (${item[5]})`);
+    }
+
+    function sendArchivedAIDocToJurnal(rowNum) {
+      const item = (appState.db.arsipAI || []).find(x => Number(x[9]) === Number(rowNum));
+      if (!item) return;
+      quickToJurnal('', item[3], item[4], item[5], item[6] !== 'ALL' ? item[6] : '', item[7]);
+      showToast('Arsip perangkat ajar diteruskan ke Form Jurnal Mengajar!');
+    }
+
+    function deleteArchivedAIDoc(rowNum) {
+      if (!confirm('Hapus dokumen arsip AI ini dari Google Sheets?')) return;
+      callBackendApi('hapusArsipAI', { rowNum }).then(msg => { showToast(msg); refreshDatabase(); }).catch(err => showToast(err.message, true));
     }
 
     function copyGeneratedAIContent() {
@@ -1528,7 +1664,8 @@
       const db = appState.db;
       const items = [
         ['Master_Siswa', db.siswa.length], ['Master_TP', db.tp.length], ['Master_Jadwal', db.jadwal.length],
-        ['Absensi', db.absensi.length], ['Jurnal', db.jurnal.length], ['Nilai', db.nilai.length]
+        ['Arsip_Perangkat_AI', (db.arsipAI || []).length], ['Absensi', db.absensi.length],
+        ['Jurnal', db.jurnal.length], ['Nilai', db.nilai.length]
       ];
       document.getElementById('databaseSummaryGrid').innerHTML = items.map(x => `
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
