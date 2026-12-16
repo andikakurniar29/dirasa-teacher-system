@@ -133,109 +133,205 @@
           </button>
         </div>
 
-        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
-          <span>3 Satuan Pendidikan Terintegrasi</span>
-          <button type="button" onclick="openModal('apiConfigModal')" class="text-blue-600 hover:underline font-semibold">Atur URL API</button>
-        </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+            <span>3 Satuan Pendidikan Terintegrasi</span>
+            <button type="button" onclick="openModal('apiConfigModal')" class="text-blue-600 hover:underline font-semibold">Sinkronisasi Data / Sheets</button>
+          </div>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 2. SHELL UTAMA APLIKASI (HIDDEN SEBELUM LOGIN)                        -->
+  <!-- MODAL 5: PENGATURAN KONEKSI & IMPOR MASTER DATA MUDAH                 -->
   <!-- ===================================================================== -->
-  <div id="appShell" class="hidden min-h-screen flex flex-col lg:flex-row">
+  <div id="apiConfigModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <div>
+          <h3 class="font-extrabold text-base text-slate-900">Pusat Koneksi &amp; Impor Master Data</h3>
+          <p class="text-[11px] text-slate-500">Pilih cara termudah untuk memasukkan Master Data ke aplikasi DIRASA.</p>
+        </div>
+        <button type="button" onclick="closeModal('apiConfigModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
 
-    <!-- Backdrop Mobile Drawer -->
-    <div id="mobileDrawerBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs hidden lg:hidden no-print"></div>
+      <div class="space-y-4 text-xs">
+        <!-- CARA 1: TARIK LANGSUNG DARI LINK GOOGLE SHEETS PUBLIK (TANPA APPS SCRIPT!) -->
+        <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-emerald-900">Cara 1 (Paling Mudah): Tarik dari Google Sheets Publik</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">Tanpa Script</span>
+          </div>
+          <p class="text-[11px] text-emerald-800">Cukup pastikan file Google Sheets diatur <em>"Siapa saja yang memiliki link dapat melihat"</em>, lalu klik tombol tarik data di bawah:</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="inputPublicSheetUrl" type="text"
+              value="https://docs.google.com/spreadsheets/d/19u6TYlLpXth05dDwFsYaZ4dSyvl59hPniE8qovIzteU/edit?usp=sharing"
+              placeholder="Tempel link atau ID Google Sheets..."
+              class="flex-1 bg-white border border-emerald-300 rounded-xl p-2.5 font-mono text-[11px]" />
+            <button type="button" id="btnFetchPublicSheet" onclick="syncFromPublicGoogleSheet()"
+              class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold whitespace-nowrap cursor-pointer">
+              Tarik Data Sheets
+            </button>
+          </div>
+        </div>
 
-    <!-- SIDEBAR NAVIGASI (SLIDE-OVER DI HP, STICKY DI DESKTOP) -->
-    <aside id="appSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 lg:w-64 bg-[#0f172a] text-slate-300 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 flex-shrink-0 border-r border-slate-800 no-print">
-      <div class="flex flex-col min-h-0">
-        <!-- Brand Header -->
-        <div class="h-16 px-4 flex items-center justify-between border-b border-slate-800 flex-shrink-0">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-slate-800 border border-amber-500/40 flex items-center justify-center flex-shrink-0">
-              <i data-lucide="book-open-check" class="w-5 h-5 text-amber-400"></i>
+        <!-- CARA 2: IMPOR FILE CSV / BACKUP JSON LANGSUNG -->
+        <div class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-blue-900">Cara 2: Unggah File CSV / Backup JSON</span>
+            <span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold">Instan Offline</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10.5px] font-bold text-blue-800 mb-1">Jenis Master Data CSV:</label>
+              <select id="csvImportTarget" class="w-full bg-white border border-blue-300 rounded-xl p-2 font-bold">
+                <option value="siswa">Master_Siswa (.csv)</option>
+                <option value="tp">Master_TP (.csv)</option>
+                <option value="jadwal">Master_Jadwal (.csv)</option>
+                <option value="backup">Backup Lengkap DIRASA (.json)</option>
+              </select>
             </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-white font-extrabold text-base tracking-tight">DIRASA</span>
-                <span class="text-amber-400 font-bold text-xs">دِرَاسَة</span>
-              </div>
-              <p class="text-[10px] text-slate-400 truncate">Academic Record System</p>
+            <div>
+              <label class="block text-[10.5px] font-bold text-blue-800 mb-1">Pilih File dari Perangkat:</label>
+              <input id="csvFileInput" type="file" accept=".csv,.json" onchange="handleImportDataFile(event)"
+                class="w-full bg-white border border-blue-300 rounded-xl p-1.5 text-[11px]" />
             </div>
           </div>
-          <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
-            <i data-lucide="x" class="w-5 h-5"></i>
+          <div class="flex justify-end">
+            <button type="button" onclick="downloadFullBackupJSON()" class="text-[11px] font-bold text-blue-700 hover:underline cursor-pointer">
+              Unduh Backup Database (.json)
+            </button>
+          </div>
+        </div>
+
+        <!-- CARA 3: GOOGLE APPS SCRIPT & GEMINI API KEY -->
+        <form onsubmit="saveApiSettings(event)" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <span class="font-extrabold text-slate-800 block">Cara 3 (Opsional): Koneksi 2-Arah Google Apps Script &amp; Gemini AI</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-600 mb-1 text-[11px]">URL Web App Apps Script (/exec)</label>
+              <input id="inputGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+                class="w-full bg-white border border-slate-300 rounded-xl p-2 font-mono text-[11px]" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1 text-[11px]">Gemini API Key (AI Generator)</label>
+              <input id="inputGeminiKey" type="password" placeholder="AIzaSy..."
+                class="w-full bg-white border border-slate-300 rounded-xl p-2 font-mono text-[11px]" />
+            </div>
+          </div>
+          <div class="pt-2 flex justify-between items-center gap-2">
+            <button type="button" onclick="resetDemoData()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer">Reset Data Awal</button>
+            <div class="flex gap-2">
+              <button type="button" onclick="closeModal('apiConfigModal')" class="px-3.5 py-2 rounded-xl bg-slate-200 font-bold cursor-pointer">Tutup</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#0f172a] text-amber-400 font-bold cursor-pointer">Simpan Pengaturan</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. WORKSPACE UTAMA DIRASA (RESPONSIF DESKTOP & MOBILE DRAWER)         -->
+  <!-- ===================================================================== -->
+  <div id="appShell" class="hidden min-h-screen w-full flex flex-col lg:flex-row bg-slate-50">
+
+    <!-- Backdrop Mobile Sidebar -->
+    <div id="mobileDrawerBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs hidden lg:hidden no-print"></div>
+
+    <!-- SIDEBAR NAVIGASI -->
+    <aside id="appSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#0f172a] text-slate-300 flex flex-col justify-between border-r border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out flex-shrink-0 no-print">
+      <div class="p-4 space-y-5 overflow-y-auto custom-scroll">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between px-1 pt-1">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-slate-800 border border-amber-500/40 flex items-center justify-center text-amber-400">
+              <i data-lucide="book-open-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="font-extrabold text-sm text-white tracking-tight flex items-center gap-1.5">
+                <span>DIRASA</span>
+                <span class="text-[10px] text-amber-400 font-bold">دِرَاسَة</span>
+              </div>
+              <p class="text-[10px] text-slate-400">Academic Record System</p>
+            </div>
+          </div>
+          <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
 
-        <!-- Menu Items -->
-        <nav class="p-3 space-y-1 text-xs font-semibold overflow-y-auto custom-scroll flex-1">
-          <p class="px-3 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">Utama &amp; Perencanaan</p>
-          <button type="button" onclick="switchView('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-blue-600 text-white transition cursor-pointer">
-            <i data-lucide="layout-dashboard" class="w-4 h-4 flex-shrink-0"></i><span>Dashboard Utama</span>
+        <!-- Menu Utama -->
+        <nav class="space-y-1 text-xs font-semibold">
+          <p class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Utama &amp; Perencanaan</p>
+          <button type="button" id="nav-dashboard" onclick="switchView('dashboard')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-blue-600 text-white transition cursor-pointer">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Dashboard Utama</span>
           </button>
-          <button type="button" onclick="switchView('siswa')" id="nav-siswa" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
-            <i data-lucide="users" class="w-4 h-4 flex-shrink-0"></i><span>Data Peserta Didik</span>
+          <button type="button" id="nav-siswa" onclick="switchView('siswa')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>Data Peserta Didik</span>
           </button>
-          <button type="button" onclick="switchView('tp')" id="nav-tp" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
-            <i data-lucide="target" class="w-4 h-4 flex-shrink-0"></i><span>Bank TP &amp; Lingkup Materi</span>
+          <button type="button" id="nav-tp" onclick="switchView('tp')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+            <i data-lucide="target" class="w-4 h-4"></i>
+            <span>Bank TP &amp; Lingkup Materi</span>
           </button>
-          <button type="button" onclick="switchView('jadwal')" id="nav-jadwal" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
-            <i data-lucide="calendar-days" class="w-4 h-4 flex-shrink-0"></i><span>Jadwal Mengajar</span>
-          </button>
-
-          <p class="px-3 pt-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">Pelaksanaan &amp; Asesmen</p>
-          <button type="button" onclick="switchView('presensi')" id="nav-presensi" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
-            <i data-lucide="clipboard-check" class="w-4 h-4 flex-shrink-0"></i><span>Presensi Harian</span>
-          </button>
-          <button type="button" onclick="switchView('jurnal')" id="nav-jurnal" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
-            <i data-lucide="book-marked" class="w-4 h-4 flex-shrink-0"></i><span>Jurnal Mengajar</span>
-          </button>
-          <button type="button" onclick="switchView('nilai')" id="nav-nilai" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
-            <i data-lucide="award" class="w-4 h-4 flex-shrink-0"></i><span>Manajemen Nilai &amp; KKTP</span>
+          <button type="button" id="nav-jadwal" onclick="switchView('jadwal')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+            <i data-lucide="calendar-days" class="w-4 h-4"></i>
+            <span>Jadwal Mengajar</span>
           </button>
 
-          <p class="px-3 pt-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">Kecerdasan Buatan &amp; Arsip</p>
-          <button type="button" onclick="switchView('ai')" id="nav-ai" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
-            <i data-lucide="sparkles" class="w-4 h-4 text-amber-400 flex-shrink-0"></i><span>AI Perangkat Ajar</span>
+          <p class="px-3 pt-4 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Pelaksanaan &amp; Asesmen</p>
+          <button type="button" id="nav-presensi" onclick="switchView('presensi')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+            <span>Presensi Harian</span>
           </button>
-          <button type="button" onclick="switchView('arsip')" id="nav-arsip" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
-            <i data-lucide="archive" class="w-4 h-4 flex-shrink-0"></i><span>Database &amp; Arsip</span>
+          <button type="button" id="nav-jurnal" onclick="switchView('jurnal')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+            <i data-lucide="book-marked" class="w-4 h-4"></i>
+            <span>Jurnal Mengajar</span>
+          </button>
+          <button type="button" id="nav-nilai" onclick="switchView('nilai')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+            <i data-lucide="award" class="w-4 h-4"></i>
+            <span>Manajemen Nilai &amp; KKTP</span>
+          </button>
+
+          <p class="px-3 pt-4 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Kecerdasan Buatan &amp; Arsip</p>
+          <button type="button" id="nav-ai" onclick="switchView('ai')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+            <span>AI Perangkat Ajar</span>
+          </button>
+          <button type="button" id="nav-arsip" onclick="switchView('arsip')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+            <i data-lucide="archive" class="w-4 h-4"></i>
+            <span>Database &amp; Arsip</span>
           </button>
         </nav>
       </div>
 
       <!-- Footer Sidebar -->
-      <div class="p-3 border-t border-slate-800 space-y-2 flex-shrink-0">
-        <button type="button" onclick="openModal('apiConfigModal')" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 text-xs font-semibold transition cursor-pointer">
-          <i data-lucide="settings" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span>Pengaturan Koneksi / API</span>
+      <div class="p-4 border-t border-slate-800 space-y-2 text-xs">
+        <button type="button" onclick="openModal('apiConfigModal')" class="w-full py-2 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-amber-400 font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i>
+          <span>Sinkronisasi / Impor Data</span>
         </button>
-        <button type="button" onclick="logoutSession()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-800/40 text-xs font-bold transition cursor-pointer">
+        <button type="button" onclick="logoutSession()" class="w-full py-2 px-3 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 font-bold flex items-center justify-center gap-2 transition cursor-pointer">
           <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
           <span>Keluar Sesi</span>
         </button>
       </div>
     </aside>
 
-    <!-- AREA KONTEN KANAN -->
+    <!-- KOLOM KANAN: TOPBAR + WORKSPACE -->
     <div class="flex-1 flex flex-col min-w-0">
-
-      <!-- TOPBAR RESPONSIF (RAPI DI HP & DESKTOP TANPA MELUBER) -->
-      <header class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-3 sm:px-6 flex items-center justify-between gap-2 no-print">
-        <div class="flex items-center gap-2 min-w-0 flex-1">
-          <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Buka Menu"
-            class="lg:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200 flex-shrink-0 cursor-pointer">
-            <i data-lucide="menu" class="w-5 h-5"></i>
+      <!-- TOPBAR GLOBAL -->
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2 no-print">
+        <div class="flex items-center gap-2 min-w-0">
+          <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+            <i data-lucide="menu" class="w-4 h-4"></i>
           </button>
 
-          <!-- Dropdown Global Unit Sekolah -->
-          <div class="flex items-center gap-1.5 sm:gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 min-w-0 max-w-full">
-            <i data-lucide="building-2" class="w-4 h-4 text-amber-600 flex-shrink-0"></i>
-            <span class="hidden md:inline text-xs font-semibold text-slate-500 whitespace-nowrap">Unit Sekolah:</span>
+          <!-- Global Unit Sekolah Switcher -->
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 min-w-0">
+            <i data-lucide="school" class="w-4 h-4 text-amber-600 flex-shrink-0"></i>
+            <span class="hidden sm:inline text-xs font-semibold text-slate-500">Unit Sekolah:</span>
             <select id="globalSchoolSelect" onchange="handleGlobalSchoolChange()"
               class="bg-transparent text-xs sm:text-sm font-bold text-slate-900 focus:outline-none truncate max-w-[145px] sm:max-w-[230px] cursor-pointer">
               <option value="ALL">Semua Sekolah (3 Unit)</option>
@@ -247,10 +343,10 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
-          <!-- Status Koneksi + Pengaturan URL GAS -->
+          <!-- Status Koneksi + Pengaturan -->
           <button type="button" onclick="openModal('apiConfigModal')" id="connectionStatusBtn"
             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition cursor-pointer"
-            title="Klik untuk mengatur URL Google Apps Script Web App">
+            title="Klik untuk mengatur sumber data Google Sheets">
             <span id="connectionDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
             <span id="connectionLabel" class="hidden sm:inline">Mode Pratinjau</span>
             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
@@ -1370,46 +1466,12 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 5: PENGATURAN KONEKSI GOOGLE APPS SCRIPT & GEMINI API           -->
-  <!-- ===================================================================== -->
-  <div id="apiConfigModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto no-print">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 my-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-        <div>
-          <h3 class="font-extrabold text-base text-slate-900">Pengaturan Koneksi Backend &amp; AI</h3>
-          <p class="text-[11px] text-slate-500">Tersimpan otomatis di browser (localStorage) tanpa perlu mengedit kode.</p>
-        </div>
-        <button type="button" onclick="closeModal('apiConfigModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <form onsubmit="saveApiSettings(event)" class="space-y-3.5 text-xs">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">URL Google Apps Script Web App (GAS_WEBAPP_URL)</label>
-          <input id="inputGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-            class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono text-[11px]" />
-          <p class="text-[10.5px] text-slate-500 mt-1">Kosongkan jika ingin memakai Mode Pratinjau / Simulasi Lokal.</p>
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Gemini API Key (Opsional untuk Generate AI Langsung)</label>
-          <input id="inputGeminiKey" type="password" placeholder="AIzaSy..."
-            class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono text-[11px]" />
-        </div>
-        <div class="pt-3 border-t border-slate-100 flex justify-between items-center gap-2">
-          <button type="button" onclick="resetDemoData()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer">Reset Data Demo</button>
-          <div class="flex gap-2">
-            <button type="button" onclick="closeModal('apiConfigModal')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold cursor-pointer">Simpan &amp; Sinkronkan</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
   <!-- JAVASCRIPT ENGINE UTAMA DIRASA (TERDEFINISI LENGKAP & BEBAS ERROR)    -->
   <!-- ===================================================================== -->
   <script>
-    // Konfigurasi URL Google Apps Script Web App (dapat diatur via Modal Pengaturan)
+    // Konfigurasi URL Google Apps Script Web App & ID Google Sheets Publik
     const GAS_WEBAPP_URL = "";
+    const DEFAULT_PUBLIC_SHEET_ID = "19u6TYlLpXth05dDwFsYaZ4dSyvl59hPniE8qovIzteU";
 
     const SCHOOLS = [
       "SMP IT Darussalam Al-Bisri",
@@ -1534,6 +1596,8 @@
       try {
         appState.gasUrl = localStorage.getItem("dirasa_gas_url") || GAS_WEBAPP_URL || "";
         appState.geminiKey = localStorage.getItem("dirasa_gemini_key") || "";
+        const savedSheetUrl = localStorage.getItem("dirasa_public_sheet_url");
+        if (savedSheetUrl) document.getElementById("inputPublicSheetUrl").value = savedSheetUrl;
         const savedDb = localStorage.getItem("dirasa_local_db");
         appState.db = savedDb ? JSON.parse(savedDb) : buildInitialSeedData();
       } catch (e) {
@@ -1581,28 +1645,58 @@
       el.classList.remove("flex");
     }
 
-    function showToast(message, isError = false) {
-      const container = document.getElementById("toastContainer");
-      if (!container) return;
-      const item = document.createElement("div");
-      item.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs font-bold flex items-center gap-2.5 fade-in ${
-        isError ? "bg-rose-950 text-rose-100 border-rose-800" : "bg-[#0f172a] text-white border-slate-700"
-      }`;
-      item.innerHTML = `<span class="w-2 h-2 rounded-full ${isError ? "bg-rose-400" : "bg-amber-400"} flex-shrink-0"></span><span>${escapeHtml(message)}</span>`;
-      container.appendChild(item);
-      setTimeout(() => { item.remove(); }, 3600);
-    }
-
+    // Helper UI: Toast Notification & HTML Escaping
     function escapeHtml(str) {
-      return String(str == null ? "" : str)
+      return String(str === null || str === undefined ? "" : str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    // Koneksi ke Google Apps Script Web App
+    function showToast(message, isError = false) {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-xs font-bold fade-in ${
+        isError
+          ? "bg-rose-950 text-rose-100 border-rose-800"
+          : "bg-[#0f172a] text-amber-300 border-amber-500/40"
+      }`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    // Koneksi ke Google Apps Script (Native google.script.run & Fallback HTTP POST)
+    function isNativeGAS() {
+      return typeof google !== "undefined" && google.script && google.script.run;
+    }
+
     async function callGAS(action, payload = {}) {
+      // 1. Jika dibuka langsung lewat link Google Apps Script (/exec)
+      if (isNativeGAS()) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(res => {
+              if (res && typeof res === "object" && "ok" in res) {
+                if (!res.ok) reject(new Error(res.error || "Gagal memproses permintaan Apps Script"));
+                else resolve(res.data);
+              } else {
+                resolve(res);
+              }
+            })
+            .withFailureHandler(err => reject(new Error((err && err.message) || String(err))))
+            .processClientRequest(action, payload);
+        });
+      }
+
+      // 2. Jika dibuka lewat GitHub Pages / Browser Eksternal via Web App URL
       if (!appState.gasUrl) return null;
       const res = await fetch(appState.gasUrl, {
         method: "POST",
@@ -1783,15 +1877,259 @@
       const btn = document.getElementById("connectionStatusBtn");
       const dot = document.getElementById("connectionDot");
       const lbl = document.getElementById("connectionLabel");
-      if (appState.gasUrl) {
+      if (isNativeGAS() || appState.gasUrl) {
         btn.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition cursor-pointer";
         dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-        lbl.innerText = "Tersinkron Sheets";
+        lbl.innerText = isNativeGAS() ? "GAS Native Aktif" : "Tersinkron Sheets";
+      } else if (localStorage.getItem("dirasa_public_sheet_synced") === "1") {
+        btn.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition cursor-pointer";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        lbl.innerText = "Sheets Publik Aktif";
       } else {
         btn.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition cursor-pointer";
         dot.className = "w-2 h-2 rounded-full bg-amber-500";
         lbl.innerText = "Mode Pratinjau";
       }
+    }
+
+    // =========================================================================
+    // JALUR ALTERNATIF SUPER MUDAH: TARIK LANGSUNG DARI GOOGLE SHEETS PUBLIK
+    // =========================================================================
+    function extractSpreadsheetId(urlOrId) {
+      const val = String(urlOrId || "").trim();
+      const match = val.match(/\/d\/([a-zA-Z0-9-_]+)/);
+      return match ? match[1] : val;
+    }
+
+    function parseCSVText(text) {
+      const rows = [];
+      let curRow = [], curVal = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { curVal += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else curVal += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ",") { curRow.push(curVal.trim()); curVal = ""; }
+          else if (ch === "\r" && next === "\n") { curRow.push(curVal.trim()); rows.push(curRow); curRow = []; curVal = ""; i++; }
+          else if (ch === "\n" || ch === "\r") { curRow.push(curVal.trim()); rows.push(curRow); curRow = []; curVal = ""; }
+          else curVal += ch;
+        }
+      }
+      if (curVal.length > 0 || curRow.length > 0) { curRow.push(curVal.trim()); rows.push(curRow); }
+      return rows.filter(r => r.some(c => c !== ""));
+    }
+
+    function detectHeaderIdx(rows, keywords) {
+      for (let i = 0; i < Math.min(6, rows.length); i++) {
+        const low = rows[i].map(c => String(c).toLowerCase());
+        const hits = keywords.filter(k => low.some(cell => cell.includes(k))).length;
+        if (hits >= 2) return i;
+      }
+      return 0;
+    }
+
+    async function fetchPublicTabCSV(sheetId, tabName) {
+      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`Gagal mengakses tab ${tabName}`);
+      const csv = await resp.text();
+      if (csv.trim().startsWith("<!DOCTYPE html")) throw new Error("Spreadsheet belum diatur berbagi Publik.");
+      return parseCSVText(csv);
+    }
+
+    function parseSiswaRowsFromCSV(raw) {
+      if (!raw || raw.length < 2) return [];
+      const hIdx = detectHeaderIdx(raw, ["nama", "kelas", "sekolah", "nis"]);
+      const h = raw[hIdx].map(c => c.toLowerCase());
+      const iSek = h.findIndex(c => c.includes("sekolah") || c.includes("unit"));
+      const iKls = h.findIndex(c => c.includes("kelas") || c.includes("rombel"));
+      const iNis = h.findIndex(c => !c.includes("kelamin") && (c === "nis" || c === "nisn" || c.includes("nomor induk")));
+      const iNam = h.findIndex(c => c.includes("nama"));
+      const iLp  = h.findIndex(c => c === "l/p" || c === "lp" || c.includes("kelamin") || c === "jk");
+      const iSt  = h.findIndex(c => c.includes("status"));
+
+      return raw.slice(hIdx + 1).map((r, idx) => {
+        const nama = iNam !== -1 ? String(r[iNam] || "").trim() : "";
+        const st = iSt !== -1 ? String(r[iSt] || "").toLowerCase() : "aktif";
+        if (!nama || nama.toLowerCase().includes("nama siswa") || st === "keluar" || st === "nonaktif") return null;
+        return {
+          id: "SPUB_" + (idx + 1),
+          sekolah: normalizeSchoolLabel(iSek !== -1 ? r[iSek] : ""),
+          kelas: normalizeClassLabel(iKls !== -1 ? r[iKls] : "-"),
+          nis: iNis !== -1 ? String(r[iNis] || "").trim() : "",
+          nama,
+          lp: iLp !== -1 ? (String(r[iLp] || "-").trim() || "-") : "-"
+        };
+      }).filter(Boolean);
+    }
+
+    function parseTpRowsFromCSV(raw) {
+      if (!raw || raw.length < 2) return [];
+      const hIdx = detectHeaderIdx(raw, ["kode", "tp", "deskripsi", "tujuan", "materi", "mapel"]);
+      const h = raw[hIdx].map(c => c.toLowerCase());
+      const iKd  = h.findIndex(c => c.includes("kode_tp") || c === "kode" || c === "tp");
+      const iSek = h.findIndex(c => c.includes("sekolah") || c.includes("unit"));
+      const iMap = h.findIndex(c => c.includes("mapel") || c.includes("pelajaran"));
+      const iFas = h.findIndex(c => c.includes("fase") || c.includes("kelas"));
+      const iDes = h.findIndex(c => c.includes("deskripsi") || c.includes("tujuan") || c.includes("rumusan"));
+      const iKkt = h.findIndex(c => c.includes("kktp") || c.includes("kkm"));
+      const iLm  = h.findIndex(c => c.includes("materi") || c.includes("lingkup") || c.includes("topik"));
+
+      return raw.slice(hIdx + 1).map((r, idx) => {
+        const kode = iKd !== -1 ? String(r[iKd] || "").trim() : `TP.${idx + 1}`;
+        const desk = iDes !== -1 ? String(r[iDes] || "").trim() : "";
+        if (!kode && !desk) return null;
+        let mapel = iMap !== -1 ? String(r[iMap] || "").trim() : "";
+        if (!mapel) {
+          const up = kode.toUpperCase();
+          if (up.includes("BING")) mapel = "Bahasa Inggris";
+          else if (up.includes("BIN") || up.includes("IND")) mapel = "Bahasa Indonesia";
+          else if (up.includes("BAR") || up.includes("ARB")) mapel = "Bahasa Arab";
+          else if (up.includes("SEJ")) mapel = "Sejarah";
+          else if (up.includes("INF") || up.includes("TIK")) mapel = "Informatika";
+          else mapel = "Umum";
+        }
+        const fase = iFas !== -1 ? String(r[iFas] || "-").trim() : "-";
+        let sek = iSek !== -1 ? normalizeSchoolLabel(r[iSek]) : "";
+        if (!SCHOOLS.includes(sek)) {
+          sek = /\b(10|11|12|X|XI|XII|E|F)\b/i.test(fase) ? "SMA Plus Adda'wah" : "SMP IT Darussalam Al-Bisri";
+        }
+        return {
+          id: "TPUB_" + (idx + 1),
+          kode,
+          sekolah: sek,
+          mapel,
+          kelas: fase,
+          deskripsi: desk || "-",
+          kktp: Number((iKkt !== -1 && r[iKkt]) ? r[iKkt] : 75) || 75,
+          lm: (iLm !== -1 && r[iLm]) ? String(r[iLm]).trim() : "Lingkup Materi Umum"
+        };
+      }).filter(Boolean);
+    }
+
+    function parseJadwalRowsFromCSV(raw) {
+      if (!raw || raw.length < 2) return [];
+      const hIdx = detectHeaderIdx(raw, ["hari", "jam", "kelas", "mapel", "sekolah"]);
+      const h = raw[hIdx].map(c => c.toLowerCase());
+      const iHar = h.findIndex(c => c.includes("hari"));
+      const iJam = h.findIndex(c => c.includes("jam"));
+      const iWak = h.findIndex(c => c.includes("waktu"));
+      const iSek = h.findIndex(c => c.includes("sekolah") || c.includes("unit"));
+      const iKls = h.findIndex(c => c.includes("kelas"));
+      const iMap = h.findIndex(c => c.includes("mapel") || c.includes("pelajaran"));
+
+      return raw.slice(hIdx + 1).map((r, idx) => {
+        const hari = iHar !== -1 ? String(r[iHar] || "").trim() : "";
+        if (!hari) return null;
+        return {
+          id: "JPUB_" + (idx + 1),
+          hari,
+          jam: iJam !== -1 ? String(r[iJam] || "-").trim() : "-",
+          waktu: iWak !== -1 ? String(r[iWak] || "-").trim() : "-",
+          sekolah: normalizeSchoolLabel(iSek !== -1 ? r[iSek] : ""),
+          kelas: normalizeClassLabel(iKls !== -1 ? r[iKls] : "-"),
+          mapel: iMap !== -1 ? String(r[iMap] || "-").trim() : "-"
+        };
+      }).filter(Boolean);
+    }
+
+    async function syncFromPublicGoogleSheet(silent = false) {
+      const inputEl = document.getElementById("inputPublicSheetUrl");
+      const btn = document.getElementById("btnFetchPublicSheet");
+      const rawInput = (inputEl && inputEl.value) || DEFAULT_PUBLIC_SHEET_ID;
+      const sheetId = extractSpreadsheetId(rawInput);
+      if (!sheetId) return showToast("Masukkan Link atau ID Google Sheets terlebih dahulu.", true);
+
+      if (btn) { btn.disabled = true; btn.innerText = "Menarik Data..."; }
+      try {
+        const [siswaRaw, tpRaw, jadwalRaw] = await Promise.all([
+          fetchPublicTabCSV(sheetId, "Master_Siswa").catch(() => []),
+          fetchPublicTabCSV(sheetId, "Master_TP").catch(() => []),
+          fetchPublicTabCSV(sheetId, "Master_Jadwal").catch(() => [])
+        ]);
+
+        const siswaList = parseSiswaRowsFromCSV(siswaRaw);
+        const tpList = parseTpRowsFromCSV(tpRaw);
+        const jadwalList = parseJadwalRowsFromCSV(jadwalRaw);
+
+        if (siswaList.length === 0 && tpList.length === 0) {
+          throw new Error("Tidak ada data terbaca. Pastikan Google Sheets sudah dibagi 'Publik (Siapa saja dapat melihat)'.");
+        }
+
+        if (siswaList.length > 0) appState.db.siswa = siswaList;
+        if (tpList.length > 0) appState.db.tp = tpList;
+        if (jadwalList.length > 0) appState.db.jadwal = jadwalList;
+
+        localStorage.setItem("dirasa_public_sheet_url", rawInput);
+        localStorage.setItem("dirasa_public_sheet_synced", "1");
+        persistLocalDB();
+        updateConnectionBadge();
+        refreshAllViews();
+        if (!silent) {
+          closeModal("apiConfigModal");
+          showToast(`Berhasil! ${siswaList.length} Siswa, ${tpList.length} TP, & ${jadwalList.length} Jadwal ditarik langsung dari Google Sheets!`);
+        }
+      } catch (err) {
+        if (!silent) showToast(err.message, true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = "Tarik Data Sheets"; }
+      }
+    }
+
+    function handleImportDataFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const target = document.getElementById("csvImportTarget").value;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const content = String(ev.target.result || "");
+          if (target === "backup" || file.name.endsWith(".json")) {
+            const parsed = JSON.parse(content);
+            if (parsed.siswa) appState.db = parsed;
+            else throw new Error("Format file JSON backup tidak valid.");
+            showToast(`Backup JSON berhasil dipulihkan (${appState.db.siswa.length} siswa)!`);
+          } else {
+            const rows = parseCSVText(content);
+            if (target === "siswa") {
+              const list = parseSiswaRowsFromCSV(rows);
+              if (!list.length) throw new Error("Kolom Master_Siswa tidak dikenali.");
+              appState.db.siswa = list;
+              showToast(`Berhasil mengimpor ${list.length} siswa dari CSV!`);
+            } else if (target === "tp") {
+              const list = parseTpRowsFromCSV(rows);
+              if (!list.length) throw new Error("Kolom Master_TP tidak dikenali.");
+              appState.db.tp = list;
+              showToast(`Berhasil mengimpor ${list.length} TP dari CSV!`);
+            } else if (target === "jadwal") {
+              const list = parseJadwalRowsFromCSV(rows);
+              if (!list.length) throw new Error("Kolom Master_Jadwal tidak dikenali.");
+              appState.db.jadwal = list;
+              showToast(`Berhasil mengimpor ${list.length} sesi jadwal dari CSV!`);
+            }
+          }
+          persistLocalDB();
+          refreshAllViews();
+          closeModal("apiConfigModal");
+        } catch (err) {
+          showToast("Gagal impor file: " + err.message, true);
+        } finally {
+          e.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadFullBackupJSON() {
+      const blob = new Blob([JSON.stringify(appState.db, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `DIRASA_Backup_${new Date().toISOString().split("T")[0]}.json`;
+      a.click();
+      showToast("File backup JSON berhasil diunduh!");
     }
 
     function saveApiSettings(e) {
@@ -1815,7 +2153,7 @@
       const icon = document.getElementById("syncSpinIcon");
       if (icon) icon.classList.add("animate-spin");
       try {
-        if (appState.gasUrl) {
+        if (isNativeGAS() || appState.gasUrl) {
           const remote = await callGAS("getAllData");
           if (remote) {
             appState.db = mapRemoteDataToState(remote);
@@ -1823,7 +2161,8 @@
             showToast(`Tersinkron! ${appState.db.siswa.length} siswa & ${appState.db.tp.length} TP dimuat dari Sheets.`);
           }
         } else {
-          showToast("Data diperbarui (Mode Pratinjau Lokal).");
+          await syncFromPublicGoogleSheet(false);
+          return;
         }
       } catch (err) {
         showToast("Gagal menarik data Sheets, beralih ke cache lokal: " + err.message, true);
@@ -1847,11 +2186,15 @@
       const passVal = document.getElementById("loginPassword").value.trim();
       const alertBox = document.getElementById("loginAlertBox");
       const alertText = document.getElementById("loginAlertText");
+      const btnSubmit = document.getElementById("btnLoginSubmit");
 
       alertBox.classList.add("hidden");
+      const origHtml = btnSubmit.innerHTML;
+      btnSubmit.disabled = true;
+      btnSubmit.innerHTML = `<span>Memverifikasi akun...</span>`;
 
-      if (appState.gasUrl) {
-        try {
+      try {
+        if (isNativeGAS() || appState.gasUrl) {
           const res = await callGAS("verifyLogin", { username: userVal, password: passVal });
           if (res && res.success) {
             const nama = res.user.nama || userVal;
@@ -1864,16 +2207,31 @@
               role: res.user.role || "Pendidik"
             });
             return;
+          } else if (res && res.message) {
+            alertText.innerText = res.message;
+            alertBox.classList.remove("hidden");
+            return;
           }
-        } catch (err) {}
-      }
+        }
 
-      const key = userVal.toLowerCase();
-      if ((key === "andika" && passVal === "dirasa2026") || (key === "siti" && passVal === "dirasa2026")) {
-        enterWorkspace(DEMO_TEACHERS[key]);
-      } else {
-        alertText.innerText = "Username atau kata sandi tidak cocok. Gunakan 'andika' / 'dirasa2026' atau klik tombol Masuk Cepat.";
-        alertBox.classList.remove("hidden");
+        const key = userVal.toLowerCase();
+        if ((key === "andika" && passVal === "dirasa2026") || (key === "siti" && passVal === "dirasa2026")) {
+          enterWorkspace(DEMO_TEACHERS[key]);
+        } else {
+          alertText.innerText = "Username atau kata sandi tidak cocok. Gunakan 'andika' / 'dirasa2026' atau klik tombol Masuk Cepat.";
+          alertBox.classList.remove("hidden");
+        }
+      } catch (err) {
+        const key = userVal.toLowerCase();
+        if ((key === "andika" && passVal === "dirasa2026") || (key === "siti" && passVal === "dirasa2026")) {
+          enterWorkspace(DEMO_TEACHERS[key]);
+        } else {
+          alertText.innerText = "Gagal verifikasi server: " + err.message;
+          alertBox.classList.remove("hidden");
+        }
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = origHtml;
       }
     }
 
@@ -1893,7 +2251,12 @@
 
       updateDashboardHero();
       refreshAllViews();
-      if (appState.gasUrl) syncAllDataFromServer();
+      if (isNativeGAS() || appState.gasUrl) {
+        syncAllDataFromServer();
+      } else {
+        // Otomatis tarik data langsung dari Google Sheets Publik milik Pak Andika tanpa perlu Apps Script!
+        syncFromPublicGoogleSheet(true);
+      }
       showToast(`Selamat datang kembali, ${teacher.sapaan}!`);
     }
 
