@@ -1379,8 +1379,15 @@
     }
 
     function normalizeClassLabel(raw) {
-      let s = String(raw || "").trim().toUpperCase();
+      let s = String(raw || "").trim().toUpperCase().replace(/\s+/g, " ");
       if (!s || s === "-") return "";
+      s = s.replace(/^VIII(?=\s|[A-Z0-9\.]|$)\s*/, "8")
+           .replace(/^VII(?=\s|[A-Z0-9\.]|$)\s*/, "7")
+           .replace(/^IX(?=\s|[A-Z0-9\.]|$)\s*/, "9")
+           .replace(/^XII(?=\s|[A-Z0-9\.]|$)\s*/, "12")
+           .replace(/^XI(?=\s|[A-Z0-9\.]|$)\s*/, "11")
+           .replace(/^X(?=\s|[A-Z0-9\.]|$)\s*/, "10");
+      if (/^(7|8|9)\s+[A-Z]$/.test(s)) s = s.replace(/\s+/, "");
       if (/^[789]\d{1,2}$/.test(s)) {
         s = s[0] + "." + s.slice(1);
       }
