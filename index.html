@@ -813,13 +813,16 @@
                   <select id="aiLMSelect" onchange="onAILMChange()" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/40 text-xs font-bold"></select>
                 </div>
                 <div>
-                  <label class="block text-[11px] font-bold text-blue-600 mb-1">5. Pilih Kode TP</label>
+                  <label class="block text-[11px] font-bold text-blue-600 mb-1">5. Cakupan & Kode TP</label>
                   <select id="aiTpSelect" onchange="onAITpSelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
                 </div>
               </div>
 
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Lingkup Materi & Rumusan TP</label>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-[11px] font-bold text-slate-700">Lingkup Materi & Rumusan TP</label>
+                  <span id="aiTpScopeBadge" class="text-[10px] font-extrabold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Mode 1 TP</span>
+                </div>
                 <textarea id="aiTpMateri" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium"></textarea>
               </div>
 
@@ -1661,7 +1664,7 @@
         const iSek = h.findIndex(c => c.includes("sekolah") || c.includes("unit"));
         const iMap = h.findIndex(c => c.includes("mapel") || c.includes("pelajaran"));
         const iFas = h.findIndex(c => c.includes("fase") || c.includes("kelas"));
-        const iDes = h.findIndex(c => c.includes("deskripsi") || c.includes("tujuan"));
+        const iDes = h.findIndex(c => c.includes("deskripsi") || c.includes("tujuan") || c.includes("rumusan") || c.includes("kompetensi") || c.includes("indikator") || c.includes("uraian"));
         const iKkt = h.findIndex(c => c.includes("kktp") || c.includes("kkm"));
         const iMat = h.findIndex(c => c.includes("materi") || c.includes("lingkup") || c.includes("bab"));
 
@@ -1682,12 +1685,22 @@
             else if (guessedMapel === "Sejarah") guessedSek = "SMA Plus Adda'wah";
             else guessedSek = "SMP IT Darussalam Al-Bisri";
           }
+          let deskripsiVal = (iDes !== -1 && iDes !== iKd) ? (r[iDes] || "").trim() : "";
+          if (!deskripsiVal || deskripsiVal === kode || deskripsiVal.length < 12) {
+            const candidateCells = r.filter((c, ci) => {
+              const txt = String(c || "").trim();
+              if (!txt || txt === kode || txt === guessedSek || txt === guessedMapel) return false;
+              if (ci === iKd || ci === iSek || ci === iMap || ci === iFas || ci === iKkt) return false;
+              return txt.length > 15;
+            }).sort((a, b) => b.length - a.length);
+            deskripsiVal = candidateCells[0] ? candidateCells[0].trim() : "-";
+          }
           return {
             kode,
             sekolah: guessedSek,
             mapel: guessedMapel || "Umum",
             fase: iFas !== -1 ? (r[iFas] || "-") : "-",
-            deskripsi: iDes !== -1 ? (r[iDes] || "-") : "-",
+            deskripsi: deskripsiVal,
             kktp: iKkt !== -1 ? (r[iKkt] || "75") : "75",
             materi: iMat !== -1 ? (r[iMat] || "") : "",
             rowNum: start + 2 + idx
@@ -1697,17 +1710,29 @@
 
       // Parse Master_Jadwal
       if (rawJadwal.length > 1) {
-        appState.jadwal = rawJadwal.slice(1).map((r, idx) => {
-          if (!r[0] || r[0].toLowerCase() === "hari") return null;
+        const hIdx = rawJadwal.findIndex(r => r.join(" ").toLowerCase().includes("hari") || r.join(" ").toLowerCase().includes("kelas"));
+        const start = hIdx >= 0 ? hIdx : 0;
+        const h = rawJadwal[start].map(c => c.toLowerCase());
+        const iHar = h.findIndex(c => c.includes("hari"));
+        const iJam = h.findIndex(c => c.includes("jam"));
+        const iWak = h.findIndex(c => c.includes("waktu"));
+        const iSek = h.findIndex(c => c.includes("sekolah") || c.includes("unit"));
+        const iKls = h.findIndex(c => c.includes("kelas") || c.includes("rombel"));
+        const iMap = h.findIndex(c => c.includes("mapel") || c.includes("pelajaran"));
+        const iKet = h.findIndex(c => c.includes("ket"));
+
+        appState.jadwal = rawJadwal.slice(start + 1).map((r, idx) => {
+          const hari = iHar !== -1 ? (r[iHar] || "").trim() : (r[0] || "").trim();
+          if (!hari || hari.toLowerCase() === "hari") return null;
           return {
-            hari: r[0] || "",
-            jamKe: r[1] || "",
-            waktu: r[2] || "",
-            sekolah: normalizeSchoolName(r[3] || ""),
-            kelas: normalizeClassLabel(r[4] || ""),
-            mapel: normalizeMapelTitle(r[5] || ""),
-            ket: r[6] || "",
-            rowNum: idx + 2
+            hari,
+            jamKe: iJam !== -1 ? (r[iJam] || "") : (r[1] || ""),
+            waktu: iWak !== -1 ? (r[iWak] || "") : (r[2] || ""),
+            sekolah: normalizeSchoolName(iSek !== -1 ? r[iSek] : r[3]),
+            kelas: normalizeClassLabel(iKls !== -1 ? r[iKls] : r[4]),
+            mapel: normalizeMapelTitle(iMap !== -1 ? r[iMap] : r[5]),
+            ket: iKet !== -1 ? (r[iKet] || "") : (r[6] || ""),
+            rowNum: start + 2 + idx
           };
         }).filter(Boolean);
       }
@@ -2637,19 +2662,6 @@
     let aiCanvasEditMode = false;
     let aiCanvasTheme = "editorial";
 
-    function selectAIDocType(type) {
-      appState.aiDocType = type;
-      document.querySelectorAll(".ai-doc-btn").forEach(b => {
-        b.classList.remove("border-2", "border-blue-600", "bg-blue-50", "text-blue-700");
-        b.classList.add("border", "border-slate-200");
-      });
-      const active = document.getElementById("aiDoc-" + type);
-      if (active) {
-        active.classList.remove("border", "border-slate-200");
-        active.classList.add("border-2", "border-blue-600", "bg-blue-50", "text-blue-700");
-      }
-    }
-
     function onAISchoolChange() {
       const sch = document.getElementById("aiSchool").value;
       const klsSel = document.getElementById("aiKelas");
@@ -2686,17 +2698,85 @@
       const lm  = document.getElementById("aiLMSelect").value;
       const tps = getFilteredTPs(sch, kls, map, lm);
       const tpSel = document.getElementById("aiTpSelect");
+      const allOption = tps.length > 1
+        ? `<option value="__ALL_TP__">📚 Gabungan Semua TP (${tps.length} TP — Cocok ATP/STS)</option>`
+        : "";
       tpSel.innerHTML = tps.length
-        ? tps.map(t => `<option value="${escapeHtml(t.kode)}">${escapeHtml(t.kode)} — ${escapeHtml(t.materi || t.deskripsi.slice(0, 38))}</option>`).join("")
-        : `<option value="-">Semua TP / Umum</option>`;
+        ? allOption + tps.map(t => `<option value="${escapeHtml(t.kode)}">${escapeHtml(t.kode)} — ${escapeHtml(t.materi || t.deskripsi.slice(0, 38))}</option>`).join("")
+        : `<option value="-">Belum ada TP untuk kelas ini</option>`;
+
+      if ((appState.aiDocType === "ATP" || appState.aiDocType === "SOAL") && tps.length > 1) {
+        tpSel.value = "__ALL_TP__";
+      } else if (tps.length > 0) {
+        tpSel.value = tps[0].kode;
+      }
       onAITpSelectChange();
     }
 
     function onAITpSelectChange() {
+      const sch = document.getElementById("aiSchool").value;
+      const kls = document.getElementById("aiKelas").value;
+      const map = document.getElementById("aiMapel").value;
+      const lm  = document.getElementById("aiLMSelect").value;
       const kode = document.getElementById("aiTpSelect").value;
+      const badge = document.getElementById("aiTpScopeBadge");
+
+      if (kode === "__ALL_TP__") {
+        const tps = getFilteredTPs(sch, kls, map, lm);
+        if (badge) badge.textContent = `Gabungan ${tps.length} TP`;
+        document.getElementById("aiTpMateri").value = tps.map((t, i) =>
+          `${i + 1}. [${t.kode}] ${t.materi ? t.materi + " — " : ""}${t.deskripsi !== "-" ? t.deskripsi : ""}`
+        ).join("\n");
+        return;
+      }
+
+      if (badge) badge.textContent = "Mode 1 TP";
       const found = appState.tp.find(t => t.kode === kode);
       if (found) {
-        document.getElementById("aiTpMateri").value = `${found.kode} | ${found.materi || "Lingkup Materi"}\n${found.deskripsi}`;
+        const descLine = (found.deskripsi && found.deskripsi !== "-" && found.deskripsi !== found.kode)
+          ? `\nRumusan TP: ${found.deskripsi}`
+          : "";
+        document.getElementById("aiTpMateri").value = `${found.kode} | ${found.materi || "Lingkup Materi"}${descLine}`;
+      } else {
+        document.getElementById("aiTpMateri").value = "";
+      }
+      autoPopulateRemedialStudents();
+    }
+
+    function autoPopulateRemedialStudents() {
+      if (appState.aiDocType !== "REMEDIAL") return;
+      const sch = document.getElementById("aiSchool").value;
+      const kls = document.getElementById("aiKelas").value;
+      const map = normalizeMapelTitle(document.getElementById("aiMapel").value);
+      const remedialStudents = appState.nilai.filter(r =>
+        normalizeSchoolName(r[0]) === sch &&
+        normalizeClassLabel(r[1]) === normalizeClassLabel(kls) &&
+        normalizeMapelTitle(r[2]) === map &&
+        String(r[10] || "").toLowerCase().includes("remedial")
+      ).map(r => `${r[4]} (Nilai: ${r[9]})`);
+
+      const extraEl = document.getElementById("aiExtra");
+      if (extraEl && remedialStudents.length > 0 && !extraEl.value.trim()) {
+        extraEl.value = `Daftar Siswa Remedial (Belum Tuntas KKTP): ${remedialStudents.join(", ")}`;
+      }
+    }
+
+    function selectAIDocType(type) {
+      appState.aiDocType = type;
+      document.querySelectorAll(".ai-doc-btn").forEach(b => {
+        b.classList.remove("border-2", "border-blue-600", "bg-blue-50", "text-blue-700");
+        b.classList.add("border", "border-slate-200");
+      });
+      const active = document.getElementById("aiDoc-" + type);
+      if (active) {
+        active.classList.remove("border", "border-slate-200");
+        active.classList.add("border-2", "border-blue-600", "bg-blue-50", "text-blue-700");
+      }
+      onAILMChange();
+      autoPopulateRemedialStudents();
+      if (appState.lastGeneratedAIMarkdown && appState.lastGeneratedAIMeta) {
+        appState.lastGeneratedAIMeta.docType = type;
+        renderFormattedAICanvas(appState.lastGeneratedAIMarkdown, appState.lastGeneratedAIMeta);
       }
     }
 
@@ -2746,6 +2826,14 @@
       let inTable = false;
       let tableRows = [];
       let inList = false;
+      let quoteBuffer = [];
+
+      function flushQuote() {
+        if (quoteBuffer.length > 0) {
+          html += `<div class="doc-callout">${quoteBuffer.map(q => parseInlineMarkdown(q)).join("<br/>")}</div>`;
+          quoteBuffer = [];
+        }
+      }
 
       function flushTable() {
         if (!inTable || tableRows.length === 0) return;
@@ -2771,10 +2859,11 @@
 
       lines.forEach(rawLine => {
         const line = rawLine.trim();
-        if (!line) { flushTable(); flushList(); return; }
+        if (!line) { flushTable(); flushList(); flushQuote(); return; }
 
         if (line.startsWith("|") && line.includes("|")) {
           flushList();
+          flushQuote();
           inTable = true;
           tableRows.push(line);
           return;
@@ -2784,24 +2873,29 @@
 
         if (line.startsWith("### ")) {
           flushList();
+          flushQuote();
           html += `<div class="doc-sub-title">${parseInlineMarkdown(line.replace(/^###\s+/, ""))}</div>`;
         } else if (line.startsWith("## ") || line.startsWith("# ")) {
           flushList();
+          flushQuote();
           html += `<div class="doc-sec-title">${parseInlineMarkdown(line.replace(/^#+\s+/, ""))}</div>`;
         } else if (line.startsWith("> ")) {
           flushList();
-          html += `<div class="doc-callout">${parseInlineMarkdown(line.replace(/^>\s+/, ""))}</div>`;
+          quoteBuffer.push(line.replace(/^>\s+/, ""));
         } else if (/^[-*•]\s+/.test(line)) {
+          flushQuote();
           if (!inList) { html += `<ul style="margin:6px 0 10px 18px;list-style-type:disc;">`; inList = true; }
           html += `<li style="margin-bottom:3px;">${parseInlineMarkdown(line.replace(/^[-*•]\s+/, ""))}</li>`;
         } else {
           flushList();
+          flushQuote();
           html += `<p style="margin:5px 0;">${parseInlineMarkdown(line)}</p>`;
         }
       });
 
       flushTable();
       flushList();
+      flushQuote();
       return html;
     }
 
@@ -2816,7 +2910,8 @@
       const teacherName = (appState.user && appState.user.nama) || "Andika Kurnia Rachman, S.Pd., M.Pd.";
       const todayFormatted = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
       const bodyHtml = markdownToAcademicHtml(rawMarkdown);
-      const cleanTpDesc = String(meta.tpMateri || "").replace(/^[^\n]+\n/, "").trim() || meta.materi;
+      const cleanTpDesc = String(meta.tpMateri || "").replace(/^[^\n]+\n/, "").replace(/^Rumusan TP:\s*/i, "").trim();
+      const showTopTpCallout = cleanTpDesc && cleanTpDesc !== meta.kodeTp && cleanTpDesc !== "-" && cleanTpDesc.length > 12 && !/Tujuan Pembelajaran/i.test(rawMarkdown.slice(0, 600));
 
       const fullPaperHtml = `
         <div class="doc-kop">
@@ -2831,10 +2926,11 @@
           </div>
         </div>
 
+        ${showTopTpCallout ? `
         <div class="doc-callout">
           <strong style="color:#1d4ed8;">Tujuan Pembelajaran (${escapeHtml(meta.alokasi)}):</strong>
           <span>${escapeHtml(cleanTpDesc)}</span>
-        </div>
+        </div>` : ""}
 
         <div class="doc-body-content">${bodyHtml}</div>
 
@@ -2893,14 +2989,15 @@
     async function generateAIDocument() {
       const kodeTp = document.getElementById("aiTpSelect").value;
       const foundTp = appState.tp.find(t => t.kode === kodeTp);
+      const isAllTp = kodeTp === "__ALL_TP__";
       const meta = {
         docType: appState.aiDocType,
         sekolah: document.getElementById("aiSchool").value,
         kelas: document.getElementById("aiKelas").value,
         mapel: document.getElementById("aiMapel").value,
         alokasi: document.getElementById("aiAlokasi").value,
-        kodeTp,
-        materi: foundTp ? foundTp.materi : document.getElementById("aiLMSelect").value,
+        kodeTp: isAllTp ? "Semua TP Semester Aktif" : kodeTp,
+        materi: isAllTp ? `Seluruh Lingkup Materi ${document.getElementById("aiMapel").value}` : (foundTp ? foundTp.materi : document.getElementById("aiLMSelect").value),
         tpMateri: document.getElementById("aiTpMateri").value,
         model: document.getElementById("aiModel").value,
         extra: document.getElementById("aiExtra").value
