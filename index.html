@@ -795,10 +795,23 @@
                 <h1 class="text-xl font-extrabold text-navy-900">Manajemen Nilai & Ketuntasan KKTP</h1>
                 <p class="text-xs text-slate-500">Daftar mata pelajaran dan TP tersaring otomatis mengikuti sekolah serta jenjang kelas.</p>
               </div>
-              <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl text-xs font-bold">
-                <span>KKTP:</span>
-                <input id="nilaiKktpInput" type="number" value="75" min="0" max="100" onchange="recalculateAllNilai()"
-                  class="w-14 px-2 py-1 rounded-lg border border-slate-300 text-center font-extrabold bg-white" />
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-xl text-xs font-bold text-blue-900">
+                  <span>Kolom TP (<span id="nilaiTpColCountLabel">2</span>):</span>
+                  <button type="button" onclick="removeNilaiTpColumn()" title="Kurangi 1 Kolom TP"
+                    class="px-2 py-0.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-slate-200 font-extrabold transition">
+                    − Kurangi
+                  </button>
+                  <button type="button" onclick="addNilaiTpColumn()" title="Tambah 1 Kolom TP"
+                    class="px-2 py-0.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-extrabold transition">
+                    + Tambah TP
+                  </button>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl text-xs font-bold">
+                  <span>KKTP:</span>
+                  <input id="nilaiKktpInput" type="number" value="75" min="0" max="100" onchange="recalculateAllNilai()"
+                    class="w-14 px-2 py-1 rounded-lg border border-slate-300 text-center font-extrabold bg-white" />
+                </div>
               </div>
             </div>
 
@@ -825,7 +838,7 @@
 
             <div class="overflow-x-auto rounded-xl border border-slate-200">
               <table class="w-full text-left border-collapse text-xs">
-                <thead class="bg-navy-900 text-gold-400">
+                <thead id="nilaiTableHead" class="bg-navy-900 text-gold-400">
                   <tr>
                     <th class="py-3 px-3 w-10">No</th>
                     <th class="py-3 px-3">Nama Peserta Didik</th>
@@ -2920,8 +2933,40 @@
     }
 
     /* =========================================================
-       7. MANAJEMEN NILAI & KKTP
+       7. MANAJEMEN NILAI & KKTP (DINAMIS TAMBAH / KURANGI KOLOM TP)
     ========================================================== */
+    let nilaiTpColumnCount = 2;
+
+    function addNilaiTpColumn() {
+      if (nilaiTpColumnCount >= 12) return showToast("Maksimal 12 kolom TP dalam satu tabel.", "warning");
+      const snapshot = captureCurrentNilaiInputs();
+      nilaiTpColumnCount++;
+      renderNilaiTable(snapshot);
+      showToast(`Kolom TP ${nilaiTpColumnCount} ditambahkan.`, "info");
+    }
+
+    function removeNilaiTpColumn() {
+      if (nilaiTpColumnCount <= 1) return showToast("Minimal harus terdapat 1 kolom TP.", "warning");
+      const snapshot = captureCurrentNilaiInputs();
+      nilaiTpColumnCount--;
+      renderNilaiTable(snapshot);
+      showToast(`Kolom TP dikurangi menjadi ${nilaiTpColumnCount} TP.`, "info");
+    }
+
+    function captureCurrentNilaiInputs() {
+      const map = {};
+      document.querySelectorAll("#nilaiTableBody tr[data-nama]").forEach(tr => {
+        const nama = tr.getAttribute("data-nama");
+        const tpVals = Array.from(tr.querySelectorAll(".n-tp")).map(inp => inp.value);
+        map[nama] = {
+          tps: tpVals,
+          sts: tr.querySelector(".n-sts")?.value || "",
+          sas: tr.querySelector(".n-sas")?.value || ""
+        };
+      });
+      return map;
+    }
+
     function onNilaiSchoolChange() {
       const sch = document.getElementById("nilaiSchool").value;
       const klsSel = document.getElementById("nilaiKelas");
@@ -2945,47 +2990,84 @@
       const map = document.getElementById("nilaiMapel").value;
       const tps = getFilteredTPs(sch, kls, map);
       const kktp = tps[0]?.kktp || 75;
+      nilaiTpColumnCount = tps.length > 0 ? Math.min(Math.max(tps.length, 1), 10) : 2;
       document.getElementById("nilaiKktpInput").value = kktp;
       document.getElementById("nilaiTpInfoBar").textContent = tps.length
-        ? `TP Terhubung (${tps.length} TP): ${tps.slice(0, 3).map(t => `${t.kode} (${t.materi || "Materi"})`).join(" • ")}`
+        ? `TP Terhubung (${tps.length} TP): ${tps.map(t => `${t.kode} (${t.materi || "Materi"})`).join(" • ")}`
         : `Belum ada Master TP khusus untuk ${map} kelas ${kls} (menggunakan KKTP default ${kktp}).`;
       renderNilaiTable();
     }
 
-    function renderNilaiTable() {
+    function renderNilaiTable(preservedValues = null) {
       const sch = document.getElementById("nilaiSchool").value;
       const kls = document.getElementById("nilaiKelas").value;
+      const map = document.getElementById("nilaiMapel").value;
+      const connectedTPs = getFilteredTPs(sch, kls, map);
       const students = appState.siswa.filter(s => s.sekolah === sch && s.kelas === kls);
-      const tbody = document.getElementById("nilaiTableBody");
 
+      const countLabel = document.getElementById("nilaiTpColCountLabel");
+      if (countLabel) countLabel.textContent = nilaiTpColumnCount;
+
+      const thead = document.getElementById("nilaiTableHead");
+      let tpHeadersHtml = "";
+      for (let i = 0; i < nilaiTpColumnCount; i++) {
+        const tpObj = connectedTPs[i];
+        const titleHint = tpObj ? `${tpObj.kode} — ${tpObj.materi || tpObj.deskripsi}` : `Tujuan Pembelajaran ${i + 1}`;
+        const subCode = tpObj ? `<div class="text-[9px] font-normal text-slate-300 truncate max-w-[76px]">${escapeHtml(tpObj.kode)}</div>` : "";
+        tpHeadersHtml += `<th class="py-2.5 px-2.5 w-24 text-center" title="${escapeHtml(titleHint)}"><div>TP ${i + 1}</div>${subCode}</th>`;
+      }
+      if (thead) {
+        thead.innerHTML = `
+          <tr>
+            <th class="py-3 px-3 w-10">No</th>
+            <th class="py-3 px-3 min-w-[180px]">Nama Peserta Didik</th>
+            ${tpHeadersHtml}
+            <th class="py-3 px-3 w-24 text-center">STS</th>
+            <th class="py-3 px-3 w-24 text-center">SAS</th>
+            <th class="py-3 px-3 w-24 text-center">Nilai Akhir</th>
+            <th class="py-3 px-3 w-32 text-center">Status KKTP</th>
+          </tr>
+        `;
+      }
+
+      const tbody = document.getElementById("nilaiTableBody");
+      const totalCols = 6 + nilaiTpColumnCount;
       if (students.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Tidak ada peserta didik pada kelas ini.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${totalCols}" class="py-8 text-center text-slate-400">Tidak ada peserta didik pada kelas ini.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = students.map((s, idx) => `
-        <tr data-nis="${escapeHtml(s.nis)}" data-nama="${escapeHtml(s.nama)}" class="hover:bg-slate-50">
-          <td class="py-2 px-3 font-bold text-slate-500">${idx + 1}</td>
-          <td class="py-2 px-3 font-extrabold text-navy-900">${escapeHtml(s.nama)}</td>
-          <td class="py-2 px-3"><input type="number" min="0" max="100" oninput="recalcNilaiRow(this)" class="n-tp1 w-full px-2 py-1 rounded border border-slate-300 text-center font-bold" /></td>
-          <td class="py-2 px-3"><input type="number" min="0" max="100" oninput="recalcNilaiRow(this)" class="n-tp2 w-full px-2 py-1 rounded border border-slate-300 text-center font-bold" /></td>
-          <td class="py-2 px-3"><input type="number" min="0" max="100" oninput="recalcNilaiRow(this)" class="n-sts w-full px-2 py-1 rounded border border-slate-300 text-center font-bold" /></td>
-          <td class="py-2 px-3"><input type="number" min="0" max="100" oninput="recalcNilaiRow(this)" class="n-sas w-full px-2 py-1 rounded border border-slate-300 text-center font-bold" /></td>
-          <td class="py-2 px-3 text-center font-extrabold text-navy-900 n-akhir">-</td>
-          <td class="py-2 px-3 text-center n-status"><span class="text-slate-400">-</span></td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = students.map((s, idx) => {
+        const saved = preservedValues && preservedValues[s.nama] ? preservedValues[s.nama] : null;
+        let tpInputsHtml = "";
+        for (let i = 0; i < nilaiTpColumnCount; i++) {
+          const val = saved && saved.tps[i] !== undefined ? saved.tps[i] : "";
+          tpInputsHtml += `<td class="py-2 px-2"><input type="number" min="0" max="100" value="${escapeHtml(val)}" oninput="recalcNilaiRow(this)" class="n-tp w-full px-2 py-1 rounded border border-slate-300 text-center font-bold" /></td>`;
+        }
+        return `
+          <tr data-nis="${escapeHtml(s.nis)}" data-nama="${escapeHtml(s.nama)}" class="hover:bg-slate-50">
+            <td class="py-2 px-3 font-bold text-slate-500">${idx + 1}</td>
+            <td class="py-2 px-3 font-extrabold text-navy-900">${escapeHtml(s.nama)}</td>
+            ${tpInputsHtml}
+            <td class="py-2 px-2"><input type="number" min="0" max="100" value="${escapeHtml(saved ? saved.sts : "")}" oninput="recalcNilaiRow(this)" class="n-sts w-full px-2 py-1 rounded border border-slate-300 text-center font-bold" /></td>
+            <td class="py-2 px-2"><input type="number" min="0" max="100" value="${escapeHtml(saved ? saved.sas : "")}" oninput="recalcNilaiRow(this)" class="n-sas w-full px-2 py-1 rounded border border-slate-300 text-center font-bold" /></td>
+            <td class="py-2 px-3 text-center font-extrabold text-navy-900 n-akhir">-</td>
+            <td class="py-2 px-3 text-center n-status"><span class="text-slate-400">-</span></td>
+          </tr>
+        `;
+      }).join("");
+      recalculateAllNilai();
     }
 
     function recalcNilaiRow(inp) {
       const tr = inp.closest("tr");
       const kktp = Number(document.getElementById("nilaiKktpInput").value) || 75;
-      const v1 = parseFloat(tr.querySelector(".n-tp1").value);
-      const v2 = parseFloat(tr.querySelector(".n-tp2").value);
+      const tpVals = Array.from(tr.querySelectorAll(".n-tp"))
+        .map(el => parseFloat(el.value))
+        .filter(n => !isNaN(n));
       const sts = parseFloat(tr.querySelector(".n-sts").value);
       const sas = parseFloat(tr.querySelector(".n-sas").value);
 
-      const tpVals = [v1, v2].filter(n => !isNaN(n));
       if (tpVals.length === 0 && isNaN(sts) && isNaN(sas)) {
         tr.querySelector(".n-akhir").textContent = "-";
         tr.querySelector(".n-status").innerHTML = `<span class="text-slate-400">-</span>`;
@@ -3001,7 +3083,7 @@
 
     function recalculateAllNilai() {
       document.querySelectorAll("#nilaiTableBody tr[data-nama]").forEach(tr => {
-        const firstInput = tr.querySelector(".n-tp1");
+        const firstInput = tr.querySelector(".n-tp") || tr.querySelector(".n-sts");
         if (firstInput) recalcNilaiRow(firstInput);
       });
     }
@@ -3015,11 +3097,15 @@
       document.querySelectorAll("#nilaiTableBody tr[data-nama]").forEach(tr => {
         const akhir = tr.querySelector(".n-akhir").textContent;
         if (akhir === "-") return;
+        const tpInputs = Array.from(tr.querySelectorAll(".n-tp"));
+        const tp1 = tpInputs[0]?.value || "";
+        const tp2 = tpInputs[1]?.value || "";
+        const rincianTp = tpInputs.map((el, i) => `TP${i + 1}:${el.value || "-"}`).join(", ");
         rows.push([
           sch, kls, map, tr.getAttribute("data-nis"), tr.getAttribute("data-nama"),
-          tr.querySelector(".n-tp1").value || "", tr.querySelector(".n-tp2").value || "",
+          tp1, tp2,
           tr.querySelector(".n-sts").value || "", tr.querySelector(".n-sas").value || "",
-          akhir, tr.querySelector(".n-status").textContent.trim(), ""
+          akhir, tr.querySelector(".n-status").textContent.trim(), rincianTp
         ]);
       });
 
