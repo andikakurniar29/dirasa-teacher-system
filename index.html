@@ -1721,19 +1721,24 @@
         const iJam = h.findIndex(c => c.includes("jam"));
         const iWak = h.findIndex(c => c.includes("waktu"));
         const iSek = h.findIndex(c => c.includes("sekolah") || c.includes("unit"));
-        const iKls = h.findIndex(c => c.includes("kelas") || c.includes("rombel"));
+        const iKls = h.findIndex(c => c.includes("kelas") || c.includes("rombel") || c.includes("tingkat"));
         const iMap = h.findIndex(c => c.includes("mapel") || c.includes("pelajaran"));
         const iKet = h.findIndex(c => c.includes("ket"));
 
         appState.jadwal = rawJadwal.slice(start + 1).map((r, idx) => {
           const hari = iHar !== -1 ? (r[iHar] || "").trim() : (r[0] || "").trim();
           if (!hari || hari.toLowerCase() === "hari") return null;
+          let rawKelas = iKls !== -1 ? (r[iKls] || "") : (r[4] || "");
+          if (!normalizeClassLabel(rawKelas)) {
+            const foundCell = r.find((c, ci) => ci !== iHar && ci !== iJam && ci !== iWak && ci !== iSek && ci !== iMap && /^(7|8|9|10|11|12|VII|VIII|IX|X|XI|XII)[\.\s\-A-Z0-9]*$/i.test(String(c || "").trim()));
+            if (foundCell) rawKelas = foundCell;
+          }
           return {
             hari,
             jamKe: iJam !== -1 ? (r[iJam] || "") : (r[1] || ""),
             waktu: iWak !== -1 ? (r[iWak] || "") : (r[2] || ""),
             sekolah: normalizeSchoolName(iSek !== -1 ? r[iSek] : r[3]),
-            kelas: normalizeClassLabel(iKls !== -1 ? r[iKls] : r[4]),
+            kelas: normalizeClassLabel(rawKelas),
             mapel: normalizeMapelTitle(iMap !== -1 ? r[iMap] : r[5]),
             ket: iKet !== -1 ? (r[iKet] || "") : (r[6] || ""),
             rowNum: start + 2 + idx
