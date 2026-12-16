@@ -206,7 +206,7 @@
         </button>
         <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')"
           class="py-2.5 rounded-xl text-slate-500 hover:text-navy-900 transition">
-          ✨ Daftar Guru Baru
+          ✨ Daftar Pengguna Baru
         </button>
       </div>
 
@@ -219,36 +219,51 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi</label>
-          <input id="loginPassword" type="password" value="dirasa2026" required autocomplete="current-password"
-            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent" />
+          <div class="relative">
+            <input id="loginPassword" type="password" value="dirasa2026" required autocomplete="current-password"
+              class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent" />
+            <button type="button" onclick="togglePasswordVisibility('loginPassword', this)" title="Tampilkan / Sembunyikan Sandi"
+              class="absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-navy-900 text-xs font-bold">
+              👁️
+            </button>
+          </div>
         </div>
+
+        <div id="loginLockoutBanner" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold"></div>
 
         <button id="btnLoginSubmit" type="submit"
           class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2">
-          <span>Masuk ke Ruang Kerja DIRASA</span>
+          <span>🔒 Masuk ke Ruang Kerja DIRASA</span>
         </button>
 
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <button type="button" onclick="quickBypassLogin()" class="text-blue-600 hover:underline font-semibold">
-            Masuk Cepat (Guru Utama)
-          </button>
+          <span class="text-[11px] text-slate-400 font-semibold">🛡️ Peran RBAC terdeteksi otomatis</span>
           <button type="button" onclick="openApiConfigModal()" class="text-slate-600 hover:text-navy-900 font-semibold">
             ⚙ Koneksi Sheets / Impor
           </button>
         </div>
       </form>
 
-      <!-- FORM 2: REGISTRASI MULTI-GURU & SETUP INSTAN -->
-      <form id="authRegisterForm" onsubmit="handleRegisterTeacher(event)" class="hidden p-6 pt-5 space-y-3.5">
+      <!-- FORM 2: REGISTRASI MULTI-GURU & PILIHAN PERAN RBAC -->
+      <form id="authRegisterForm" onsubmit="handleRegisterTeacher(event)" class="hidden p-6 pt-5 space-y-3">
         <div>
           <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Nama Lengkap & Gelar *</label>
           <input id="regFullName" type="text" required placeholder="Contoh: Siti Aminah, S.Pd."
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600" />
         </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Satuan Pendidikan yang Diampu *</label>
-          <input id="regSchools" type="text" required placeholder="Pisahkan koma jika >1 sekolah (Contoh: SMPN 2 Cisarua)"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Peran Pengguna *</label>
+            <select id="regRole" class="w-full px-3 py-2.5 rounded-xl border border-blue-300 bg-blue-50/50 text-xs font-bold text-navy-900">
+              <option value="GURU_MAPEL">👨‍🏫 Guru Mata Pelajaran</option>
+              <option value="ADMIN_SEKOLAH">🏫 Admin / Waka Kurikulum</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Satuan Pendidikan *</label>
+            <input id="regSchools" type="text" required placeholder="SMPN 1 Sukaresmi"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -257,9 +272,15 @@
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Kata Sandi *</label>
-            <input id="regPassword" type="password" required placeholder="Minimal 6 karakter"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Kata Sandi (Min. 6) *</label>
+            <div class="relative">
+              <input id="regPassword" type="password" required minlength="6" placeholder="Min. 6 karakter"
+                class="w-full px-3.5 py-2.5 pr-9 rounded-xl border border-slate-300 text-xs font-bold" />
+              <button type="button" onclick="togglePasswordVisibility('regPassword', this)"
+                class="absolute inset-y-0 right-2.5 flex items-center text-slate-400 hover:text-navy-900 text-xs">
+                👁️
+              </button>
+            </div>
           </div>
         </div>
         <div>
@@ -349,6 +370,9 @@
           <button onclick="switchView('arsip')" id="nav-arsip" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
             <span>🗄️</span><span>Database & Arsip</span>
           </button>
+          <button onclick="switchView('rbac')" id="nav-rbac" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <span>🛡️</span><span>Hak Akses & Pengguna</span>
+          </button>
         </nav>
       </div>
 
@@ -385,6 +409,17 @@
         </div>
 
         <div class="flex items-center gap-3">
+          <!-- BADGE PERAN OTOMATIS + SIMULASI KHUSUS SUPER ADMIN -->
+          <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5">
+            <span id="topbarRoleBadgeText" class="text-[11px] font-extrabold text-navy-900">🛡️ Super Admin</span>
+            <select id="activeRoleSwitcher" onchange="switchActiveRole(this.value)" title="Simulasi Hak Akses (Khusus Super Admin)"
+              class="hidden ml-1 pl-1.5 border-l border-slate-300 bg-transparent text-[10.5px] font-bold text-blue-700 focus:outline-none cursor-pointer">
+              <option value="SUPER_ADMIN">Uji: Super Admin</option>
+              <option value="ADMIN_SEKOLAH">Uji: Admin / Kurikulum</option>
+              <option value="GURU_MAPEL">Uji: Guru Mapel</option>
+            </select>
+          </div>
+
           <button onclick="openApiConfigModal()" id="syncBadge"
             class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5 hover:bg-emerald-100 transition">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -400,7 +435,7 @@
             <div id="userInitialBadge" class="w-9 h-9 rounded-full bg-navy-900 text-gold-400 font-extrabold text-xs flex items-center justify-center">AK</div>
             <div class="hidden sm:block text-left">
               <div id="topbarUserName" class="text-xs font-extrabold text-slate-900 leading-tight">Andika Kurnia Rachman, S.Pd...</div>
-              <div id="topbarUserRole" class="text-[11px] text-slate-500">Guru Utama • 3 Unit Sekolah</div>
+              <div id="topbarUserRole" class="text-[11px] text-slate-500">Super Admin • 3 Unit Sekolah</div>
             </div>
           </div>
         </div>
@@ -490,9 +525,9 @@
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 class="text-2xl font-extrabold text-navy-900">Data Master Peserta Didik</h1>
-              <p class="text-xs text-slate-500 mt-0.5">Kelola daftar siswa lintas sekolah dan rombongan belajar.</p>
+              <p id="siswaRoleSubtitle" class="text-xs text-slate-500 mt-0.5">Kelola daftar siswa lintas sekolah dan rombongan belajar.</p>
             </div>
-            <button onclick="openSiswaModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">
+            <button data-rbac-perm="manage_master_siswa" onclick="openSiswaModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">
               + Tambah Peserta Didik
             </button>
           </div>
@@ -544,7 +579,7 @@
               <h1 class="text-2xl font-extrabold text-navy-900">Bank Tujuan Pembelajaran (TP) & Lingkup Materi</h1>
               <p class="text-xs text-slate-500 mt-0.5">Terhubung otomatis ke Jurnal Mengajar, Manajemen Nilai, dan AI Perangkat Ajar.</p>
             </div>
-            <button onclick="openTPModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">
+            <button data-rbac-perm="manage_tp" onclick="openTPModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">
               + Tambah TP Baru
             </button>
           </div>
@@ -602,7 +637,7 @@
                   <button id="btnJadwalModeCard" onclick="setJadwalViewMode('card')" class="px-3 py-1.5 rounded-lg bg-white text-navy-900 shadow-sm">Kartu Per Hari</button>
                   <button id="btnJadwalModeTable" onclick="setJadwalViewMode('table')" class="px-3 py-1.5 rounded-lg text-slate-600">Tabel Ringkas</button>
                 </div>
-                <button onclick="openJadwalModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">
+                <button data-rbac-perm="manage_jadwal" onclick="openJadwalModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">
                   📅 + Tambah Jadwal
                 </button>
               </div>
@@ -793,10 +828,10 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h1 class="text-xl font-extrabold text-navy-900">Manajemen Nilai & Ketuntasan KKTP</h1>
-                <p class="text-xs text-slate-500">Daftar mata pelajaran dan TP tersaring otomatis mengikuti sekolah serta jenjang kelas.</p>
+                <p id="nilaiRoleSubtitle" class="text-xs text-slate-500">Daftar mata pelajaran dan TP tersaring otomatis mengikuti sekolah serta jenjang kelas.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <div class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-xl text-xs font-bold text-blue-900">
+                <div data-rbac-perm="edit_nilai" class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-xl text-xs font-bold text-blue-900">
                   <span>Kolom TP (<span id="nilaiTpColCountLabel">2</span>):</span>
                   <button type="button" onclick="removeNilaiTpColumn()" title="Kurangi 1 Kolom TP"
                     class="px-2 py-0.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-slate-200 font-extrabold transition">
@@ -854,7 +889,7 @@
               </table>
             </div>
 
-            <div class="flex justify-end">
+            <div data-rbac-perm="edit_nilai" class="flex justify-end">
               <button onclick="submitNilaiForm()" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-lg shadow-blue-600/20">
                 💾 Simpan Daftar Nilai
               </button>
@@ -1070,6 +1105,120 @@
               </button>
             </div>
             <div id="arsipListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             10. VIEW: MATRIKS PERAN PENGGUNA (RBAC & MANAJEMEN AKUN)
+        ====================================================== -->
+        <section id="view-rbac" class="hidden space-y-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-extrabold text-navy-900">🛡️ Matriks Peran Pengguna (Role-Based Access Control)</h1>
+                <p class="text-xs text-slate-500">Atur pembagian hak akses antara Super Admin, Admin Sekolah / Waka Kurikulum, dan Guru Mata Pelajaran.</p>
+              </div>
+              <span id="rbacCurrentStatusPill" class="px-3 py-1.5 rounded-full bg-navy-900 text-gold-400 text-xs font-extrabold">
+                Peran Aktif: Super Admin
+              </span>
+            </div>
+
+            <!-- TABEL MATRIKS HAK AKSES 3 PERAN -->
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-navy-900 text-gold-400">
+                  <tr>
+                    <th class="py-3 px-4">Modul / Fitur DIRASA</th>
+                    <th class="py-3 px-4 text-center">🛡️ Super Admin</th>
+                    <th class="py-3 px-4 text-center">🏫 Admin / Kurikulum</th>
+                    <th class="py-3 px-4 text-center">👨‍🏫 Guru Mapel</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                  <tr>
+                    <td class="py-2.5 px-4 font-bold text-navy-900">Kelola Akun Pengguna & Peran (Users_Auth)</td>
+                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-4 text-center text-slate-400 font-bold">⛔ Terkunci</td>
+                    <td class="py-2.5 px-4 text-center text-slate-400 font-bold">⛔ Terkunci</td>
+                  </tr>
+                  <tr class="bg-slate-50/50">
+                    <td class="py-2.5 px-4 font-bold text-navy-900">Tambah / Edit / Hapus Induk Master_Siswa & Master_Jadwal</td>
+                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-4 text-center text-blue-700 font-bold">👁️ Lihat Saja</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-4 font-bold text-navy-900">Kelola Bank TP & Lingkup Materi (Master_TP)</td>
+                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                  </tr>
+                  <tr class="bg-slate-50/50">
+                    <td class="py-2.5 px-4 font-bold text-navy-900">Input Presensi Harian & Jurnal Mengajar</td>
+                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-4 text-center text-blue-700 font-bold">👁️ Supervisi</td>
+                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-4 font-bold text-navy-900">Input & Ubah Nilai Siswa (Manajemen Nilai & KKTP)</td>
+                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-4 text-center text-amber-700 font-bold">🔒 Read-Only</td>
+                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                  </tr>
+                  <tr class="bg-slate-50/50">
+                    <td class="py-2.5 px-4 font-bold text-navy-900">AI Perangkat Ajar & Arsip Dokumen A4</td>
+                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- MANAJEMEN DAFTAR AKUN PENGGUNA (KHUSUS SUPER ADMIN) -->
+          <div id="rbacUserManagementCard" class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-extrabold text-navy-900">Daftar Akun Pengguna Terdaftar (Users_Auth)</h2>
+                <p class="text-xs text-slate-500">Tambahkan akun rekan guru atau Admin Kurikulum baru dan tetapkan peran serta unit sekolahnya.</p>
+              </div>
+            </div>
+
+            <form onsubmit="handleAddOrUpdateRbacUser(event)" class="grid grid-cols-1 md:grid-cols-6 gap-2.5 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <input id="rbacFormUsername" type="text" required placeholder="Username (mis. budi)"
+                class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold bg-white" />
+              <input id="rbacFormPassword" type="text" required placeholder="Password awal"
+                class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold bg-white" />
+              <input id="rbacFormNama" type="text" required placeholder="Nama Lengkap & Gelar"
+                class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold bg-white" />
+              <select id="rbacFormRole" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+                <option value="GURU_MAPEL">Guru Mapel</option>
+                <option value="ADMIN_SEKOLAH">Admin / Kurikulum</option>
+                <option value="SUPER_ADMIN">Super Admin</option>
+              </select>
+              <input id="rbacFormSchools" type="text" placeholder="Unit Sekolah (pisahkan koma)"
+                class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold bg-white" />
+              <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">
+                + Simpan Akun
+              </button>
+            </form>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-100 text-navy-900 uppercase">
+                  <tr>
+                    <th class="py-2.5 px-4">Username</th>
+                    <th class="py-2.5 px-4">Nama Lengkap</th>
+                    <th class="py-2.5 px-4">Peran (RBAC)</th>
+                    <th class="py-2.5 px-4">Unit Sekolah</th>
+                    <th class="py-2.5 px-4">Status</th>
+                    <th class="py-2.5 px-4 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="rbacUsersTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
           </div>
         </section>
 
@@ -1293,6 +1442,20 @@
           <p class="text-[11px] text-purple-800">Gunakan fitur ini untuk mengimpor Bank TP, Jadwal, atau cadangan akun dari sesama guru.</p>
         </div>
 
+        <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-4 space-y-2.5">
+          <div class="font-extrabold text-rose-950">5. Keamanan Akun & Ubah Kata Sandi Login</div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="inputOldPassword" type="password" placeholder="Kata sandi lama"
+              class="px-3 py-2 rounded-lg border border-rose-200 bg-white text-xs font-bold" />
+            <input id="inputNewPassword" type="password" minlength="6" placeholder="Kata sandi baru (min. 6)"
+              class="px-3 py-2 rounded-lg border border-rose-200 bg-white text-xs font-bold" />
+          </div>
+          <button type="button" onclick="handleChangeAccountPassword()"
+            class="w-full py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-extrabold text-xs">
+            🔑 Perbarui Kata Sandi Akun
+          </button>
+        </div>
+
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeApiConfigModal()" class="px-4 py-2 rounded-xl border border-slate-200 font-bold">Tutup</button>
           <button type="button" onclick="saveApiSettings()" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-extrabold">Simpan Konfigurasi</button>
@@ -1312,6 +1475,113 @@
       "SMA Plus Adda'wah"
     ];
 
+    /* =========================================================
+       MATRIKS PERAN PENGGUNA (ROLE-BASED ACCESS CONTROL / RBAC)
+    ========================================================== */
+    const RBAC_MATRIX = {
+      SUPER_ADMIN: {
+        label: "Super Admin",
+        permissions: ["manage_users", "manage_master_siswa", "manage_jadwal", "manage_tp", "input_presensi_jurnal", "edit_nilai", "use_ai"]
+      },
+      ADMIN_SEKOLAH: {
+        label: "Admin / Kurikulum",
+        permissions: ["manage_master_siswa", "manage_jadwal", "manage_tp", "input_presensi_jurnal", "use_ai"]
+      },
+      GURU_MAPEL: {
+        label: "Guru Mapel",
+        permissions: ["manage_tp", "input_presensi_jurnal", "edit_nilai", "use_ai"]
+      }
+    };
+
+    function normalizeRoleCode(rawRole) {
+      const r = String(rawRole || "").trim().toUpperCase();
+      if (r.includes("SUPER") || r.includes("UTAMA")) return "SUPER_ADMIN";
+      if (r.includes("ADMIN") || r.includes("KURIKULUM") || r.includes("OPERATOR") || r.includes("KEPALA")) return "ADMIN_SEKOLAH";
+      return "GURU_MAPEL";
+    }
+
+    function getCurrentRoleCode() {
+      return normalizeRoleCode((appState.user && appState.user.role) || "SUPER_ADMIN");
+    }
+
+    function hasPermission(perm) {
+      const role = getCurrentRoleCode();
+      const cfg = RBAC_MATRIX[role] || RBAC_MATRIX.GURU_MAPEL;
+      return cfg.permissions.includes(perm);
+    }
+
+    function applyRBACPermissions() {
+      const role = getCurrentRoleCode();
+      const cfg = RBAC_MATRIX[role] || RBAC_MATRIX.GURU_MAPEL;
+      const isPrimarySuperAdmin = normalizeRoleCode((appState.user && (appState.user.baseRole || appState.user.role)) || "GURU_MAPEL") === "SUPER_ADMIN";
+
+      const badgeTextEl = document.getElementById("topbarRoleBadgeText");
+      if (badgeTextEl) {
+        const icon = role === "SUPER_ADMIN" ? "🛡️" : (role === "ADMIN_SEKOLAH" ? "🏫" : "👨‍🏫");
+        badgeTextEl.textContent = `${icon} ${cfg.label}`;
+      }
+
+      const switcher = document.getElementById("activeRoleSwitcher");
+      if (switcher) {
+        switcher.value = role;
+        if (isPrimarySuperAdmin) switcher.classList.remove("hidden");
+        else switcher.classList.add("hidden");
+      }
+
+      const roleEl = document.getElementById("topbarUserRole");
+      if (roleEl && appState.user) {
+        roleEl.textContent = `${cfg.label} • ${appState.schools.length} Unit Sekolah`;
+      }
+
+      const pill = document.getElementById("rbacCurrentStatusPill");
+      if (pill) pill.textContent = `Peran Aktif: ${cfg.label}`;
+
+      // Tampilkan / sembunyikan tombol sesuai izin peran
+      document.querySelectorAll("[data-rbac-perm]").forEach(el => {
+        const reqPerm = el.getAttribute("data-rbac-perm");
+        if (hasPermission(reqPerm)) {
+          el.classList.remove("hidden");
+        } else {
+          el.classList.add("hidden");
+        }
+      });
+
+      // Subjudul dinamis sesuai peran
+      const siswaSub = document.getElementById("siswaRoleSubtitle");
+      if (siswaSub) {
+        siswaSub.textContent = hasPermission("manage_master_siswa")
+          ? "Kelola daftar siswa lintas sekolah dan rombongan belajar."
+          : "Mode Lihat Saja (Guru Mapel): Pengubahan data induk siswa dikelola oleh Admin Sekolah.";
+      }
+
+      const nilaiSub = document.getElementById("nilaiRoleSubtitle");
+      if (nilaiSub) {
+        nilaiSub.textContent = hasPermission("edit_nilai")
+          ? "Daftar mata pelajaran dan TP tersaring otomatis mengikuti sekolah serta jenjang kelas."
+          : "Mode Supervisi Kurikulum (Read-Only): Hanya Guru Mapel atau Super Admin yang dapat mengubah nilai.";
+      }
+
+      const mgmtCard = document.getElementById("rbacUserManagementCard");
+      if (mgmtCard) {
+        if (hasPermission("manage_users")) mgmtCard.classList.remove("hidden");
+        else mgmtCard.classList.add("hidden");
+      }
+    }
+
+    function switchActiveRole(newRoleCode) {
+      if (!appState.user) return;
+      if (normalizeRoleCode(appState.user.baseRole || appState.user.role) !== "SUPER_ADMIN") {
+        return showToast("Hanya Super Admin yang dapat melakukan simulasi peran.", "error");
+      }
+      if (!appState.user.baseRole) appState.user.baseRole = "SUPER_ADMIN";
+      appState.user.role = normalizeRoleCode(newRoleCode);
+      safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
+      applyRBACPermissions();
+      refreshAllViews();
+      const lbl = (RBAC_MATRIX[appState.user.role] || RBAC_MATRIX.GURU_MAPEL).label;
+      showToast(`Mode pratinjau dialihkan ke peran: ${lbl}`, "info");
+    }
+
     const appState = {
       user: null,
       activeView: "dashboard",
@@ -1327,6 +1597,7 @@
       jurnal: [],
       nilai: [],
       arsipAI: [],
+      usersList: [],
       jadwalFilterDay: "ALL",
       jadwalViewMode: "card",
       aiDocType: "ATP",
@@ -1633,6 +1904,7 @@
       if (viewName === "nilai") { onNilaiSchoolChange(); }
       if (viewName === "ai") { onAISchoolChange(); }
       if (viewName === "arsip") { renderArsipView(); }
+      if (viewName === "rbac") { renderRbacUsersTable(); }
     }
 
     function onGlobalSchoolChange(val) {
@@ -1657,11 +1929,27 @@
       onNilaiSchoolChange();
       onAISchoolChange();
       renderArsipView();
+      renderRbacUsersTable();
     }
 
     /* =========================================================
-       INISIALISASI & AUTENTIKASI MULTI-GURU
+       INISIALISASI & AUTENTIKASI MULTI-GURU (AMAN & TERLINDUNGI)
     ========================================================== */
+    let failedLoginAttempts = 0;
+    let loginLockedUntil = 0;
+
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      if (inp.type === "password") {
+        inp.type = "text";
+        if (btn) btn.textContent = "🙈";
+      } else {
+        inp.type = "password";
+        if (btn) btn.textContent = "👁️";
+      }
+    }
+
     function switchAuthTab(tab) {
       const loginForm = document.getElementById("authLoginForm");
       const regForm = document.getElementById("authRegisterForm");
@@ -1730,16 +2018,21 @@
     function handleRegisterTeacher(e) {
       e.preventDefault();
       const nama = document.getElementById("regFullName").value.trim();
+      let role = normalizeRoleCode(document.getElementById("regRole").value);
+      if (role === "SUPER_ADMIN") role = "GURU_MAPEL";
       const schoolsRaw = document.getElementById("regSchools").value.trim();
-      const username = document.getElementById("regUsername").value.trim().toLowerCase();
+      const username = document.getElementById("regUsername").value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
       const password = document.getElementById("regPassword").value.trim();
       const starterMode = document.getElementById("regStarterMode").value;
 
       if (!nama || !schoolsRaw || !username || !password) {
-        return showToast("Lengkapi semua kolom pendaftaran guru.", "warning");
+        return showToast("Lengkapi semua kolom pendaftaran pengguna.", "warning");
+      }
+      if (password.length < 6) {
+        return showToast("Kata sandi minimal 6 karakter demi keamanan akun.", "warning");
       }
       if (username === "andika") {
-        return showToast("Username 'andika' sudah digunakan. Pilih username lain.", "warning");
+        return showToast("Username 'andika' sudah digunakan Super Admin. Pilih username lain.", "warning");
       }
 
       const schools = schoolsRaw.split(",").map(s => s.trim()).filter(Boolean);
@@ -1749,7 +2042,9 @@
         password,
         nama,
         sapaan: "Pak/Bu " + firstWord,
-        role: "Pendidik",
+        role,
+        baseRole: role,
+        status: "AKTIF",
         schools,
         starterMode
       };
@@ -1766,8 +2061,135 @@
 
       appState.user = profile;
       safeStorageSet("DIRASA_USER_JSON", JSON.stringify(profile));
-      showToast(`Selamat datang di DIRASA, ${profile.sapaan}!`, "success");
+      showToast(`Selamat datang di DIRASA, ${profile.sapaan} (${RBAC_MATRIX[role].label})!`, "success");
       enterWorkspace();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      appState.publicSheetId = safeStorageGet("DIRASA_SHEET_ID", DEFAULT_PUBLIC_SHEET_ID);
+      appState.gasUrl = safeStorageGet("DIRASA_GAS_URL", "");
+      appState.geminiApiKey = safeStorageGet("DIRASA_GEMINI_KEY", "");
+
+      const todayIso = new Date().toISOString().split("T")[0];
+      ["presensiTanggal", "jurnalTanggal"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = todayIso;
+      });
+
+      const savedUser = safeStorageGet("DIRASA_USER_JSON", "");
+      if (savedUser) {
+        try {
+          appState.user = JSON.parse(savedUser);
+          enterWorkspace();
+        } catch (e) {}
+      }
+    });
+
+    async function handleLoginAction(e) {
+      e.preventDefault();
+      const now = Date.now();
+      const lockBanner = document.getElementById("loginLockoutBanner");
+      if (loginLockedUntil > now) {
+        const sisa = Math.ceil((loginLockedUntil - now) / 1000);
+        if (lockBanner) {
+          lockBanner.classList.remove("hidden");
+          lockBanner.textContent = `⏳ Terlalu banyak percobaan gagal. Silakan coba lagi dalam ${sisa} detik.`;
+        }
+        return;
+      }
+      if (lockBanner) lockBanner.classList.add("hidden");
+
+      const u = document.getElementById("loginUsername").value.trim();
+      const p = document.getElementById("loginPassword").value.trim();
+      if (!u || !p) return showToast("Masukkan username dan kata sandi.", "warning");
+
+      const btn = document.getElementById("btnLoginSubmit");
+      if (btn) { btn.disabled = true; btn.innerHTML = `<span>⏳ Memverifikasi Keamanan Akun...</span>`; }
+
+      try {
+        const lowerU = u.toLowerCase();
+        const regTeachers = getRegisteredTeachersList();
+        const foundReg = regTeachers.find(t => t.username === lowerU);
+
+        // 1. Cek jika Apps Script / Backend aktif (verifikasi langsung ke tab Users_Auth)
+        if (typeof google !== "undefined" && google.script && google.script.run) {
+          const authRes = await new Promise((resolve, reject) => {
+            google.script.run
+              .withSuccessHandler(res => res && res.ok ? resolve(res.data) : reject(new Error(res?.error || "Gagal verifikasi")))
+              .withFailureHandler(reject)
+              .processClientRequest("verifyLogin", { username: u, password: p });
+          });
+          if (!authRes.success) throw new Error(authRes.message || "Username atau kata sandi salah.");
+          failedLoginAttempts = 0;
+          const uRole = normalizeRoleCode(authRes.user.role);
+          appState.user = { ...authRes.user, role: uRole, baseRole: uRole };
+        } else if (foundReg) {
+          if (foundReg.password !== p) throw new Error("Kata sandi tidak sesuai untuk akun " + u);
+          if (foundReg.status && foundReg.status !== "AKTIF") throw new Error("Akun Anda berstatus NONAKTIF. Hubungi Super Admin.");
+          failedLoginAttempts = 0;
+          const uRole = normalizeRoleCode(foundReg.role);
+          appState.user = { ...foundReg, role: uRole, baseRole: uRole };
+        } else if (lowerU === "andika") {
+          const customMainPass = safeStorageGet("DIRASA_MAIN_ADMIN_PASS", "dirasa2026");
+          if (p !== customMainPass) throw new Error("Kata sandi Super Admin tidak sesuai.");
+          failedLoginAttempts = 0;
+          appState.user = {
+            username: "andika",
+            nama: "Andika Kurnia Rachman, S.Pd., M.Pd.",
+            sapaan: "Pak Andika",
+            role: "SUPER_ADMIN",
+            baseRole: "SUPER_ADMIN",
+            schools: [...DEFAULT_SCHOOLS_PAK_ANDIKA]
+          };
+        } else {
+          throw new Error("Akun tidak ditemukan. Silakan periksa username atau klik 'Daftar Pengguna Baru'.");
+        }
+
+        safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
+        enterWorkspace();
+      } catch (err) {
+        failedLoginAttempts++;
+        if (failedLoginAttempts >= 5) {
+          loginLockedUntil = Date.now() + 30000;
+          failedLoginAttempts = 0;
+          if (lockBanner) {
+            lockBanner.classList.remove("hidden");
+            lockBanner.textContent = "🛡️ Demi keamanan, akses login dikunci selama 30 detik setelah 5x percobaan gagal.";
+          }
+        }
+        showToast(err.message, "error");
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = `<span>🔒 Masuk ke Ruang Kerja DIRASA</span>`; }
+      }
+    }
+
+    async function handleChangeAccountPassword() {
+      const oldP = document.getElementById("inputOldPassword").value.trim();
+      const newP = document.getElementById("inputNewPassword").value.trim();
+      if (!oldP || !newP) return showToast("Isi kata sandi lama dan kata sandi baru.", "warning");
+      if (newP.length < 6) return showToast("Kata sandi baru minimal 6 karakter.", "warning");
+
+      const u = (appState.user && appState.user.username || "").toLowerCase();
+      if (u === "andika") {
+        const currentPass = safeStorageGet("DIRASA_MAIN_ADMIN_PASS", "dirasa2026");
+        if (oldP !== currentPass) return showToast("Kata sandi lama tidak cocok.", "error");
+        safeStorageSet("DIRASA_MAIN_ADMIN_PASS", newP);
+      } else {
+        const list = getRegisteredTeachersList();
+        const idx = list.findIndex(t => t.username === u);
+        if (idx === -1 || list[idx].password !== oldP) return showToast("Kata sandi lama tidak cocok.", "error");
+        list[idx].password = newP;
+        saveRegisteredTeachersList(list);
+      }
+
+      document.getElementById("inputOldPassword").value = "";
+      document.getElementById("inputNewPassword").value = "";
+      try {
+        await callBackendWrite("updateAccountCredentials", {
+          currentUsername: u, oldPassword: oldP, newUsername: u, newPassword: newP
+        });
+      } catch (e) {}
+      showToast("🔑 Kata sandi akun berhasil diperbarui!", "success");
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -1804,13 +2226,16 @@
         if (foundReg.password !== p) {
           return showToast("Kata sandi tidak sesuai untuk akun " + u, "error");
         }
+        if (foundReg.status && foundReg.status !== "AKTIF") {
+          return showToast("Akun Anda sedang dinonaktifkan oleh Super Admin.", "error");
+        }
         appState.user = foundReg;
       } else {
         appState.user = {
           username: lowerU,
           nama: lowerU === "andika" ? "Andika Kurnia Rachman, S.Pd., M.Pd." : u,
           sapaan: lowerU === "andika" ? "Pak Andika" : ("Pak/Bu " + u),
-          role: lowerU === "andika" ? "Guru Utama" : "Pendidik",
+          role: lowerU === "andika" ? "SUPER_ADMIN" : "GURU_MAPEL",
           schools: lowerU === "andika" ? [...DEFAULT_SCHOOLS_PAK_ANDIKA] : ["SMP Nusantara"]
         };
       }
@@ -1823,7 +2248,7 @@
         username: "andika",
         nama: "Andika Kurnia Rachman, S.Pd., M.Pd.",
         sapaan: "Pak Andika",
-        role: "Guru Utama",
+        role: "SUPER_ADMIN",
         schools: [...DEFAULT_SCHOOLS_PAK_ANDIKA]
       };
       safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
@@ -1847,14 +2272,13 @@
         : (isMainTeacher ? [...DEFAULT_SCHOOLS_PAK_ANDIKA] : ["Satuan Pendidikan Anda"]);
 
       const nama = appState.user.nama || "Andika Kurnia Rachman, S.Pd., M.Pd.";
-      const unitCount = appState.schools.length;
       document.getElementById("topbarUserName").textContent = nama;
-      document.getElementById("topbarUserRole").textContent = `${appState.user.role || "Pendidik"} • ${unitCount} Unit Sekolah`;
       document.getElementById("userInitialBadge").textContent = getInitials(nama);
       updateTimeGreeting();
 
       loadCachedData();
       syncAllSchoolDropdowns();
+      applyRBACPermissions();
       refreshAllViews();
       if (isMainTeacher || safeStorageGet(`DIRASA_SHEET_ID_${appState.user.username}`, "")) {
         syncFromBackend(false);
@@ -1862,6 +2286,7 @@
     }
     function refreshAllViews() {
       syncAllSchoolDropdowns();
+      applyRBACPermissions();
       renderDashboardStats();
       onFilterSiswaSchoolChange();
       onTpSchoolFilterChange();
@@ -1872,6 +2297,7 @@
       onNilaiSchoolChange();
       onAISchoolChange();
       renderArsipView();
+      renderRbacUsersTable();
     }
 
     /* =========================================================
@@ -1939,6 +2365,7 @@
       if (Array.isArray(data.jurnal)) appState.jurnal = data.jurnal;
       if (Array.isArray(data.nilai)) appState.nilai = data.nilai;
       if (Array.isArray(data.arsipAI)) appState.arsipAI = data.arsipAI;
+      if (Array.isArray(data.users)) appState.usersList = data.users;
     }
 
     function parseCSVText(csvText) {
@@ -2255,6 +2682,7 @@
         return;
       }
 
+      const canManageSiswa = hasPermission("manage_master_siswa");
       tbody.innerHTML = filtered.map((s, idx) => `
         <tr class="hover:bg-slate-50">
           <td class="py-2.5 px-4 font-bold text-slate-500">${idx + 1}</td>
@@ -2264,8 +2692,10 @@
           <td class="py-2.5 px-4 font-extrabold text-navy-900">${escapeHtml(s.nama)}</td>
           <td class="py-2.5 px-4 font-bold">${escapeHtml(s.lp || "-")}</td>
           <td class="py-2.5 px-4 text-right space-x-1">
-            <button onclick="openSiswaModal('${escapeHtml(s.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold">Edit</button>
-            <button onclick="deleteSiswaItem('${escapeHtml(s.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+            ${canManageSiswa ? `
+              <button onclick="openSiswaModal('${escapeHtml(s.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold">Edit</button>
+              <button onclick="deleteSiswaItem('${escapeHtml(s.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+            ` : `<span class="text-[11px] text-slate-400 font-semibold">Induk Terkunci</span>`}
           </td>
         </tr>
       `).join("");
@@ -2550,6 +2980,7 @@
         return;
       }
 
+      const canManageJadwal = hasPermission("manage_jadwal");
       if (appState.jadwalViewMode === "table") {
         area.innerHTML = `
           <div class="overflow-x-auto rounded-xl border border-slate-200">
@@ -2574,7 +3005,7 @@
                     <td class="py-2.5 px-4 font-extrabold text-navy-900">${escapeHtml(normalizeMapelTitle(j.mapel))}</td>
                     <td class="py-2.5 px-4 text-right space-x-1">
                       <button onclick="jumpToJurnal('${escapeHtml(j.sekolah)}','${escapeHtml(j.kelas)}','${escapeHtml(j.jamKe)}','${escapeHtml(j.mapel)}')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold">Jurnal</button>
-                      <button onclick="deleteJadwalItem(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>
+                      ${canManageJadwal ? `<button onclick="deleteJadwalItem(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Hapus</button>` : ""}
                     </td>
                   </tr>
                 `).join("")}
@@ -2598,7 +3029,7 @@
                 <button onclick="jumpToPresensi('${escapeHtml(j.sekolah)}','${escapeHtml(j.kelas)}')" class="text-[11px] font-bold text-emerald-700 hover:underline">📋 Presensi</button>
                 <div class="space-x-1">
                   <button onclick="jumpToJurnal('${escapeHtml(j.sekolah)}','${escapeHtml(j.kelas)}','${escapeHtml(j.jamKe)}','${escapeHtml(j.mapel)}')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold">Jurnal</button>
-                  <button onclick="deleteJadwalItem(${idx})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">Hapus</button>
+                  ${canManageJadwal ? `<button onclick="deleteJadwalItem(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">Hapus</button>` : ""}
                 </div>
               </div>
             </div>
@@ -3037,20 +3468,24 @@
         return;
       }
 
+      const canEditNilai = hasPermission("edit_nilai");
+      const roAttr = canEditNilai ? "" : "readonly disabled";
+      const roCls = canEditNilai ? "" : "bg-slate-100 text-slate-500 cursor-not-allowed";
+
       tbody.innerHTML = students.map((s, idx) => {
         const saved = preservedValues && preservedValues[s.nama] ? preservedValues[s.nama] : null;
         let tpInputsHtml = "";
         for (let i = 0; i < nilaiTpColumnCount; i++) {
           const val = saved && saved.tps[i] !== undefined ? saved.tps[i] : "";
-          tpInputsHtml += `<td class="py-2 px-2"><input type="number" min="0" max="100" value="${escapeHtml(val)}" oninput="recalcNilaiRow(this)" class="n-tp w-full px-2 py-1 rounded border border-slate-300 text-center font-bold" /></td>`;
+          tpInputsHtml += `<td class="py-2 px-2"><input type="number" ${roAttr} min="0" max="100" value="${escapeHtml(val)}" oninput="recalcNilaiRow(this)" class="n-tp w-full px-2 py-1 rounded border border-slate-300 text-center font-bold ${roCls}" /></td>`;
         }
         return `
           <tr data-nis="${escapeHtml(s.nis)}" data-nama="${escapeHtml(s.nama)}" class="hover:bg-slate-50">
             <td class="py-2 px-3 font-bold text-slate-500">${idx + 1}</td>
             <td class="py-2 px-3 font-extrabold text-navy-900">${escapeHtml(s.nama)}</td>
             ${tpInputsHtml}
-            <td class="py-2 px-2"><input type="number" min="0" max="100" value="${escapeHtml(saved ? saved.sts : "")}" oninput="recalcNilaiRow(this)" class="n-sts w-full px-2 py-1 rounded border border-slate-300 text-center font-bold" /></td>
-            <td class="py-2 px-2"><input type="number" min="0" max="100" value="${escapeHtml(saved ? saved.sas : "")}" oninput="recalcNilaiRow(this)" class="n-sas w-full px-2 py-1 rounded border border-slate-300 text-center font-bold" /></td>
+            <td class="py-2 px-2"><input type="number" ${roAttr} min="0" max="100" value="${escapeHtml(saved ? saved.sts : "")}" oninput="recalcNilaiRow(this)" class="n-sts w-full px-2 py-1 rounded border border-slate-300 text-center font-bold ${roCls}" /></td>
+            <td class="py-2 px-2"><input type="number" ${roAttr} min="0" max="100" value="${escapeHtml(saved ? saved.sas : "")}" oninput="recalcNilaiRow(this)" class="n-sas w-full px-2 py-1 rounded border border-slate-300 text-center font-bold ${roCls}" /></td>
             <td class="py-2 px-3 text-center font-extrabold text-navy-900 n-akhir">-</td>
             <td class="py-2 px-3 text-center n-status"><span class="text-slate-400">-</span></td>
           </tr>
@@ -3663,8 +4098,140 @@
     }
 
     /* =========================================================
-       9. ARSIP & PENGATURAN KONEKSI
+       9. ARSIP, MANAJEMEN PENGGUNA RBAC & PENGATURAN KONEKSI
     ========================================================== */
+    function getCombinedUsersList() {
+      const map = new Map();
+      map.set("andika", {
+        rowNum: 2,
+        username: "andika",
+        nama: "Andika Kurnia Rachman, S.Pd., M.Pd.",
+        role: "SUPER_ADMIN",
+        status: "AKTIF",
+        schools: DEFAULT_SCHOOLS_PAK_ANDIKA.join(", ")
+      });
+      (appState.usersList || []).forEach(u => {
+        if (u && u.username) map.set(u.username.toLowerCase(), { ...u, role: normalizeRoleCode(u.role) });
+      });
+      getRegisteredTeachersList().forEach(u => {
+        if (u && u.username) {
+          map.set(u.username.toLowerCase(), {
+            rowNum: null,
+            username: u.username,
+            nama: u.nama,
+            role: normalizeRoleCode(u.role),
+            status: u.status || "AKTIF",
+            schools: Array.isArray(u.schools) ? u.schools.join(", ") : (u.schools || "")
+          });
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function renderRbacUsersTable() {
+      const tbody = document.getElementById("rbacUsersTableBody");
+      if (!tbody) return;
+      const list = getCombinedUsersList();
+      tbody.innerHTML = list.map(u => {
+        const rCode = normalizeRoleCode(u.role);
+        const badgeCls = rCode === "SUPER_ADMIN"
+          ? "bg-navy-900 text-gold-400"
+          : (rCode === "ADMIN_SEKOLAH" ? "bg-amber-100 text-amber-900" : "bg-blue-50 text-blue-700");
+        const isMain = u.username.toLowerCase() === "andika";
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 font-mono font-bold text-navy-900">${escapeHtml(u.username)}</td>
+            <td class="py-2.5 px-4 font-extrabold text-slate-800">${escapeHtml(u.nama)}</td>
+            <td class="py-2.5 px-4">
+              <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold ${badgeCls}">
+                ${escapeHtml((RBAC_MATRIX[rCode] || RBAC_MATRIX.GURU_MAPEL).label)}
+              </span>
+            </td>
+            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(u.schools || "-")}</td>
+            <td class="py-2.5 px-4">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${u.status === "AKTIF" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">
+                ${escapeHtml(u.status || "AKTIF")}
+              </span>
+            </td>
+            <td class="py-2.5 px-4 text-right space-x-1">
+              ${!isMain ? `
+                <button onclick="toggleRbacUserStatus('${escapeHtml(u.username)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold">
+                  ${u.status === "AKTIF" ? "Nonaktifkan" : "Aktifkan"}
+                </button>
+                <button onclick="deleteRbacUser('${escapeHtml(u.username)}', ${u.rowNum || "null"})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">
+                  Hapus
+                </button>
+              ` : `<span class="text-[10.5px] text-slate-400 font-semibold">Super Admin Utama</span>`}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function handleAddOrUpdateRbacUser(e) {
+      e.preventDefault();
+      if (!hasPermission("manage_users")) return showToast("Hanya Super Admin yang dapat mengelola akun.", "error");
+      const username = document.getElementById("rbacFormUsername").value.trim().toLowerCase();
+      const password = document.getElementById("rbacFormPassword").value.trim();
+      const nama = document.getElementById("rbacFormNama").value.trim();
+      const role = normalizeRoleCode(document.getElementById("rbacFormRole").value);
+      const schoolsRaw = document.getElementById("rbacFormSchools").value.trim() || getActiveSchools().join(", ");
+
+      const localList = getRegisteredTeachersList().filter(t => t.username !== username);
+      localList.push({
+        username,
+        password,
+        nama,
+        sapaan: "Pak/Bu " + (nama.split(",")[0].trim().split(" ")[0] || "Guru"),
+        role,
+        status: "AKTIF",
+        schools: schoolsRaw.split(",").map(s => s.trim()).filter(Boolean)
+      });
+      saveRegisteredTeachersList(localList);
+
+      document.getElementById("rbacFormUsername").value = "";
+      document.getElementById("rbacFormPassword").value = "";
+      document.getElementById("rbacFormNama").value = "";
+      renderRbacUsersTable();
+
+      try {
+        const msg = await callBackendWrite("saveUserAccount", {
+          data: { username, password, nama, role, status: "AKTIF", schools: schoolsRaw }
+        });
+        showToast(msg, "success");
+      } catch (err) {
+        showToast(`Akun "${nama}" disimpan secara lokal.`, "info");
+      }
+    }
+
+    function toggleRbacUserStatus(username) {
+      const list = getRegisteredTeachersList();
+      const idx = list.findIndex(t => t.username === username.toLowerCase());
+      if (idx !== -1) {
+        list[idx].status = list[idx].status === "AKTIF" ? "NONAKTIF" : "AKTIF";
+        saveRegisteredTeachersList(list);
+        renderRbacUsersTable();
+        showToast(`Status akun "${username}" diubah menjadi ${list[idx].status}.`, "info");
+      }
+    }
+
+    async function deleteRbacUser(username, rowNum) {
+      const list = getRegisteredTeachersList().filter(t => t.username !== username.toLowerCase());
+      saveRegisteredTeachersList(list);
+      appState.usersList = (appState.usersList || []).filter(u => u.username.toLowerCase() !== username.toLowerCase());
+      renderRbacUsersTable();
+      try {
+        if (rowNum) {
+          const msg = await callBackendWrite("deleteUserAccount", { rowNum, username });
+          showToast(msg, "success");
+        } else {
+          showToast(`Akun "${username}" dihapus.`, "info");
+        }
+      } catch (err) {
+        showToast(`Akun "${username}" dihapus secara lokal.`, "info");
+      }
+    }
+
     function renderArsipView() {
       const box = document.getElementById("arsipListContainer");
       if (!box) return;
