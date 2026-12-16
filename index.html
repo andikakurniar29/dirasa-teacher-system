@@ -992,7 +992,7 @@
                   <select id="jurnalMapel" onchange="onJurnalMapelChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
                 </div>
                 <div>
-                  <label class="block font-bold text-slate-600 mb-1"><span class="text-blue-600">5.</span> Lingkup Materi (LM)</label>
+                  <label class="block font-bold text-slate-600 mb-1"><span class="text-blue-600">5.</span> Filter Lingkup Materi (LM)</label>
                   <select id="jurnalLmSelect" onchange="onJurnalLmChange()" class="w-full bg-amber-50/70 border border-amber-300 rounded-xl p-2.5 font-semibold"></select>
                 </div>
                 <div>
@@ -1008,8 +1008,8 @@
               </div>
 
               <div>
-                <label class="block font-bold text-slate-600 mb-1">Materi Pokok / Lingkup Materi (LM) *</label>
-                <input id="jurnalMateri" type="text" required placeholder="Otomatis terisi saat memilih Kode TP..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold" />
+                <label class="block font-bold text-slate-600 mb-1">Topik / Aktivitas Pembelajaran Hari Ini *</label>
+                <input id="jurnalMateri" type="text" required placeholder="Otomatis terisi dari TP atau ketik fokus bahasan pertemuan ini..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold" />
               </div>
 
               <div>
@@ -1227,11 +1227,6 @@
                   <label class="block font-bold text-slate-600 mb-1"><span class="text-blue-600">5.</span> Pilih Kode TP</label>
                   <select id="aiTpPicker" onchange="onAITpPickerChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold"></select>
                 </div>
-              </div>
-
-              <div class="text-xs">
-                <label class="block font-bold text-slate-600 mb-1">Tarik Lingkup Materi &amp; TP</label>
-                <select id="aiTpPicker" onchange="onAITpPickerChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-semibold"></select>
               </div>
 
               <div class="text-xs">
@@ -2292,12 +2287,16 @@
           const res = await callGAS("verifyLogin", { username: userVal, password: passVal });
           if (res && res.success) {
             const nama = res.user.nama || userVal;
-            const firstPart = nama.split(",")[0].trim().split(" ")[0];
+            const nameParts = nama.split(",")[0].trim().split(/\s+/);
+            const firstPart = nameParts[0] || userVal;
+            const initials = nameParts.length >= 2
+              ? (nameParts[0][0] + nameParts[1][0]).toUpperCase()
+              : nama.slice(0, 2).toUpperCase();
             enterWorkspace({
               username: userVal,
               nama,
               sapaan: res.user.sapaan || ("Pak/Bu " + firstPart),
-              initials: nama.slice(0, 2).toUpperCase(),
+              initials,
               role: res.user.role || "Pendidik"
             });
             return;
@@ -2481,12 +2480,12 @@
 
     function extractGradeLevel(classOrPhaseText) {
       const txt = String(classOrPhaseText || "").toUpperCase();
-      if (/\b12\b|\bXII\b/.test(txt)) return "12";
-      if (/\b11\b|\bXI\b/.test(txt)) return "11";
-      if (/\b10\b|\bX\b/.test(txt)) return "10";
-      if (/\b9\b|\bIX\b/.test(txt)) return "9";
-      if (/\b8\b|\bVIII\b/.test(txt)) return "8";
-      if (/\b7\b|\bVII\b/.test(txt)) return "7";
+      if (/(?:^|[^0-9])12(?:[^0-9]|$)|\bXII\b/.test(txt)) return "12";
+      if (/(?:^|[^0-9])11(?:[^0-9]|$)|\bXI\b/.test(txt)) return "11";
+      if (/(?:^|[^0-9])10(?:[^0-9]|$)|\bX\b/.test(txt)) return "10";
+      if (/(?:^|[^0-9])9(?:[^0-9]|$)|\bIX\b/.test(txt)) return "9";
+      if (/(?:^|[^0-9])8(?:[^0-9]|$)|\bVIII\b/.test(txt)) return "8";
+      if (/(?:^|[^0-9])7(?:[^0-9]|$)|\bVII\b/.test(txt)) return "7";
       return "";
     }
 
@@ -2502,7 +2501,7 @@
 
       appState.db.tp.forEach(t => {
         if (t.sekolah === sekolah && t.mapel) {
-          const tpGrade = extractGradeLevel(t.kelas);
+          const tpGrade = extractGradeLevel(t.kelas) || extractGradeLevel(t.kode);
           if (!grade || !tpGrade || tpGrade === grade) {
             set.add(toTitleCase(t.mapel));
           }
@@ -2523,7 +2522,7 @@
       const exact = appState.db.tp.filter(t => {
         if (t.sekolah !== sekolah) return false;
         if (mpLow && String(t.mapel || "").toLowerCase().trim() !== mpLow) return false;
-        const tpGrade = extractGradeLevel(t.kelas);
+        const tpGrade = extractGradeLevel(t.kelas) || extractGradeLevel(t.kode);
         if (grade && tpGrade && tpGrade !== grade) return false;
         return true;
       });
@@ -3229,6 +3228,9 @@
       document.getElementById("jurnalSekolah").value = j.sekolah;
       onJurnalSchoolChange(j.kelas);
       document.getElementById("jurnalJamKe").value = j.jam;
+      const jamSel = document.getElementById("jurnalJamSelect");
+      const targetOptVal = `${j.jam}|${toTitleCase(j.mapel)}`;
+      if ([...jamSel.options].some(o => o.value === targetOptVal)) jamSel.value = targetOptVal;
       document.getElementById("jurnalMapel").value = toTitleCase(j.mapel);
       onJurnalMapelChange();
       showToast(`Jadwal ${j.mapel} (${j.kelas}) dimuat ke Form Jurnal!`);
