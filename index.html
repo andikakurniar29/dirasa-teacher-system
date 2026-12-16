@@ -1321,6 +1321,136 @@
       lastGeneratedAIMeta: null
     };
 
+    const MEMORY_STORAGE_FALLBACK = {};
+
+    function safeStorageGet(key, fallback = "") {
+      try {
+        const val = window.localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) {
+        return Object.prototype.hasOwnProperty.call(MEMORY_STORAGE_FALLBACK, key) ? MEMORY_STORAGE_FALLBACK[key] : fallback;
+      }
+    }
+
+    function safeStorageSet(key, val) {
+      MEMORY_STORAGE_FALLBACK[key] = val;
+      try {
+        window.localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str === null || str === undefined ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+      const colors = {
+        success: "bg-emerald-900 text-emerald-100 border-emerald-700",
+        error: "bg-rose-950 text-rose-100 border-rose-800",
+        warning: "bg-amber-900 text-amber-100 border-amber-700",
+        info: "bg-navy-900 text-slate-100 border-navy-700"
+      };
+      const div = document.createElement("div");
+      div.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold transition-all duration-300 ${colors[type] || colors.info}`;
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = "0";
+        setTimeout(() => div.remove(), 300);
+      }, 3800);
+    }
+
+    function normalizeMapelTitle(raw) {
+      const clean = String(raw || "").trim();
+      if (!clean) return "";
+      const low = clean.toLowerCase();
+      if (low === "bahasa inggris" || low === "b. inggris" || low === "english") return "Bahasa Inggris";
+      if (low === "bahasa indonesia" || low === "b. indonesia") return "Bahasa Indonesia";
+      if (low === "bahasa arab" || low === "b. arab") return "Bahasa Arab";
+      if (low === "sejarah" || low === "sejarah indonesia") return "Sejarah";
+      return clean.replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+    }
+
+    function normalizeClassLabel(raw) {
+      let s = String(raw || "").trim().toUpperCase();
+      if (!s || s === "-") return "";
+      if (/^[789]\d{1,2}$/.test(s)) {
+        s = s[0] + "." + s.slice(1);
+      }
+      return s;
+    }
+
+    function getIndonesianDayName(dateStr = "") {
+      const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      const d = dateStr ? new Date(dateStr + "T00:00:00") : new Date();
+      return isNaN(d.getTime()) ? days[new Date().getDay()] : days[d.getDay()];
+    }
+
+    function getClassesBySchool(school) {
+      const set = new Set();
+      appState.siswa.forEach(s => {
+        if ((school === "ALL" || s.sekolah === school) && s.kelas && s.kelas !== "-") set.add(normalizeClassLabel(s.kelas));
+      });
+      appState.jadwal.forEach(j => {
+        if ((school === "ALL" || j.sekolah === school) && j.kelas && j.kelas !== "-") set.add(normalizeClassLabel(j.kelas));
+      });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, "id", { numeric: true }));
+    }
+
+    function getMapelsForSchoolAndClass(school, kelas = "") {
+      const set = new Set();
+      appState.jadwal.forEach(j => {
+        if ((!school || school === "ALL" || j.sekolah === school) && (!kelas || !j.kelas || j.kelas === kelas) && j.mapel) {
+          set.add(normalizeMapelTitle(j.mapel));
+        }
+      });
+      appState.tp.forEach(t => {
+        if ((!school || school === "ALL" || t.sekolah === school) && t.mapel && t.mapel !== "Umum") {
+          if (!kelas || matchKelasWithFase(kelas, t.fase, t.kode)) {
+            set.add(normalizeMapelTitle(t.mapel));
+          }
+        }
+      });
+      if (set.size === 0) {
+        appState.tp.forEach(t => { if (t.mapel && t.mapel !== "Umum") set.add(normalizeMapelTitle(t.mapel)); });
+      }
+      return Array.from(set).filter(Boolean).sort();
+    }
+
+    function matchKelasWithFase(kelas, fase, kode = "") {
+      const kNum = String(kelas || "").match(/^(7|8|9|10|11|12)/);
+      if (!kNum) return true;
+      const grade = kNum[1];
+      const ref = `${fase || ""} ${kode || ""}`.toUpperCase();
+      const hasAnyGrade = /\b(7|8|9|10|11|12)\b|[-\.](7|8|9|10|11|12)[-\.]/.test(ref);
+      if (!hasAnyGrade) return true;
+      return new RegExp(`(^|[^0-9])${grade}([^0-9]|$)`).test(ref);
+    }
+
+    function getFilteredTPs(school, kelas = "", mapel = "", lm = "ALL") {
+      const normMapel = normalizeMapelTitle(mapel);
+      let list = appState.tp.filter(t => {
+        if (school && school !== "ALL" && t.sekolah && t.sekolah !== school) return false;
+        if (normMapel && normalizeMapelTitle(t.mapel) !== normMapel) return false;
+        if (kelas && !matchKelasWithFase(kelas, t.fase, t.kode)) return false;
+        return true;
+      });
+      if (list.length === 0 && normMapel) {
+        list = appState.tp.filter(t => normalizeMapelTitle(t.mapel) === normMapel && (!kelas || matchKelasWithFase(kelas, t.fase, t.kode)));
+      }
+      if (lm && lm !== "ALL") {
+        list = list.filter(t => (t.materi || "Lingkup Materi Umum") === lm);
+      }
+      return list;
+    }
+
     function getActiveSchools() {
       const set = new Set(appState.schools && appState.schools.length ? appState.schools : DEFAULT_SCHOOLS_PAK_ANDIKA);
       appState.siswa.forEach(s => { if (s.sekolah && s.sekolah !== "Umum") set.add(s.sekolah); });
@@ -1761,6 +1891,15 @@
         }));
       } catch (e) {}
     }
+
+    function hydrateBackendPayload(data) {
+      if (!data || typeof data !== "object") return;
+      if (Array.isArray(data.siswa)) {
+        appState.siswa = data.siswa.map((r, idx) => Array.isArray(r)
+          ? { id: r[0] || ("SISWA_" + idx), sekolah: normalizeSchoolName(r[1]), kelas: normalizeClassLabel(r[2]), nis: r[3] || "", nama: r[4] || "", lp: r[5] || "-", rowNum: r[6] }
+          : { ...r, sekolah: normalizeSchoolName(r.sekolah), kelas: normalizeClassLabel(r.kelas) }
+        ).filter(s => s.nama);
+      }
       if (Array.isArray(data.tp)) {
         appState.tp = data.tp.map(r => Array.isArray(r)
           ? { kode: r[0], sekolah: normalizeSchoolName(r[1]), mapel: normalizeMapelTitle(r[2]), fase: r[3] || "-", deskripsi: r[4] || "-", kktp: r[5] || "75", materi: r[6] || "", rowNum: r[7] }
@@ -1777,6 +1916,74 @@
       if (Array.isArray(data.jurnal)) appState.jurnal = data.jurnal;
       if (Array.isArray(data.nilai)) appState.nilai = data.nilai;
       if (Array.isArray(data.arsipAI)) appState.arsipAI = data.arsipAI;
+    }
+
+    function parseCSVText(csvText) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i];
+        const next = csvText[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cell += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ",") { row.push(cell); cell = ""; }
+          else if (ch === "\r" && next === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; i++; }
+          else if (ch === "\n" || ch === "\r") { row.push(cell); rows.push(row); row = []; cell = ""; }
+          else { cell += ch; }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    async function fetchSheetTabCSV(sheetId, tabName) {
+      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Gagal memuat tab ${tabName} (HTTP ${res.status})`);
+      const text = await res.text();
+      if (text.trim().startsWith("<!DOCTYPE html")) {
+        throw new Error(`Spreadsheet belum diatur publik ("Siapa saja yang memiliki link dapat melihat").`);
+      }
+      return parseCSVText(text);
+    }
+
+    async function syncFromBackend(notify = true) {
+      const badgeText = document.getElementById("syncBadgeText");
+      if (badgeText) badgeText.textContent = "Menyinkronkan...";
+      try {
+        if (typeof google !== "undefined" && google.script && google.script.run) {
+          const data = await new Promise((resolve, reject) => {
+            google.script.run
+              .withSuccessHandler(res => res && res.ok ? resolve(res.data) : reject(new Error(res?.error || "Gagal memuat data")))
+              .withFailureHandler(reject)
+              .processClientRequest("getAllData", {});
+          });
+          hydrateBackendPayload(data);
+        } else if (appState.gasUrl) {
+          const res = await fetch(`${appState.gasUrl}?action=getAllData`);
+          const json = await res.json();
+          if (!json.ok) throw new Error(json.error || "Gagal terhubung ke Apps Script");
+          hydrateBackendPayload(json.data);
+        } else {
+          await syncFromPublicGoogleSheet();
+        }
+        saveCachedData();
+        refreshAllViews();
+        if (badgeText) badgeText.textContent = "Tersinkron Sheets";
+        if (notify) showToast(`Sinkronisasi berhasil (${appState.siswa.length} siswa, ${appState.tp.length} TP, ${appState.jadwal.length} jadwal).`, "success");
+      } catch (err) {
+        if (badgeText) badgeText.textContent = "Mode Offline / Lokal";
+        if (notify) showToast("Sinkronisasi gagal: " + err.message, "warning");
+      }
     }
 
     async function syncFromPublicGoogleSheet() {
