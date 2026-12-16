@@ -2107,7 +2107,544 @@
     // =========================================================================
     // 11. AI PERANGKAT AJAR & DIRASA DOCUMENT CANVAS (WYSIWYG A4 STUDIO)
     // =========================================================================
-// ... existing code ... -->
+    let aiCanvasEditMode = false;
+    let aiCanvasTheme = "navy";
+
+    function changeAICanvasTheme(theme) {
+      aiCanvasTheme = theme || "navy";
+      const box = document.getElementById("aiResultBox");
+      if (!box) return;
+      box.classList.remove("theme-classic", "theme-emerald");
+      if (aiCanvasTheme === "classic") box.classList.add("theme-classic");
+      if (aiCanvasTheme === "emerald") box.classList.add("theme-emerald");
+    }
+
+    function toggleAICanvasEdit() {
+      aiCanvasEditMode = !aiCanvasEditMode;
+      const box = document.getElementById("aiResultBox");
+      const badge = document.getElementById("aiCanvasEditBadge");
+      const btn = document.getElementById("btnToggleCanvasEdit");
+      if (!box) return;
+      box.contentEditable = aiCanvasEditMode ? "true" : "false";
+      if (badge) badge.classList.toggle("hidden", !aiCanvasEditMode);
+      if (btn) {
+        btn.innerText = aiCanvasEditMode ? "Selesai Edit" : "Edit Kanvas";
+        btn.className = aiCanvasEditMode
+          ? "px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px] cursor-pointer"
+          : "px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] cursor-pointer";
+      }
+      if (aiCanvasEditMode) {
+        box.focus();
+        showToast("Mode Edit Kanvas aktif — klik bagian mana saja untuk menyunting.");
+      }
+    }
+
+    function syncCanvasEditsToState() {
+      const box = document.getElementById("aiResultBox");
+      if (box) appState.lastAiOutput = box.innerText;
+    }
+
+    function stripConversationalFluff(rawText) {
+      let text = String(rawText || "").replace(/\r\n/g, "\n").trim();
+      text = text.replace(/^```(?:markdown|html)?\s*/i, "").replace(/```\s*$/i, "").trim();
+      const lines = text.split("\n");
+      while (lines.length > 1) {
+        const first = lines[0].trim();
+        if (
+          !first ||
+          /^[-*_]{3,}$/.test(first) ||
+          /^(tentu|baik|berikut|halo|hai|selamat|sebagai pakar|ini adalah|silakan)/i.test(first)
+        ) {
+          lines.shift();
+        } else {
+          break;
+        }
+      }
+      while (lines.length > 1) {
+        const last = lines[lines.length - 1].trim();
+        if (!last || /^[-*_]{3,}$/.test(last) || /^(semoga|jika ada|silakan beri|apakah anda)/i.test(last)) {
+          lines.pop();
+        } else {
+          break;
+        }
+      }
+      return lines.join("\n").trim();
+    }
+
+    function parseInlineMarkdown(str) {
+      return escapeHtml(str)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.+?)\*/g, "<em>$1</em>")
+        .replace(/`(.+?)`/g, '<code style="background:#f1f5f9;padding:1px 4px;border-radius:4px;font-family:monospace;">$1</code>');
+    }
+
+    function markdownToAcademicHtml(mdText) {
+      const clean = stripConversationalFluff(mdText);
+      const lines = clean.split("\n");
+      let html = "";
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i].trim();
+        if (!line || /^[-*_]{3,}$/.test(line)) {
+          i++;
+          continue;
+        }
+
+        // Deteksi Tabel Markdown (| col1 | col2 |)
+        if (line.startsWith("|") && line.includes("|", 1)) {
+          const tableLines = [];
+          while (i < lines.length && lines[i].trim().startsWith("|")) {
+            tableLines.push(lines[i].trim());
+            i++;
+          }
+          const validRows = tableLines.filter(r => !/^\|[\s:-]+\|/.test(r));
+          if (validRows.length > 0) {
+            html += `<table class="doc-table"><thead><tr>`;
+            const headers = validRows[0].replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+            headers.forEach(h => { html += `<th>${parseInlineMarkdown(h)}</th>`; });
+            html += `</tr></thead><tbody>`;
+            validRows.slice(1).forEach(r => {
+              const cells = r.replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+              html += `<tr>`;
+              headers.forEach((_, idx) => {
+                html += `<td>${parseInlineMarkdown(cells[idx] || "-")}</td>`;
+              });
+              html += `</tr>`;
+            });
+            html += `</tbody></table>`;
+          }
+          continue;
+        }
+
+        // Heading
+        if (/^#{1,2}\s+/.test(line)) {
+          const title = line.replace(/^#{1,2}\s+/, "");
+          html += `<div class="doc-sec-title">${parseInlineMarkdown(title)}</div>`;
+          i++;
+          continue;
+        }
+        if (/^###\s+/.test(line)) {
+          const sub = line.replace(/^###\s+/, "");
+          html += `<div class="doc-sub-title">${parseInlineMarkdown(sub)}</div>`;
+          i++;
+          continue;
+        }
+
+        // Callout Blockquote (>)
+        if (line.startsWith(">")) {
+          const quoteLines = [];
+          while (i < lines.length && lines[i].trim().startsWith(">")) {
+            quoteLines.push(lines[i].trim().replace(/^>\s?/, ""));
+            i++;
+          }
+          html += `<div class="doc-callout">${quoteLines.map(parseInlineMarkdown).join("<br/>")}</div>`;
+          continue;
+        }
+
+        // Bullet / Numbered List
+        if (/^[-*•]\s+/.test(line)) {
+          html += `<ul style="margin:4px 0 8px 18px;padding:0;list-style-type:disc;">`;
+          while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+            const item = lines[i].trim().replace(/^[-*•]\s+/, "");
+            html += `<li style="margin-bottom:3px;">${parseInlineMarkdown(item)}</li>`;
+            i++;
+          }
+          html += `</ul>`;
+          continue;
+        }
+        if (/^\d+\.\s+/.test(line)) {
+          html += `<ol style="margin:4px 0 8px 18px;padding:0;list-style-type:decimal;">`;
+          while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+            const item = lines[i].trim().replace(/^\d+\.\s+/, "");
+            html += `<li style="margin-bottom:3px;">${parseInlineMarkdown(item)}</li>`;
+            i++;
+          }
+          html += `</ol>`;
+          continue;
+        }
+
+        // Paragraf biasa
+        html += `<p style="margin:4px 0 7px 0;">${parseInlineMarkdown(line)}</p>`;
+        i++;
+      }
+      return html;
+    }
+
+    function renderFormattedAICanvas(rawMarkdown, meta) {
+      const docTitles = {
+        ATP: "ALUR TUJUAN PEMBELAJARAN (ATP)",
+        MODUL: "MODUL AJAR KURIKULUM MERDEKA",
+        LKPD: "BAHAN AJAR & LEMBAR KERJA PESERTA DIDIK (LKPD)",
+        SOAL: "KISI-KISI & NASKAH SOAL EVALUASI (STS / SAS)",
+        REMEDIAL: "PROGRAM PEMBELAJARAN REMEDIAL & PENGUATAN"
+      };
+      const teacherName = (appState.user && appState.user.nama) || "Andika Kurnia Rachman, S.Pd., M.Pd.";
+      const todayFormatted = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+      const bodyHtml = markdownToAcademicHtml(rawMarkdown);
+
+      const fullPaperHtml = `
+        <div class="doc-kop">
+          <div style="font-size:10px;font-weight:800;letter-spacing:1.2px;color:#b45309;text-transform:uppercase;">
+            PERANGKAT PEMBELAJARAN KURIKULUM MERDEKA • DIRASA
+          </div>
+          <div style="font-size:17px;font-weight:800;color:#0f172a;margin-top:2px;">
+            ${escapeHtml(docTitles[meta.docType] || meta.docType)}
+          </div>
+          <div style="font-size:12px;font-weight:700;color:#334155;margin-top:2px;">
+            ${escapeHtml(meta.sekolah.toUpperCase())} • TAHUN AJARAN 2026/2027
+          </div>
+        </div>
+
+        <table class="doc-table" style="margin-bottom:14px;">
+          <tbody>
+            <tr>
+              <td style="width:22%;font-weight:700;background:#f8fafc;">Mata Pelajaran</td>
+              <td style="width:28%;">${escapeHtml(meta.mapel)}</td>
+              <td style="width:22%;font-weight:700;background:#f8fafc;">Kelas / Rombel</td>
+              <td style="width:28%;">${escapeHtml(meta.kelas)}</td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;background:#f8fafc;">Kode TP / Materi</td>
+              <td>${escapeHtml(meta.kodeTp || "-")}</td>
+              <td style="font-weight:700;background:#f8fafc;">Alokasi Waktu</td>
+              <td>${escapeHtml(meta.alokasi || "2 x 40 Menit")}</td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;background:#f8fafc;">Penyusun</td>
+              <td colspan="3">${escapeHtml(teacherName)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="doc-body-content">${bodyHtml}</div>
+
+        <table style="width:100%;border-collapse:collapse;margin-top:26px;font-size:11.5px;">
+          <tr>
+            <td style="width:50%;text-align:center;vertical-align:top;padding:8px;">
+              Mengetahui,<br/>Kepala ${escapeHtml(meta.sekolah)}<br/><br/><br/><br/>
+              <strong>( ................................................ )</strong>
+            </td>
+            <td style="width:50%;text-align:center;vertical-align:top;padding:8px;">
+              Cisarua, ${escapeHtml(todayFormatted)}<br/>Guru Mata Pelajaran,<br/><br/><br/><br/>
+              <strong><u>${escapeHtml(teacherName)}</u></strong>
+            </td>
+          </tr>
+        </table>
+      `;
+
+      const box = document.getElementById("aiResultBox");
+      box.innerHTML = fullPaperHtml;
+      changeAICanvasTheme(aiCanvasTheme);
+
+      document.getElementById("aiEmptyBox").classList.add("hidden");
+      document.getElementById("aiLoadingBox").classList.add("hidden");
+      const ws = document.getElementById("aiCanvasWorkspace");
+      ws.classList.remove("hidden");
+      ws.classList.add("flex");
+    }
+
+    function buildOfflineFallbackDocument(meta) {
+      return `## I. IDENTITAS & CAPAIAN TUJUAN PEMBELAJARAN
+> **Lingkup Materi & Tujuan Pembelajaran:** ${meta.tpMateri}
+
+## II. SKENARIO & AKTIVITAS PEMBELAJARAN (${meta.alokasi})
+| Tahapan | Aktivitas Pembelajaran Bermakna (*Deep Learning*) | Alokasi |
+| :--- | :--- | :--- |
+| **Pendahuluan** | Guru membuka pembelajaran dengan salam, apersepsi kontekstual, serta menyampaikan tujuan dan manfaat materi dalam kehidupan sehari-hari. | 10 Menit |
+| **Kegiatan Inti** | Peserta didik mengeksplorasi konsep inti dari **${meta.materi}**, berdiskusi dalam kelompok kecil untuk menganalisis studi kasus/LKPD, dan mempresentasikan hasilnya. | 60 Menit |
+| **Penutup** | Guru bersama peserta didik menyimpulkan poin utama pembelajaran, melakukan refleksi singkat, dan memberikan umpan balik formatif. | 10 Menit |
+
+## III. RUBRIK ASESMEN & TINDAK LANJUT
+- **Asesmen Formatif:** Observasi keaktifan diskusi kelompok dan ketepatan penyelesaian lembar kerja peserta didik.
+- **Tindak Lanjut:** Peserta didik yang mencapai KKTP diberikan pengayaan analisis lanjutan; peserta didik yang belum tuntas mendapatkan pendampingan terarah.`;
+    }
+
+    async function callGeminiDirectOrServer(userPrompt, systemInstruction) {
+      const docTypeServerMap = {
+        ATP: "ATP",
+        MODUL: "MODUL_AJAR",
+        LKPD: "BAHAN_AJAR",
+        SOAL: "SOAL_STS_SAS",
+        REMEDIAL: "PROGRAM_REMEDIAL"
+      };
+
+      // Jalur 1: Jika user mengisi Gemini API Key di Pengaturan -> panggil Gemini 3 Flash langsung
+      if (appState.geminiKey && appState.geminiKey.length > 10) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(appState.geminiKey)}`;
+        const payload = {
+          contents: [{ parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemInstruction }] }
+        };
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error((json.error && json.error.message) || "Gagal terhubung ke Gemini API");
+        const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!txt) throw new Error("Respons Gemini API kosong.");
+        return txt;
+      }
+
+      // Jalur 2: Jika terhubung ke Google Apps Script (Kode.gs) -> panggil server Apps Script
+      if (isNativeGAS() || appState.gasUrl) {
+        const m = appState.lastAiMeta || {};
+        return await callGAS("generatePerangkatAjarAI", {
+          docType: docTypeServerMap[m.docType] || "ATP",
+          sekolah: m.sekolah,
+          kelas: m.kelas,
+          mapel: m.mapel,
+          tpMateri: m.tpMateri,
+          alokasi: m.alokasi,
+          extra: userPrompt,
+          teacherName: (appState.user && appState.user.nama) || "Andika Kurnia Rachman, S.Pd., M.Pd."
+        });
+      }
+
+      return null;
+    }
+
+    async function generateAIDocument() {
+      const sekolah = document.getElementById("aiSekolah").value;
+      const kelas = document.getElementById("aiKelas").value;
+      const mapel = document.getElementById("aiMapel").value;
+      const alokasi = document.getElementById("aiAlokasi").value.trim() || "2 x 40 Menit";
+      const tpObj = appState.db.tp.find(x => x.id === document.getElementById("aiTpPicker").value);
+      const tpMateri = document.getElementById("aiTpText").value.trim() || (tpObj ? `${tpObj.kode} - ${tpObj.deskripsi}` : `Materi Pokok ${mapel}`);
+      const extra = document.getElementById("aiCatatanExtra").value.trim();
+
+      const meta = {
+        docType: appState.aiDocType || "ATP",
+        sekolah,
+        kelas,
+        mapel,
+        alokasi,
+        kodeTp: tpObj ? tpObj.kode : "-",
+        materi: tpObj ? (tpObj.lm || tpObj.deskripsi.slice(0, 65)) : mapel,
+        tpMateri
+      };
+      appState.lastAiMeta = meta;
+
+      const btn = document.getElementById("btnGenerateAI");
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+      document.getElementById("aiEmptyBox").classList.add("hidden");
+      document.getElementById("aiCanvasWorkspace").classList.add("hidden");
+      const loadingBox = document.getElementById("aiLoadingBox");
+      loadingBox.classList.remove("hidden");
+      loadingBox.classList.add("flex");
+      document.getElementById("aiLoadingLabel").innerText = `Menyusun ${meta.docType} ${mapel} (${kelas}) berformat A4...`;
+
+      const systemInstruction = "Anda adalah pakar kurikulum dan asesmen pendidikan Kurikulum Merdeka Indonesia. ATURAN KETAT: Jangan pernah menulis kalimat sapaan, pembuka, atau penutup percakapan ('Tentu...', 'Berikut...', 'Semoga...'). Langsung mulai tulisan dari heading ## bagian pertama menggunakan Bahasa Indonesia baku, heading Markdown (## dan ###), callout (>), dan tabel Markdown yang rapi.";
+
+      const structureGuide = {
+        ATP: "Susun: ## I. Rasional & Capaian Pembelajaran, ## II. Tabel Pemetaan Alur Tujuan Pembelajaran (Kolom: No | Kode TP | Rumusan TP | Lingkup Materi | Alokasi JP | Dimensi Profil Lulusan | Asesmen), ## III. Distribusi Semester.",
+        MODUL: "Susun: ## I. Kompetensi Awal, Pemahaman Bermakna & Pertanyaan Pemantik, ## II. Tabel Skenario Pembelajaran Deep Learning (Kolom: Tahap | Aktivitas Guru & Peserta Didik | Alokasi), ## III. Rubrik Asesmen Formatif & Sumatif, ## IV. Pengayaan & Remedial.",
+        LKPD: "Susun: ## I. Ringkasan Materi Esensial & Peta Konsep, ## II. Lembar Kerja Peserta Didik (LKPD) Terstruktur (Tujuan, Alat/Bahan, Langkah Kerja, Tabel Pengamatan/Analisis), ## III. Latihan Evaluasi & Kunci Jawaban.",
+        SOAL: "Susun: ## I. Tabel Kisi-Kisi Penulisan Soal (Kolom: No | Kode TP | Materi | Indikator Soal | Level Kognitif | No Soal), ## II. Naskah Soal Evaluasi (10 Pilihan Ganda HOTS & 5 Uraian Analitis), ## III. Kunci Jawaban & Pedoman Penskoran.",
+        REMEDIAL: "Susun: ## I. Analisis Kesulitan Belajar & Strategi Pembelajaran Ulang, ## II. Ringkasan Konsep Inti Sederhana, ## III. Paket Soal Latihan Remedial Terarah (8 Pilihan Ganda & 3 Uraian), ## IV. Kunci Jawaban & Kriteria Ketuntasan Ulang."
+      };
+
+      const userPrompt = `Susun dokumen ${meta.docType} lengkap untuk:
+- Satuan Pendidikan: ${sekolah}
+- Mata Pelajaran: ${mapel}
+- Kelas / Rombel: ${kelas}
+- Alokasi Waktu: ${alokasi}
+- Tujuan Pembelajaran & Lingkup Materi: ${tpMateri}
+${extra ? `- Catatan Khusus Guru: ${extra}` : ""}
+
+${structureGuide[meta.docType] || structureGuide.ATP}`;
+
+      try {
+        let outputText = await callGeminiDirectOrServer(userPrompt, systemInstruction);
+        if (!outputText) {
+          outputText = buildOfflineFallbackDocument(meta);
+          showToast("Dokumen disusun dengan template cerdas (isi Gemini API Key di Pengaturan untuk generasi AI penuh).");
+        } else {
+          showToast("Dokumen resmi berhasil disusun ke dalam Kanvas A4!");
+        }
+        appState.lastAiOutput = outputText;
+        renderFormattedAICanvas(outputText, meta);
+      } catch (err) {
+        const fallback = buildOfflineFallbackDocument(meta);
+        appState.lastAiOutput = fallback;
+        renderFormattedAICanvas(fallback, meta);
+        showToast("Menggunakan template terstruktur (" + err.message + ")", true);
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    }
+
+    async function refineAICanvasDocument(presetInstruction = "") {
+      const inputEl = document.getElementById("aiCanvasRefineInput");
+      const instruction = presetInstruction || (inputEl ? inputEl.value.trim() : "");
+      if (!instruction) return showToast("Ketik instruksi revisi terlebih dahulu.", true);
+      if (!appState.lastAiOutput || !appState.lastAiMeta) return showToast("Susun dokumen terlebih dahulu sebelum merevisi.", true);
+
+      const loadingBox = document.getElementById("aiLoadingBox");
+      document.getElementById("aiCanvasWorkspace").classList.add("hidden");
+      loadingBox.classList.remove("hidden");
+      loadingBox.classList.add("flex");
+      document.getElementById("aiLoadingLabel").innerText = "Menyempurnakan dokumen di Kanvas A4...";
+
+      const systemInstruction = "Anda adalah editor ahli perangkat pembelajaran Kurikulum Merdeka. Revisi dokumen berikut sesuai permintaan guru. DILARANG menulis sapaan atau basa-basi pembuka/penutup. Langsung hasilkan dokumen lengkap hasil revisi dengan heading ## dan tabel Markdown rapi.";
+      const userPrompt = `Instruksi Revisi: ${instruction}\n\nDokumen Saat Ini:\n${appState.lastAiOutput}`;
+
+      try {
+        const revised = await callGeminiDirectOrServer(userPrompt, systemInstruction);
+        if (revised) {
+          appState.lastAiOutput = revised;
+          renderFormattedAICanvas(revised, appState.lastAiMeta);
+          if (inputEl && !presetInstruction) inputEl.value = "";
+          showToast("Dokumen di kanvas berhasil diperbarui!");
+        } else {
+          renderFormattedAICanvas(appState.lastAiOutput, appState.lastAiMeta);
+          showToast("Masukkan Gemini API Key di Pengaturan untuk memakai fitur Revisi AI otomatis.", true);
+        }
+      } catch (err) {
+        renderFormattedAICanvas(appState.lastAiOutput, appState.lastAiMeta);
+        showToast("Gagal merevisi: " + err.message, true);
+      }
+    }
+
+    function getStandaloneDocumentStylesheet() {
+      const accent = aiCanvasTheme === "emerald" ? "#064e3b" : (aiCanvasTheme === "classic" ? "#1e293b" : "#0f172a");
+      const thColor = aiCanvasTheme === "emerald" ? "#a7f3d0" : (aiCanvasTheme === "classic" ? "#ffffff" : "#fbbf24");
+      const secBg = aiCanvasTheme === "emerald" ? "#ecfdf5" : "#f1f5f9";
+      return `
+        @page { size: A4; margin: 1.8cm; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; font-size: 11pt; line-height: 1.55; margin: 0; padding: 12px; }
+        .doc-kop { border-bottom: 3px double ${accent}; padding-bottom: 10px; margin-bottom: 14px; }
+        .doc-sec-title { background: ${secBg}; border-left: 4px solid ${accent}; padding: 6px 10px; font-weight: bold; font-size: 11.5pt; color: ${accent}; margin-top: 16px; margin-bottom: 8px; }
+        .doc-sub-title { font-weight: bold; font-size: 11pt; color: #1d4ed8; margin-top: 10px; margin-bottom: 4px; }
+        .doc-callout { background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #d97706; padding: 8px 12px; margin: 8px 0; color: #78350f; }
+        table.doc-table { width: 100%; border-collapse: collapse; margin: 8px 0 12px 0; font-size: 10pt; }
+        table.doc-table th { background: ${accent}; color: ${thColor}; font-weight: bold; border: 1px solid #334155; padding: 6px 8px; text-align: left; }
+        table.doc-table td { border: 1px solid #94a3b8; padding: 6px 8px; vertical-align: top; }
+        table.doc-table tr:nth-child(even) td { background: #f8fafc; }
+      `;
+    }
+
+    function getCleanPrintablePaperHtml() {
+      const box = document.getElementById("aiResultBox");
+      if (!box) return "";
+      const clone = box.cloneNode(true);
+      clone.removeAttribute("contenteditable");
+      return clone.innerHTML;
+    }
+
+    function exportAIOutputToWord() {
+      const paperHtml = getCleanPrintablePaperHtml();
+      if (!paperHtml) return showToast("Belum ada dokumen di kanvas untuk diunduh.", true);
+      const meta = appState.lastAiMeta || { docType: "Perangkat_Ajar", mapel: "Mapel", kelas: "Kelas" };
+      const fullHtml = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset="utf-8"><title>${escapeHtml(meta.docType)}</title>
+        <style>${getStandaloneDocumentStylesheet()}</style></head>
+        <body>${paperHtml}</body></html>`;
+      const blob = new Blob(["\ufeff", fullHtml], { type: "application/msword" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `DIRASA_${meta.docType}_${meta.mapel}_${meta.kelas}.doc`.replace(/\s+/g, "_");
+      a.click();
+      showToast("File Microsoft Word (.DOC) identik kanvas berhasil diunduh!");
+    }
+
+    function printAICanvasDocument() {
+      const paperHtml = getCleanPrintablePaperHtml();
+      if (!paperHtml) return showToast("Belum ada dokumen di kanvas untuk dicetak.", true);
+      const win = window.open("", "_blank");
+      if (!win) return showToast("Izinkan pop-up browser untuk mencetak PDF.", true);
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Cetak Dokumen DIRASA</title><style>${getStandaloneDocumentStylesheet()}</style></head><body>${paperHtml}</body></html>`);
+      win.document.close();
+      win.focus();
+      setTimeout(() => { win.print(); }, 300);
+    }
+
+    function copyAIOutput() {
+      const box = document.getElementById("aiResultBox");
+      const text = box ? box.innerText : appState.lastAiOutput;
+      if (!text) return showToast("Belum ada teks dokumen.", true);
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Isi dokumen berhasil disalin ke clipboard!");
+    }
+
+    async function saveAIOutputToArsip() {
+      if (!appState.lastAiOutput || !appState.lastAiMeta) return showToast("Susun dokumen terlebih dahulu.", true);
+      const m = appState.lastAiMeta;
+      const entry = {
+        id: "AI-" + Date.now(),
+        tanggal: new Date().toISOString().split("T")[0],
+        docType: m.docType,
+        sekolah: m.sekolah,
+        kelas: m.kelas,
+        mapel: m.mapel,
+        kodeTp: m.kodeTp || "-",
+        materi: m.materi || m.mapel,
+        konten: appState.lastAiOutput
+      };
+      appState.db.arsipAI.push(entry);
+      persistLocalDB();
+      renderArsipView();
+      renderDashboardStats();
+      showToast("Dokumen berhasil disimpan ke Database & Arsip AI!");
+      try {
+        if (isNativeGAS() || appState.gasUrl) await callGAS("simpanArsipAI", { data: entry });
+      } catch (e) {}
+    }
+
+    function sendAIOutputToJurnal() {
+      if (!appState.lastAiMeta) return showToast("Pilih atau susun dokumen terlebih dahulu.", true);
+      const m = appState.lastAiMeta;
+      switchView("jurnal");
+      document.getElementById("jurnalSekolah").value = m.sekolah;
+      onJurnalSchoolChange(m.kelas);
+      document.getElementById("jurnalMapel").value = m.mapel;
+      onJurnalMapelChange();
+      document.getElementById("jurnalMateri").value = `${m.materi} (${m.docType})`;
+      showToast("Materi dari AI Perangkat Ajar diteruskan ke Form Jurnal!");
+    }
+
+    function renderArsipView() {
+      const filter = (document.getElementById("filterArsipType") || { value: "ALL" }).value;
+      const list = appState.db.arsipAI.filter(a => filter === "ALL" || a.docType === filter).slice().reverse();
+      const grid = document.getElementById("arsipCardsGrid");
+      if (!grid) return;
+      grid.innerHTML = list.length === 0
+        ? `<div class="col-span-full p-8 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-400">Belum ada arsip perangkat ajar AI tersimpan.</div>`
+        : list.map(a => `
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-3 text-xs">
+              <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded bg-[#0f172a] text-amber-400 font-bold">${escapeHtml(a.docType)}</span>
+                  <span class="text-[11px] text-slate-400">${escapeHtml(a.tanggal)}</span>
+                </div>
+                <p class="font-extrabold text-slate-900 text-sm pt-1">${escapeHtml(a.materi)}</p>
+                <p class="text-[11px] text-slate-500">${escapeHtml(a.sekolah)} • ${escapeHtml(a.kelas)} • ${escapeHtml(a.mapel)}</p>
+              </div>
+              <div class="flex justify-end gap-1.5 pt-2 border-t border-slate-200/70">
+                <button type="button" onclick="openArsipPreview('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-bold cursor-pointer">Buka Pratinjau</button>
+                <button type="button" onclick="deleteArsipItem('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold cursor-pointer">Hapus</button>
+              </div>
+            </div>`).join("");
+    }
+
+    function deleteArsipItem(id) {
+      appState.db.arsipAI = appState.db.arsipAI.filter(x => x.id !== id);
+      persistLocalDB();
+      renderArsipView();
+      renderDashboardStats();
+      showToast("Arsip dokumen berhasil dihapus.");
+    }
+
     function openArsipPreview(id) {
       const a = appState.db.arsipAI.find(x => x.id === id);
       if (!a) return;
