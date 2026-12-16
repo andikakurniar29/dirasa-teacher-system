@@ -2419,14 +2419,19 @@
     // =========================================================================
     // 5. DATA PESERTA DIDIK & MODAL CASCADING + VALIDASI NIS REAL-TIME
     // =========================================================================
+    function isValidClassLabel(val) {
+      const clean = String(val || "").trim();
+      return clean !== "" && clean !== "-" && clean !== "--" && clean.toLowerCase() !== "null" && clean.toLowerCase() !== "undefined";
+    }
+
     function getClassesBySchool(schoolName) {
       const fromSiswa = appState.db.siswa
-        .filter(s => !schoolName || schoolName === "ALL" || s.sekolah === schoolName)
-        .map(s => s.kelas);
+        .filter(s => (!schoolName || schoolName === "ALL" || s.sekolah === schoolName) && isValidClassLabel(s.kelas))
+        .map(s => String(s.kelas).trim());
       const fromJadwal = appState.db.jadwal
-        .filter(j => !schoolName || schoolName === "ALL" || j.sekolah === schoolName)
-        .map(j => j.kelas);
-      return [...new Set([...fromSiswa, ...fromJadwal])].filter(Boolean).sort((a, b) => a.localeCompare(b, "id", { numeric: true }));
+        .filter(j => (!schoolName || schoolName === "ALL" || j.sekolah === schoolName) && isValidClassLabel(j.kelas))
+        .map(j => String(j.kelas).trim());
+      return [...new Set([...fromSiswa, ...fromJadwal])].sort((a, b) => a.localeCompare(b, "id", { numeric: true }));
     }
 
     function onFilterSiswaSchoolChange() {
