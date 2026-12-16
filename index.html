@@ -214,13 +214,13 @@
       <form id="authLoginForm" onsubmit="handleLoginAction(event)" class="p-6 pt-5 space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username Pendidik</label>
-          <input id="loginUsername" type="text" value="andika" required autocomplete="username"
+          <input id="loginUsername" type="text" value="dika" required autocomplete="username"
             class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi</label>
           <div class="relative">
-            <input id="loginPassword" type="password" value="dirasa2026" required autocomplete="current-password"
+            <input id="loginPassword" type="password" value="123456" required autocomplete="current-password"
               class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent" />
             <button type="button" onclick="togglePasswordVisibility('loginPassword', this)" title="Tampilkan / Sembunyikan Sandi"
               class="absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-navy-900 text-xs font-bold">
@@ -1798,73 +1798,11 @@
     /* =========================================================
        INISIALISASI & AUTENTIKASI
     ========================================================== */
-    window.addEventListener("DOMContentLoaded", () => {
-      appState.publicSheetId = safeStorageGet("DIRASA_SHEET_ID", DEFAULT_PUBLIC_SHEET_ID);
-      appState.gasUrl = safeStorageGet("DIRASA_GAS_URL", "");
-      appState.geminiApiKey = safeStorageGet("DIRASA_GEMINI_KEY", "");
-
-      const todayIso = new Date().toISOString().split("T")[0];
-      ["presensiTanggal", "jurnalTanggal"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = todayIso;
-      });
-
-      const savedUser = safeStorageGet("DIRASA_USER_JSON", "");
-      if (savedUser) {
-        try {
-          appState.user = JSON.parse(savedUser);
-          enterWorkspace();
-        } catch (e) {}
-      }
-    });
-
-    function handleLoginAction(e) {
-      e.preventDefault();
-      const u = document.getElementById("loginUsername").value.trim();
-      const p = document.getElementById("loginPassword").value.trim();
-      if (!u || !p) return showToast("Masukkan username dan password.", "warning");
-
-      appState.user = {
-        username: u,
-        nama: u.toLowerCase() === "andika" ? "Andika Kurnia Rachman, S.Pd., M.Pd." : u,
-        sapaan: u.toLowerCase() === "andika" ? "Pak Andika" : ("Pak/Bu " + u),
-        role: "Guru Utama"
-      };
-      safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
-      enterWorkspace();
-    }
-
-    function quickBypassLogin() {
-      appState.user = {
-        username: "andika",
-        nama: "Andika Kurnia Rachman, S.Pd., M.Pd.",
-        sapaan: "Pak Andika",
-        role: "Guru Utama"
-      };
-      safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
-      enterWorkspace();
-    }
-
     function logoutSession() {
       appState.user = null;
       safeStorageSet("DIRASA_USER_JSON", "");
       document.getElementById("appShell").classList.add("hidden");
       document.getElementById("loginScreen").classList.remove("hidden");
-    }
-
-    function enterWorkspace() {
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("appShell").classList.remove("hidden");
-
-      const nama = appState.user.nama || "Andika Kurnia Rachman, S.Pd., M.Pd.";
-      document.getElementById("topbarUserName").textContent = nama;
-      document.getElementById("topbarUserRole").textContent = `${appState.user.role || "Guru Utama"} • 3 Unit Sekolah`;
-      document.getElementById("userInitialBadge").textContent = getInitials(nama);
-      updateTimeGreeting();
-
-      loadCachedData();
-      refreshAllViews();
-      syncFromBackend(false);
     }
 
     function updateTimeGreeting() {
@@ -2123,18 +2061,32 @@
           failedLoginAttempts = 0;
           const uRole = normalizeRoleCode(authRes.user.role);
           appState.user = { ...authRes.user, role: uRole, baseRole: uRole };
+        } else if (appState.gasUrl) {
+          const res = await fetch(appState.gasUrl, {
+            method: "POST",
+            body: JSON.stringify({ action: "verifyLogin", payload: { username: u, password: p } })
+          });
+          const json = await res.json();
+          const authRes = json && json.ok ? json.data : null;
+          if (!authRes || !authRes.success) {
+            throw new Error((authRes && authRes.message) || json?.error || "Username atau kata sandi tidak cocok dengan Users_Auth.");
+          }
+          failedLoginAttempts = 0;
+          const uRole = normalizeRoleCode(authRes.user.role);
+          appState.user = { ...authRes.user, role: uRole, baseRole: uRole };
         } else if (foundReg) {
           if (foundReg.password !== p) throw new Error("Kata sandi tidak sesuai untuk akun " + u);
           if (foundReg.status && foundReg.status !== "AKTIF") throw new Error("Akun Anda berstatus NONAKTIF. Hubungi Super Admin.");
           failedLoginAttempts = 0;
           const uRole = normalizeRoleCode(foundReg.role);
           appState.user = { ...foundReg, role: uRole, baseRole: uRole };
-        } else if (lowerU === "andika") {
-          const customMainPass = safeStorageGet("DIRASA_MAIN_ADMIN_PASS", "dirasa2026");
+        } else if (lowerU === "dika" || lowerU === "andika") {
+          const defaultMainPass = lowerU === "dika" ? "123456" : "dirasa2026";
+          const customMainPass = safeStorageGet("DIRASA_MAIN_ADMIN_PASS", defaultMainPass);
           if (p !== customMainPass) throw new Error("Kata sandi Super Admin tidak sesuai.");
           failedLoginAttempts = 0;
           appState.user = {
-            username: "andika",
+            username: lowerU,
             nama: "Andika Kurnia Rachman, S.Pd., M.Pd.",
             sapaan: "Pak Andika",
             role: "SUPER_ADMIN",
@@ -2142,7 +2094,7 @@
             schools: [...DEFAULT_SCHOOLS_PAK_ANDIKA]
           };
         } else {
-          throw new Error("Akun tidak ditemukan. Silakan periksa username atau klik 'Daftar Pengguna Baru'.");
+          throw new Error("Akun tidak terdaftar! Periksa username/sandi atau daftar melalui tab 'Daftar Pengguna Baru'.");
         }
 
         safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
@@ -2192,81 +2144,12 @@
       showToast("🔑 Kata sandi akun berhasil diperbarui!", "success");
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      appState.publicSheetId = safeStorageGet("DIRASA_SHEET_ID", DEFAULT_PUBLIC_SHEET_ID);
-      appState.gasUrl = safeStorageGet("DIRASA_GAS_URL", "");
-      appState.geminiApiKey = safeStorageGet("DIRASA_GEMINI_KEY", "");
-
-      const todayIso = new Date().toISOString().split("T")[0];
-      ["presensiTanggal", "jurnalTanggal"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = todayIso;
-      });
-
-      const savedUser = safeStorageGet("DIRASA_USER_JSON", "");
-      if (savedUser) {
-        try {
-          appState.user = JSON.parse(savedUser);
-          enterWorkspace();
-        } catch (e) {}
-      }
-    });
-
-    function handleLoginAction(e) {
-      e.preventDefault();
-      const u = document.getElementById("loginUsername").value.trim();
-      const p = document.getElementById("loginPassword").value.trim();
-      if (!u || !p) return showToast("Masukkan username dan password.", "warning");
-
-      const lowerU = u.toLowerCase();
-      const regTeachers = getRegisteredTeachersList();
-      const foundReg = regTeachers.find(t => t.username === lowerU);
-
-      if (foundReg) {
-        if (foundReg.password !== p) {
-          return showToast("Kata sandi tidak sesuai untuk akun " + u, "error");
-        }
-        if (foundReg.status && foundReg.status !== "AKTIF") {
-          return showToast("Akun Anda sedang dinonaktifkan oleh Super Admin.", "error");
-        }
-        appState.user = foundReg;
-      } else {
-        appState.user = {
-          username: lowerU,
-          nama: lowerU === "andika" ? "Andika Kurnia Rachman, S.Pd., M.Pd." : u,
-          sapaan: lowerU === "andika" ? "Pak Andika" : ("Pak/Bu " + u),
-          role: lowerU === "andika" ? "SUPER_ADMIN" : "GURU_MAPEL",
-          schools: lowerU === "andika" ? [...DEFAULT_SCHOOLS_PAK_ANDIKA] : ["SMP Nusantara"]
-        };
-      }
-      safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
-      enterWorkspace();
-    }
-
-    function quickBypassLogin() {
-      appState.user = {
-        username: "andika",
-        nama: "Andika Kurnia Rachman, S.Pd., M.Pd.",
-        sapaan: "Pak Andika",
-        role: "SUPER_ADMIN",
-        schools: [...DEFAULT_SCHOOLS_PAK_ANDIKA]
-      };
-      safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
-      enterWorkspace();
-    }
-
-    function logoutSession() {
-      appState.user = null;
-      safeStorageSet("DIRASA_USER_JSON", "");
-      document.getElementById("appShell").classList.add("hidden");
-      document.getElementById("loginScreen").classList.remove("hidden");
-    }
-
     function enterWorkspace() {
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
 
-      const isMainTeacher = (appState.user?.username || "").toLowerCase() === "andika";
+      const uLower = (appState.user?.username || "").toLowerCase();
+      const isMainTeacher = uLower === "dika" || uLower === "andika";
       appState.schools = (appState.user && Array.isArray(appState.user.schools) && appState.user.schools.length)
         ? [...appState.user.schools]
         : (isMainTeacher ? [...DEFAULT_SCHOOLS_PAK_ANDIKA] : ["Satuan Pendidikan Anda"]);
@@ -2304,8 +2187,8 @@
        SINKRONISASI DATA (TERISOLASI PER GURU / MULTI-TENANT)
     ========================================================== */
     function getTeacherStorageKey() {
-      const u = (appState.user && appState.user.username) ? appState.user.username.toLowerCase() : "andika";
-      return u === "andika" ? "DIRASA_MASTER_CACHE_V2" : `DIRASA_DATA_${u}`;
+      const u = (appState.user && appState.user.username) ? appState.user.username.toLowerCase() : "dika";
+      return (u === "dika" || u === "andika") ? "DIRASA_MASTER_CACHE_V2" : `DIRASA_DATA_${u}`;
     }
 
     function loadCachedData() {
@@ -4102,9 +3985,9 @@
     ========================================================== */
     function getCombinedUsersList() {
       const map = new Map();
-      map.set("andika", {
+      map.set("dika", {
         rowNum: 2,
-        username: "andika",
+        username: "dika",
         nama: "Andika Kurnia Rachman, S.Pd., M.Pd.",
         role: "SUPER_ADMIN",
         status: "AKTIF",
@@ -4137,7 +4020,7 @@
         const badgeCls = rCode === "SUPER_ADMIN"
           ? "bg-navy-900 text-gold-400"
           : (rCode === "ADMIN_SEKOLAH" ? "bg-amber-100 text-amber-900" : "bg-blue-50 text-blue-700");
-        const isMain = u.username.toLowerCase() === "andika";
+        const isMain = u.username.toLowerCase() === "dika" || u.username.toLowerCase() === "andika";
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2.5 px-4 font-mono font-bold text-navy-900">${escapeHtml(u.username)}</td>
