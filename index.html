@@ -1257,6 +1257,10 @@
       s = s.replace(/^KELAS\s+/i, "").replace(/\s+/g, " ");
       s = s.replace(/^VIII[\.\s-]*/i, "8").replace(/^VII[\.\s-]*/i, "7").replace(/^IX[\.\s-]*/i, "9");
       s = s.replace(/^XII[\.\s-]*/i, "12 ").replace(/^XI[\.\s-]*/i, "11 ").replace(/^X[\.\s-]*/i, "10 ");
+      // Satukan format kelas SMPN 1 Sukaresmi tanpa titik (71 -> 7.1, 89 -> 8.9, 811 -> 8.11)
+      if (/^[789]\d{1,2}$/.test(s)) {
+        s = s[0] + "." + s.slice(1);
+      }
       return s.replace(/\s+/g, " ").trim();
     }
 
