@@ -1388,6 +1388,9 @@
            .replace(/^XI(?=\s|[A-Z0-9\.]|$)\s*/, "11")
            .replace(/^X(?=\s|[A-Z0-9\.]|$)\s*/, "10");
       if (/^(7|8|9)\s+[A-Z]$/.test(s)) s = s.replace(/\s+/, "");
+      if (/^(10|11|12)\s*(IPA|IPS|BAHASA|AGAMA|MIPA)\b/.test(s)) {
+        s = s.replace(/^(10|11|12)\s*(IPA|IPS|BAHASA|AGAMA|MIPA)\b/, "$1 $2");
+      }
       if (/^[789]\d{1,2}$/.test(s)) {
         s = s[0] + "." + s.slice(1);
       }
