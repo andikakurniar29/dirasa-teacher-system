@@ -198,7 +198,20 @@
         <p class="text-slate-300 text-xs mt-1 leading-relaxed">Digital Integrated Record & Assessment System for Academics</p>
       </div>
 
-      <form onsubmit="handleLoginAction(event)" class="p-8 space-y-5">
+      <!-- TAB SWITCHER LOGIN vs DAFTAR GURU BARU -->
+      <div class="grid grid-cols-2 bg-slate-100 p-1.5 mx-6 mt-6 rounded-2xl text-xs font-extrabold">
+        <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')"
+          class="py-2.5 rounded-xl bg-white text-navy-900 shadow-sm transition">
+          Masuk Akun Guru
+        </button>
+        <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')"
+          class="py-2.5 rounded-xl text-slate-500 hover:text-navy-900 transition">
+          ✨ Daftar Guru Baru
+        </button>
+      </div>
+
+      <!-- FORM 1: LOGIN GURU -->
+      <form id="authLoginForm" onsubmit="handleLoginAction(event)" class="p-6 pt-5 space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username Pendidik</label>
           <input id="loginUsername" type="text" value="andika" required autocomplete="username"
@@ -217,12 +230,50 @@
 
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
           <button type="button" onclick="quickBypassLogin()" class="text-blue-600 hover:underline font-semibold">
-            Masuk Cepat (Mode Otomatis)
+            Masuk Cepat (Guru Utama)
           </button>
           <button type="button" onclick="openApiConfigModal()" class="text-slate-600 hover:text-navy-900 font-semibold">
             ⚙ Koneksi Sheets / Impor
           </button>
         </div>
+      </form>
+
+      <!-- FORM 2: REGISTRASI MULTI-GURU & SETUP INSTAN -->
+      <form id="authRegisterForm" onsubmit="handleRegisterTeacher(event)" class="hidden p-6 pt-5 space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Nama Lengkap & Gelar *</label>
+          <input id="regFullName" type="text" required placeholder="Contoh: Siti Aminah, S.Pd."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Satuan Pendidikan yang Diampu *</label>
+          <input id="regSchools" type="text" required placeholder="Pisahkan koma jika >1 sekolah (Contoh: SMPN 2 Cisarua)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Username Baru *</label>
+            <input id="regUsername" type="text" required placeholder="siti.aminah"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Kata Sandi *</label>
+            <input id="regPassword" type="password" required placeholder="Minimal 6 karakter"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Mode Awal Ruang Kerja</label>
+          <select id="regStarterMode" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50/50 text-xs font-bold text-emerald-950">
+            <option value="DEMO">🚀 Mode Demo Instan (Isi Contoh Siswa, TP & Jadwal)</option>
+            <option value="CLEAN">📋 Ruang Kerja Kosong (Siap Hubungkan Google Sheets)</option>
+          </select>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg shadow-emerald-600/25 transition">
+          ✨ Buat Akun & Masuk ke DIRASA
+        </button>
       </form>
     </div>
   </div>
@@ -326,6 +377,10 @@
               <option value="SMPN 1 Sukaresmi">SMPN 1 Sukaresmi</option>
               <option value="SMA Plus Adda'wah">SMA Plus Adda'wah</option>
             </select>
+            <button type="button" onclick="openApiConfigModal()" title="Kelola Daftar Unit Sekolah Anda"
+              class="ml-1 px-2 py-0.5 rounded-lg bg-amber-200/70 hover:bg-amber-300 text-amber-950 text-[10px] font-extrabold">
+              + Unit
+            </button>
           </div>
         </div>
 
@@ -1188,6 +1243,13 @@
       </div>
 
       <div class="space-y-4 text-xs">
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-2.5">
+          <div class="font-extrabold text-navy-900">0. Daftar Unit Sekolah yang Anda Ampu (Multi-Sekolah)</div>
+          <input id="inputTeacherSchools" type="text" placeholder="Pisahkan dengan koma, misal: SMPN 1 Sukaresmi, SMP IT Darussalam"
+            class="w-full px-3 py-2 rounded-lg border border-blue-300 bg-white font-bold text-xs" />
+          <p class="text-[11px] text-slate-600">Semua dropdown sekolah di Presensi, Jurnal, Nilai, dan AI akan mengikuti daftar ini.</p>
+        </div>
+
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2.5">
           <div class="font-extrabold text-emerald-900">1. Tarik Langsung dari ID Google Sheets Publik (Tanpa Script)</div>
           <input id="inputPublicSheetId" type="text" value="19u6TYlLpXth05dDwFsYaZ4dSyvl59hPniE8qovIzteU"
@@ -1211,6 +1273,13 @@
           <p class="text-[11px] text-amber-800">Dipakai otomatis jika Apps Script tidak terhubung atau berjalan mandiri di GitHub Pages.</p>
         </div>
 
+        <div class="bg-purple-50 border border-purple-200 rounded-xl p-4 space-y-2.5">
+          <div class="font-extrabold text-purple-950">4. Impor Paket Data MGMP / Restore Backup (.JSON)</div>
+          <input id="inputImportJsonFile" type="file" accept=".json" onchange="importTeacherPackageJSON(event)"
+            class="w-full text-[11px] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-purple-700 file:text-white file:font-bold" />
+          <p class="text-[11px] text-purple-800">Gunakan fitur ini untuk mengimpor Bank TP, Jadwal, atau cadangan akun dari sesama guru.</p>
+        </div>
+
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeApiConfigModal()" class="px-4 py-2 rounded-xl border border-slate-200 font-bold">Tutup</button>
           <button type="button" onclick="saveApiSettings()" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-extrabold">Simpan Konfigurasi</button>
@@ -1224,7 +1293,7 @@
   ========================================================== -->
   <script>
     const DEFAULT_PUBLIC_SHEET_ID = "19u6TYlLpXth05dDwFsYaZ4dSyvl59hPniE8qovIzteU";
-    const KNOWN_SCHOOLS = [
+    const DEFAULT_SCHOOLS_PAK_ANDIKA = [
       "SMP IT Darussalam Al-Bisri",
       "SMPN 1 Sukaresmi",
       "SMA Plus Adda'wah"
@@ -1234,6 +1303,7 @@
       user: null,
       activeView: "dashboard",
       globalSchool: "ALL",
+      schools: [...DEFAULT_SCHOOLS_PAK_ANDIKA],
       publicSheetId: DEFAULT_PUBLIC_SHEET_ID,
       gasUrl: "",
       geminiApiKey: "",
@@ -1251,37 +1321,40 @@
       lastGeneratedAIMeta: null
     };
 
-    function safeStorageGet(k, fallback = "") {
-      try { return localStorage.getItem(k) || fallback; } catch (e) { return fallback; }
-    }
-    function safeStorageSet(k, v) {
-      try { localStorage.setItem(k, v); } catch (e) {}
-    }
-
-    function showToast(msg, type = "info") {
-      const box = document.getElementById("toastContainer");
-      if (!box) return;
-      const colors = {
-        success: "bg-emerald-900 text-emerald-100 border-emerald-700",
-        error: "bg-rose-900 text-rose-100 border-rose-700",
-        warning: "bg-amber-900 text-amber-100 border-amber-700",
-        info: "bg-navy-900 text-white border-navy-700"
-      };
-      const el = document.createElement("div");
-      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold transition-all ${colors[type] || colors.info}`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 3600);
+    function getActiveSchools() {
+      const set = new Set(appState.schools && appState.schools.length ? appState.schools : DEFAULT_SCHOOLS_PAK_ANDIKA);
+      appState.siswa.forEach(s => { if (s.sekolah && s.sekolah !== "Umum") set.add(s.sekolah); });
+      appState.jadwal.forEach(j => { if (j.sekolah && j.sekolah !== "Umum") set.add(j.sekolah); });
+      return Array.from(set).filter(Boolean);
     }
 
-    function escapeHtml(str) {
-      return String(str === null || str === undefined ? "" : str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    function syncAllSchoolDropdowns() {
+      const list = getActiveSchools();
+      const globalSel = document.getElementById("globalSchoolFilter");
+      if (globalSel) {
+        const prev = globalSel.value;
+        globalSel.innerHTML = `<option value="ALL">Semua Sekolah (${list.length} Unit)</option>` +
+          list.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+        if (prev === "ALL" || list.includes(prev)) globalSel.value = prev;
+      }
 
+      ["filterSiswaSchool", "filterTpSchool", "filterJadwalSchool"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = `<option value="ALL">Semua Unit Sekolah (${list.length})</option>` +
+          list.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+        if (prev === "ALL" || list.includes(prev)) el.value = prev;
+      });
+
+      ["presensiSchool", "jurnalSchool", "nilaiSchool", "aiSchool", "modalSiswaSchool", "modalTpSchool", "modalJadwalSchool"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = list.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+        if (list.includes(prev)) el.value = prev;
+      });
+    }
     function normalizeSchoolName(raw) {
       const clean = String(raw || "").toLowerCase().replace(/[^a-z0-9]/g, "");
       if (!clean) return "";
@@ -1289,104 +1362,6 @@
       if (clean.includes("sukaresmi") || clean.includes("smpn1")) return "SMPN 1 Sukaresmi";
       if (clean.includes("addawah") || clean.includes("sma")) return "SMA Plus Adda'wah";
       return String(raw || "").trim();
-    }
-
-    function normalizeClassLabel(raw) {
-      let s = String(raw || "").trim().toUpperCase();
-      if (!s || s === "-" || s === "NULL" || s === "UNDEFINED") return "";
-      s = s.replace(/^KELAS\s+/i, "").replace(/\s+/g, " ");
-      s = s.replace(/^VIII[\.\s-]*/i, "8").replace(/^VII[\.\s-]*/i, "7").replace(/^IX[\.\s-]*/i, "9");
-      s = s.replace(/^XII[\.\s-]*/i, "12 ").replace(/^XI[\.\s-]*/i, "11 ").replace(/^X[\.\s-]*/i, "10 ");
-      if (/^[789]\d{1,2}$/.test(s)) {
-        s = s[0] + "." + s.slice(1);
-      }
-      return s.replace(/\s+/g, " ").trim();
-    }
-
-    function isValidClassLabel(raw) {
-      const norm = normalizeClassLabel(raw);
-      return Boolean(norm && norm !== "-");
-    }
-
-    function normalizeMapelTitle(raw) {
-      const clean = String(raw || "").trim();
-      if (!clean) return "";
-      return clean.replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
-    }
-
-    function extractGradeLevel(text) {
-      const str = String(text || "").toUpperCase();
-      if (!str) return null;
-      const codeMatch = str.match(/(?:^|[^0-9])(10|11|12|7|8|9)(?:[\.\-_]|$|\s)/);
-      if (codeMatch) return codeMatch[1];
-      if (/\bXII\b/.test(str)) return "12";
-      if (/\bXI\b/.test(str)) return "11";
-      if (/\bX\b/.test(str)) return "10";
-      if (/\bIX\b/.test(str)) return "9";
-      if (/\bVIII\b/.test(str)) return "8";
-      if (/\bVII\b/.test(str)) return "7";
-      return null;
-    }
-
-    function getClassesBySchool(school) {
-      const set = new Set();
-      appState.siswa.forEach(s => {
-        if ((school === "ALL" || s.sekolah === school) && isValidClassLabel(s.kelas)) set.add(s.kelas);
-      });
-      appState.jadwal.forEach(j => {
-        if ((school === "ALL" || j.sekolah === school) && isValidClassLabel(j.kelas)) set.add(j.kelas);
-      });
-      return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-    }
-
-    function getMapelsForSchoolAndClass(school, kelas = "") {
-      const set = new Set();
-      const targetGrade = extractGradeLevel(kelas);
-
-      appState.jadwal.forEach(j => {
-        if (school !== "ALL" && j.sekolah !== school) return;
-        if (kelas && normalizeClassLabel(j.kelas) !== normalizeClassLabel(kelas)) return;
-        if (j.mapel) set.add(normalizeMapelTitle(j.mapel));
-      });
-
-      if (set.size === 0) {
-        appState.tp.forEach(t => {
-          if (school !== "ALL" && t.sekolah && t.sekolah !== school) return;
-          if (targetGrade) {
-            const tpGrade = extractGradeLevel(t.fase + " " + t.kode);
-            if (tpGrade && tpGrade !== targetGrade) return;
-          }
-          if (t.mapel) set.add(normalizeMapelTitle(t.mapel));
-        });
-      }
-
-      if (set.size === 0) {
-        if (school === "SMPN 1 Sukaresmi") set.add("Bahasa Inggris");
-        else if (school === "SMA Plus Adda'wah") set.add("Sejarah");
-        else { set.add("Bahasa Indonesia"); set.add("Bahasa Arab"); }
-      }
-      return Array.from(set).sort();
-    }
-
-    function getFilteredTPs(school, kelas, mapel, lm = "") {
-      const targetGrade = extractGradeLevel(kelas);
-      const normMapel = normalizeMapelTitle(mapel);
-      return appState.tp.filter(t => {
-        if (school && school !== "ALL" && t.sekolah && t.sekolah !== school) return false;
-        if (normMapel && normalizeMapelTitle(t.mapel) !== normMapel) return false;
-        if (targetGrade) {
-          const tpGrade = extractGradeLevel(t.fase + " " + t.kode);
-          if (tpGrade && tpGrade !== targetGrade) return false;
-        }
-        if (lm && lm !== "ALL" && (t.materi || "Umum") !== lm) return false;
-        return true;
-      });
-    }
-
-    function getIndonesianDayName(dateStr) {
-      const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-      const d = dateStr ? new Date(dateStr + "T00:00:00") : new Date();
-      return days[isNaN(d.getDay()) ? new Date().getDay() : d.getDay()];
     }
 
     function getInitials(name) {
@@ -1532,11 +1507,231 @@
     }
 
     /* =========================================================
-       SINKRONISASI DATA (PUBLIC GOOGLE SHEETS CSV + GAS API)
+       INISIALISASI & AUTENTIKASI MULTI-GURU
     ========================================================== */
+    function switchAuthTab(tab) {
+      const loginForm = document.getElementById("authLoginForm");
+      const regForm = document.getElementById("authRegisterForm");
+      const btnL = document.getElementById("tabLoginBtn");
+      const btnR = document.getElementById("tabRegisterBtn");
+      if (tab === "register") {
+        loginForm.classList.add("hidden");
+        regForm.classList.remove("hidden");
+        btnR.className = "py-2.5 rounded-xl bg-white text-navy-900 shadow-sm transition";
+        btnL.className = "py-2.5 rounded-xl text-slate-500 hover:text-navy-900 transition";
+      } else {
+        regForm.classList.add("hidden");
+        loginForm.classList.remove("hidden");
+        btnL.className = "py-2.5 rounded-xl bg-white text-navy-900 shadow-sm transition";
+        btnR.className = "py-2.5 rounded-xl text-slate-500 hover:text-navy-900 transition";
+      }
+    }
+
+    function getRegisteredTeachersList() {
+      try {
+        return JSON.parse(safeStorageGet("DIRASA_REGISTERED_TEACHERS", "[]"));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRegisteredTeachersList(list) {
+      safeStorageSet("DIRASA_REGISTERED_TEACHERS", JSON.stringify(list));
+    }
+
+    function seedDemoDataForNewTeacher(teacherProfile) {
+      const primarySchool = (teacherProfile.schools && teacherProfile.schools[0]) || "SMP Nusantara Cendekia";
+      const demoSiswa = [
+        { id: "DEMO_S1", sekolah: primarySchool, kelas: "8A", nis: "2026001", nama: "AHMAD FAUZAN RAMADHAN", lp: "L" },
+        { id: "DEMO_S2", sekolah: primarySchool, kelas: "8A", nis: "2026002", nama: "AISYAH PUTRI RAHMAWATI", lp: "P" },
+        { id: "DEMO_S3", sekolah: primarySchool, kelas: "8A", nis: "2026003", nama: "BAGAS PRATAMA WIJAYA", lp: "L" },
+        { id: "DEMO_S4", sekolah: primarySchool, kelas: "8A", nis: "2026004", nama: "CITRA DEWI LESTARI", lp: "P" },
+        { id: "DEMO_S5", sekolah: primarySchool, kelas: "8A", nis: "2026005", nama: "DIMAS ADITYA NUGRAHA", lp: "L" }
+      ];
+      const demoTP = [
+        {
+          kode: "TP-8.1-01", sekolah: primarySchool, mapel: "Bahasa Indonesia", fase: "Kelas 8 / Fase D",
+          materi: "Bab 1 - Menulis Teks Laporan Hasil Observasi",
+          deskripsi: "Peserta didik mampu mengidentifikasi struktur, kaidah kebahasaan, dan menyusun teks laporan hasil observasi secara objektif.",
+          kktp: "75"
+        },
+        {
+          kode: "TP-8.1-02", sekolah: primarySchool, mapel: "Bahasa Indonesia", fase: "Kelas 8 / Fase D",
+          materi: "Bab 2 - Membuat Iklan, Slogan, dan Poster",
+          deskripsi: "Peserta didik mampu menganalisis pesan persuasif dan merancang poster edukatif yang efektif.",
+          kktp: "75"
+        }
+      ];
+      const todayName = getIndonesianDayName();
+      const activeDay = (todayName === "Minggu") ? "Senin" : todayName;
+      const demoJadwal = [
+        { hari: activeDay, jamKe: "1-2", waktu: "07.30 - 08.50", sekolah: primarySchool, kelas: "8A", mapel: "Bahasa Indonesia", ket: "Sesi Pagi" },
+        { hari: "Rabu", jamKe: "3-4", waktu: "09.15 - 10.35", sekolah: primarySchool, kelas: "8A", mapel: "Bahasa Indonesia", ket: "Sesi Lanjutan" }
+      ];
+      return {
+        siswa: demoSiswa, tp: demoTP, jadwal: demoJadwal,
+        absensi: [], jurnal: [], nilai: [], arsipAI: []
+      };
+    }
+
+    function handleRegisterTeacher(e) {
+      e.preventDefault();
+      const nama = document.getElementById("regFullName").value.trim();
+      const schoolsRaw = document.getElementById("regSchools").value.trim();
+      const username = document.getElementById("regUsername").value.trim().toLowerCase();
+      const password = document.getElementById("regPassword").value.trim();
+      const starterMode = document.getElementById("regStarterMode").value;
+
+      if (!nama || !schoolsRaw || !username || !password) {
+        return showToast("Lengkapi semua kolom pendaftaran guru.", "warning");
+      }
+      if (username === "andika") {
+        return showToast("Username 'andika' sudah digunakan. Pilih username lain.", "warning");
+      }
+
+      const schools = schoolsRaw.split(",").map(s => s.trim()).filter(Boolean);
+      const firstWord = nama.split(",")[0].trim().split(" ")[0] || "Guru";
+      const profile = {
+        username,
+        password,
+        nama,
+        sapaan: "Pak/Bu " + firstWord,
+        role: "Pendidik",
+        schools,
+        starterMode
+      };
+
+      const teachers = getRegisteredTeachersList().filter(t => t.username !== username);
+      teachers.push(profile);
+      saveRegisteredTeachersList(teachers);
+
+      const userKey = `DIRASA_DATA_${username}`;
+      const initialData = starterMode === "DEMO"
+        ? seedDemoDataForNewTeacher(profile)
+        : { siswa: [], tp: [], jadwal: [], absensi: [], jurnal: [], nilai: [], arsipAI: [] };
+      safeStorageSet(userKey, JSON.stringify(initialData));
+
+      appState.user = profile;
+      safeStorageSet("DIRASA_USER_JSON", JSON.stringify(profile));
+      showToast(`Selamat datang di DIRASA, ${profile.sapaan}!`, "success");
+      enterWorkspace();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      appState.publicSheetId = safeStorageGet("DIRASA_SHEET_ID", DEFAULT_PUBLIC_SHEET_ID);
+      appState.gasUrl = safeStorageGet("DIRASA_GAS_URL", "");
+      appState.geminiApiKey = safeStorageGet("DIRASA_GEMINI_KEY", "");
+
+      const todayIso = new Date().toISOString().split("T")[0];
+      ["presensiTanggal", "jurnalTanggal"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = todayIso;
+      });
+
+      const savedUser = safeStorageGet("DIRASA_USER_JSON", "");
+      if (savedUser) {
+        try {
+          appState.user = JSON.parse(savedUser);
+          enterWorkspace();
+        } catch (e) {}
+      }
+    });
+
+    function handleLoginAction(e) {
+      e.preventDefault();
+      const u = document.getElementById("loginUsername").value.trim();
+      const p = document.getElementById("loginPassword").value.trim();
+      if (!u || !p) return showToast("Masukkan username dan password.", "warning");
+
+      const lowerU = u.toLowerCase();
+      const regTeachers = getRegisteredTeachersList();
+      const foundReg = regTeachers.find(t => t.username === lowerU);
+
+      if (foundReg) {
+        if (foundReg.password !== p) {
+          return showToast("Kata sandi tidak sesuai untuk akun " + u, "error");
+        }
+        appState.user = foundReg;
+      } else {
+        appState.user = {
+          username: lowerU,
+          nama: lowerU === "andika" ? "Andika Kurnia Rachman, S.Pd., M.Pd." : u,
+          sapaan: lowerU === "andika" ? "Pak Andika" : ("Pak/Bu " + u),
+          role: lowerU === "andika" ? "Guru Utama" : "Pendidik",
+          schools: lowerU === "andika" ? [...DEFAULT_SCHOOLS_PAK_ANDIKA] : ["SMP Nusantara"]
+        };
+      }
+      safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
+      enterWorkspace();
+    }
+
+    function quickBypassLogin() {
+      appState.user = {
+        username: "andika",
+        nama: "Andika Kurnia Rachman, S.Pd., M.Pd.",
+        sapaan: "Pak Andika",
+        role: "Guru Utama",
+        schools: [...DEFAULT_SCHOOLS_PAK_ANDIKA]
+      };
+      safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
+      enterWorkspace();
+    }
+
+    function logoutSession() {
+      appState.user = null;
+      safeStorageSet("DIRASA_USER_JSON", "");
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    }
+
+    function enterWorkspace() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+
+      const isMainTeacher = (appState.user?.username || "").toLowerCase() === "andika";
+      appState.schools = (appState.user && Array.isArray(appState.user.schools) && appState.user.schools.length)
+        ? [...appState.user.schools]
+        : (isMainTeacher ? [...DEFAULT_SCHOOLS_PAK_ANDIKA] : ["Satuan Pendidikan Anda"]);
+
+      const nama = appState.user.nama || "Andika Kurnia Rachman, S.Pd., M.Pd.";
+      const unitCount = appState.schools.length;
+      document.getElementById("topbarUserName").textContent = nama;
+      document.getElementById("topbarUserRole").textContent = `${appState.user.role || "Pendidik"} • ${unitCount} Unit Sekolah`;
+      document.getElementById("userInitialBadge").textContent = getInitials(nama);
+      updateTimeGreeting();
+
+      loadCachedData();
+      syncAllSchoolDropdowns();
+      refreshAllViews();
+      if (isMainTeacher || safeStorageGet(`DIRASA_SHEET_ID_${appState.user.username}`, "")) {
+        syncFromBackend(false);
+      }
+    }
+    function refreshAllViews() {
+      syncAllSchoolDropdowns();
+      renderDashboardStats();
+      onFilterSiswaSchoolChange();
+      onTpSchoolFilterChange();
+      onFilterJadwalSchoolChange();
+      populatePresensiKelas();
+      onPresensiDateChange();
+      onJurnalSchoolChange();
+      onNilaiSchoolChange();
+      onAISchoolChange();
+      renderArsipView();
+    }
+
+    /* =========================================================
+       SINKRONISASI DATA (TERISOLASI PER GURU / MULTI-TENANT)
+    ========================================================== */
+    function getTeacherStorageKey() {
+      const u = (appState.user && appState.user.username) ? appState.user.username.toLowerCase() : "andika";
+      return u === "andika" ? "DIRASA_MASTER_CACHE_V2" : `DIRASA_DATA_${u}`;
+    }
+
     function loadCachedData() {
       try {
-        const raw = safeStorageGet("DIRASA_MASTER_CACHE_V2", "");
+        const raw = safeStorageGet(getTeacherStorageKey(), "");
         if (raw) {
           const parsed = JSON.parse(raw);
           appState.siswa = parsed.siswa || [];
@@ -1546,13 +1741,16 @@
           appState.jurnal = parsed.jurnal || [];
           appState.nilai = parsed.nilai || [];
           appState.arsipAI = parsed.arsipAI || [];
+        } else {
+          appState.siswa = []; appState.tp = []; appState.jadwal = [];
+          appState.absensi = []; appState.jurnal = []; appState.nilai = []; appState.arsipAI = [];
         }
       } catch (e) {}
     }
 
     function saveCachedData() {
       try {
-        safeStorageSet("DIRASA_MASTER_CACHE_V2", JSON.stringify({
+        safeStorageSet(getTeacherStorageKey(), JSON.stringify({
           siswa: appState.siswa,
           tp: appState.tp,
           jadwal: appState.jadwal,
@@ -1563,89 +1761,6 @@
         }));
       } catch (e) {}
     }
-
-    function parseCSVText(text) {
-      const rows = [];
-      let row = [], cell = "", inQuotes = false;
-      for (let i = 0; i < text.length; i++) {
-        const c = text[i], next = text[i + 1];
-        if (inQuotes) {
-          if (c === '"' && next === '"') { cell += '"'; i++; }
-          else if (c === '"') inQuotes = false;
-          else cell += c;
-        } else {
-          if (c === '"') inQuotes = true;
-          else if (c === ',') { row.push(cell.trim()); cell = ""; }
-          else if (c === '\r' && next === '\n') { row.push(cell.trim()); rows.push(row); row = []; cell = ""; i++; }
-          else if (c === '\n' || c === '\r') { row.push(cell.trim()); rows.push(row); row = []; cell = ""; }
-          else cell += c;
-        }
-      }
-      if (cell.length > 0 || row.length > 0) { row.push(cell.trim()); rows.push(row); }
-      return rows;
-    }
-
-    async function fetchSheetTabCSV(sheetId, tabName) {
-      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`Tab ${tabName} gagal dibaca (${res.status})`);
-      const csv = await res.text();
-      return parseCSVText(csv);
-    }
-
-    async function syncFromBackend(notify = true) {
-      const badgeText = document.getElementById("syncBadgeText");
-      if (badgeText) badgeText.textContent = "Menyinkronkan...";
-
-      try {
-        if (typeof google !== "undefined" && google.script && google.script.run) {
-          await new Promise((resolve, reject) => {
-            google.script.run
-              .withSuccessHandler(res => {
-                if (res && res.ok) { applyServerPayload(res.data); resolve(); }
-                else reject(new Error(res?.error || "Gagal GAS"));
-              })
-              .withFailureHandler(reject)
-              .processClientRequest("getAllData", {});
-          });
-        } else if (appState.gasUrl) {
-          const r = await fetch(appState.gasUrl, {
-            method: "POST",
-            body: JSON.stringify({ action: "getAllData", payload: {} })
-          });
-          const j = await r.json();
-          if (j && j.ok) applyServerPayload(j.data);
-          else await syncFromPublicGoogleSheet();
-        } else {
-          await syncFromPublicGoogleSheet();
-        }
-
-        saveCachedData();
-        refreshAllViews();
-        if (badgeText) badgeText.textContent = "Tersinkron Sheets";
-        if (notify) showToast(`Sinkronisasi selesai (${appState.siswa.length} siswa, ${appState.tp.length} TP).`, "success");
-      } catch (err) {
-        try {
-          await syncFromPublicGoogleSheet();
-          saveCachedData();
-          refreshAllViews();
-          if (badgeText) badgeText.textContent = "Tersinkron Sheets";
-          if (notify) showToast(`Data ditarik dari Sheets Publik (${appState.siswa.length} siswa).`, "success");
-        } catch (e2) {
-          if (badgeText) badgeText.textContent = "Mode Cache Lokal";
-          if (notify) showToast("Menggunakan data tersimpan lokal: " + e2.message, "warning");
-        }
-      }
-    }
-
-    function applyServerPayload(data) {
-      if (!data) return;
-      if (Array.isArray(data.siswa)) {
-        appState.siswa = data.siswa.map(r => Array.isArray(r)
-          ? { id: r[0], sekolah: normalizeSchoolName(r[1]), kelas: normalizeClassLabel(r[2]), nis: r[3] || "", nama: r[4] || "", lp: r[5] || "-", rowNum: r[6] }
-          : { ...r, sekolah: normalizeSchoolName(r.sekolah), kelas: normalizeClassLabel(r.kelas) }
-        ).filter(s => s.nama);
-      }
       if (Array.isArray(data.tp)) {
         appState.tp = data.tp.map(r => Array.isArray(r)
           ? { kode: r[0], sekolah: normalizeSchoolName(r[1]), mapel: normalizeMapelTitle(r[2]), fase: r[3] || "-", deskripsi: r[4] || "-", kktp: r[5] || "75", materi: r[6] || "", rowNum: r[7] }
@@ -1721,10 +1836,11 @@
             else if (up.startsWith("SEJ")) guessedMapel = "Sejarah";
           }
           let guessedSek = iSek !== -1 ? normalizeSchoolName(r[iSek]) : "";
-          if (!guessedSek || !KNOWN_SCHOOLS.includes(guessedSek)) {
-            if (guessedMapel === "Bahasa Inggris") guessedSek = "SMPN 1 Sukaresmi";
-            else if (guessedMapel === "Sejarah") guessedSek = "SMA Plus Adda'wah";
-            else guessedSek = "SMP IT Darussalam Al-Bisri";
+          const activeSchList = getActiveSchools();
+          if (!guessedSek || !activeSchList.includes(guessedSek)) {
+            if (guessedMapel === "Bahasa Inggris" && activeSchList.includes("SMPN 1 Sukaresmi")) guessedSek = "SMPN 1 Sukaresmi";
+            else if (guessedMapel === "Sejarah" && activeSchList.includes("SMA Plus Adda'wah")) guessedSek = "SMA Plus Adda'wah";
+            else guessedSek = activeSchList[0] || "SMP IT Darussalam Al-Bisri";
           }
           let deskripsiVal = (iDes !== -1 && iDes !== iKd) ? (r[iDes] || "").trim() : "";
           if (!deskripsiVal || deskripsiVal === kode || deskripsiVal.length < 12) {
@@ -1820,7 +1936,7 @@
 
       const breakdownBox = document.getElementById("schoolBreakdownList");
       const totalAll = Math.max(appState.siswa.length, 1);
-      breakdownBox.innerHTML = KNOWN_SCHOOLS.map(name => {
+      breakdownBox.innerHTML = getActiveSchools().map(name => {
         const cnt = appState.siswa.filter(s => s.sekolah === name).length;
         const pct = Math.round((cnt / totalAll) * 100);
         return `
@@ -3294,6 +3410,7 @@
     }
 
     function openApiConfigModal() {
+      document.getElementById("inputTeacherSchools").value = getActiveSchools().join(", ");
       document.getElementById("inputPublicSheetId").value = appState.publicSheetId || DEFAULT_PUBLIC_SHEET_ID;
       document.getElementById("inputGasWebappUrl").value = appState.gasUrl || "";
       document.getElementById("inputGeminiClientKey").value = appState.geminiApiKey || "";
@@ -3307,6 +3424,15 @@
     }
 
     function saveApiSettings() {
+      const schRaw = document.getElementById("inputTeacherSchools").value.trim();
+      if (schRaw) {
+        appState.schools = schRaw.split(",").map(s => s.trim()).filter(Boolean);
+        if (appState.user) {
+          appState.user.schools = [...appState.schools];
+          safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
+          document.getElementById("topbarUserRole").textContent = `${appState.user.role || "Pendidik"} • ${appState.schools.length} Unit Sekolah`;
+        }
+      }
       appState.publicSheetId = document.getElementById("inputPublicSheetId").value.trim() || DEFAULT_PUBLIC_SHEET_ID;
       appState.gasUrl = document.getElementById("inputGasWebappUrl").value.trim();
       appState.geminiApiKey = document.getElementById("inputGeminiClientKey").value.trim();
@@ -3314,8 +3440,35 @@
       safeStorageSet("DIRASA_GAS_URL", appState.gasUrl);
       safeStorageSet("DIRASA_GEMINI_KEY", appState.geminiApiKey);
       closeApiConfigModal();
-      showToast("Konfigurasi berhasil disimpan!", "success");
-      syncFromBackend(true);
+      syncAllSchoolDropdowns();
+      refreshAllViews();
+      showToast("Konfigurasi & daftar unit sekolah berhasil disimpan!", "success");
+      if (appState.gasUrl || (appState.user?.username || "").toLowerCase() === "andika") {
+        syncFromBackend(true);
+      }
+    }
+
+    function importTeacherPackageJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed.siswa)) appState.siswa = parsed.siswa;
+          if (Array.isArray(parsed.tp)) appState.tp = parsed.tp;
+          if (Array.isArray(parsed.jadwal)) appState.jadwal = parsed.jadwal;
+          if (Array.isArray(parsed.arsipAI)) appState.arsipAI = parsed.arsipAI;
+          saveCachedData();
+          syncAllSchoolDropdowns();
+          refreshAllViews();
+          closeApiConfigModal();
+          showToast(`Berhasil mengimpor paket data (${appState.tp.length} TP & ${appState.siswa.length} siswa)!`, "success");
+        } catch (err) {
+          showToast("Format file JSON tidak valid.", "error");
+        }
+      };
+      reader.readAsText(file);
     }
 
     async function syncFromPublicSheetButton() {
