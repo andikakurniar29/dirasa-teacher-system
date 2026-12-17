@@ -148,6 +148,17 @@
       color: #a7f3d0;
     }
 
+    /* TRUE SPOTLIGHT TOUR HIGHLIGHT */
+    .spotlight-ring {
+      position: fixed;
+      z-index: 60;
+      border-radius: 14px;
+      border: 2.5px solid #38BDF8;
+      box-shadow: 0 0 0 9999px rgba(9, 16, 29, 0.76), 0 0 24px rgba(56, 189, 248, 0.55);
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #FFFFFF !important; }
@@ -1279,29 +1290,47 @@
   </div>
 
   <!-- =========================================================
-       MODAL TUR PANDUAN INTERAKTIF (GUIDED ONBOARDING TOUR)
+       MODAL TUR PANDUAN INTERAKTIF (TRUE SPOTLIGHT TOUR)
   ========================================================== -->
-  <div id="guidedTourModal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
-      <div class="bg-navy-900 px-6 py-5 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <span id="tourStepIcon" class="text-2xl">👋</span>
-          <div>
-            <div id="tourStepCounter" class="text-[10px] font-extrabold uppercase tracking-widest text-gold-400">Langkah 1 dari 4</div>
-            <h3 id="tourStepTitle" class="text-base font-extrabold">Selamat Datang di DIRASA</h3>
+  <div id="spotlightTourOverlay" class="fixed inset-0 z-50 hidden no-print">
+    <!-- Area penutup klik di luar -->
+    <div onclick="closeGuidedTour()" class="absolute inset-0"></div>
+    <!-- Bingkai Sorotan (Spotlight Cutout) -->
+    <div id="spotlightRing" class="spotlight-ring"></div>
+    <!-- Kotak Popover Panduan yang Menempel di Dekat Elemen -->
+    <div id="spotlightPopover"
+      class="fixed z-[70] w-[92vw] max-w-sm bg-navy-900 text-slate-100 rounded-2xl border border-slate-700/90 shadow-2xl p-5 space-y-3.5 transition-all duration-300">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 text-[10px] font-extrabold tracking-wide">
+            <span id="tourStepIcon">👋</span>
+            <span id="tourStepCounter">Langkah 1 / 5</span>
           </div>
+          <h3 id="tourStepTitle" class="text-sm font-extrabold text-white mt-2 leading-snug">Kenali Navigasi Utama</h3>
         </div>
-        <button onclick="closeGuidedTour()" class="text-slate-400 hover:text-white font-bold text-sm">✕</button>
+        <button type="button" onclick="closeGuidedTour()" class="text-slate-400 hover:text-white text-sm font-bold leading-none p-1">✕</button>
       </div>
-      <div class="p-6 space-y-5">
-        <p id="tourStepDesc" class="text-xs text-slate-600 leading-relaxed"></p>
-        <div id="tourProgressDots" class="flex items-center justify-center gap-1.5"></div>
-        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-          <button type="button" onclick="closeGuidedTour()" class="text-xs font-bold text-slate-400 hover:text-slate-700">Lewati</button>
-          <div class="flex gap-2">
-            <button type="button" id="btnTourPrev" onclick="prevGuidedTourStep()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700">← Kembali</button>
-            <button type="button" id="btnTourNext" onclick="nextGuidedTourStep()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">Lanjut →</button>
-          </div>
+
+      <div id="tourStepDesc" class="text-xs text-slate-300 leading-relaxed space-y-1.5"></div>
+
+      <div id="tourProgressDots" class="flex items-center gap-1.5 pt-1"></div>
+
+      <label class="flex items-center gap-2 text-[11px] text-slate-400 cursor-pointer select-none pt-1">
+        <input id="tourDontShowAgain" type="checkbox" class="w-3.5 h-3.5 rounded border-slate-600 bg-navy-800 text-sky-500 focus:ring-sky-500" />
+        <span>Jangan tampilkan otomatis lagi</span>
+      </label>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-700/80">
+        <button type="button" onclick="closeGuidedTour()" class="text-xs font-bold text-slate-400 hover:text-white">Lewati</button>
+        <div class="flex gap-2">
+          <button type="button" id="btnTourPrev" onclick="prevGuidedTourStep()"
+            class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700 text-xs font-bold text-slate-200">
+            ← Kembali
+          </button>
+          <button type="button" id="btnTourNext" onclick="nextGuidedTourStep()"
+            class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow">
+            Lanjut →
+          </button>
         </div>
       </div>
     </div>
@@ -1546,61 +1575,159 @@
     ];
 
     /* =========================================================
-       PANDUAN INTERAKTIF & ONBOARDING TOUR
+       PANDUAN INTERAKTIF & TRUE SPOTLIGHT TOUR
     ========================================================== */
     const GUIDED_TOUR_STEPS = [
       {
-        icon: "👋",
-        title: "Selamat Datang di DIRASA",
-        desc: "Aplikasi ini membantu Anda mencatat Presensi Harian, Jurnal Mengajar, Nilai & KKTP, hingga membuat Modul Ajar AI dalam satu layar yang rapi dan mudah digunakan."
-      },
-      {
-        icon: "📋",
-        title: "Menu Utama di Sebelah Kiri",
-        desc: "Semua fitur tersusun berurutan dari Perencanaan (Data Siswa, Bank TP, Jadwal) hingga Pelaksanaan (Presensi, Jurnal, Nilai) dan AI Perangkat Ajar. Menu otomatis menyesuaikan peran akun Anda."
-      },
-      {
+        selector: "#globalSchoolFilter",
         icon: "🏫",
-        title: "Pilih Unit Sekolah di Atas",
-        desc: "Jika Anda mengajar di lebih dari 1 sekolah, gunakan dropdown 'Unit Sekolah' di bilah atas agar seluruh data siswa, jadwal, dan nilai tersaring otomatis."
+        title: "Pilih Unit Sekolah & Filter Data",
+        points: [
+          "Gunakan menu ini jika Anda mengajar di lebih dari <strong>1 unit sekolah</strong>.",
+          "Seluruh data siswa, jadwal, dan nilai akan <strong>tersaring otomatis</strong>.",
+          "Klik tombol <strong>+ Unit</strong> untuk menambah atau mengubah daftar sekolah Anda."
+        ]
       },
       {
-        icon: "💡",
-        title: "Kotak Tips di Setiap Halaman",
-        desc: "Di bagian atas setiap menu terdapat kotak biru 'Cara Pakai Halaman Ini'. Anda juga bisa memutar ulang panduan ini kapan saja lewat tombol '❓ Panduan' di kanan atas."
+        selector: "#sidebar nav",
+        icon: "🧭",
+        title: "Navigasi Menu Utama (Sesuai Peran)",
+        points: [
+          "Menu disusun berurutan dari <strong>Perencanaan</strong> hingga <strong>Asesmen & AI</strong>.",
+          "Tampilan menu otomatis menyesuaikan <strong>Peran RBAC</strong> akun Anda.",
+          "Klik salah satu menu untuk mulai mengelola administrasi kelas."
+        ]
+      },
+      {
+        selector: "#topbarRoleBadgeText",
+        icon: "🛡️",
+        title: "Kenali Peran Aktif & Hak Akses",
+        points: [
+          "Badge ini menunjukkan <strong>peran resmi</strong> akun Anda (Super Admin / TU / Waka / Guru).",
+          "Jika Anda adalah <strong>Super Admin</strong>, dropdown <em>Uji:</em> muncul untuk simulasi tampilan."
+        ]
+      },
+      {
+        selector: "#syncBadge",
+        icon: "🔄",
+        title: "Sinkronisasi Google Sheets",
+        points: [
+          "Status hijau menandakan data Anda terhubung dengan <strong>Google Sheets</strong>.",
+          "Klik di sini jika ingin menempelkan URL Apps Script, API Key Gemini, atau backup JSON."
+        ]
+      },
+      {
+        selector: "#welcomeChecklistCard",
+        icon: "🚀",
+        title: "Panduan Cepat: Mulai dari Sini",
+        points: [
+          "Ikuti 4 kartu checklist ini agar tidak bingung saat pertama kali memakai DIRASA.",
+          "Anda dapat memutar ulang tur ini kapan saja lewat tombol <strong>❓ Panduan</strong> di atas."
+        ]
       }
     ];
     let currentTourStep = 0;
 
     function openGuidedTour(stepIndex = 0) {
       currentTourStep = stepIndex;
+      const overlay = document.getElementById("spotlightTourOverlay");
+      if (!overlay) return;
+      overlay.classList.remove("hidden");
       renderGuidedTourStep();
-      const modal = document.getElementById("guidedTourModal");
-      if (modal) { modal.classList.remove("hidden"); modal.classList.add("flex"); }
     }
 
     function closeGuidedTour() {
-      const modal = document.getElementById("guidedTourModal");
-      if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+      const dontShow = document.getElementById("tourDontShowAgain");
+      if (dontShow && dontShow.checked) {
+        safeStorageSet("DIRASA_TOUR_DISABLED", "1");
+      }
+      const overlay = document.getElementById("spotlightTourOverlay");
+      if (overlay) overlay.classList.add("hidden");
+    }
+
+    function positionSpotlightElements(targetEl) {
+      const ring = document.getElementById("spotlightRing");
+      const pop = document.getElementById("spotlightPopover");
+      if (!ring || !pop) return;
+
+      if (!targetEl) {
+        ring.style.top = "50%";
+        ring.style.left = "50%";
+        ring.style.width = "0px";
+        ring.style.height = "0px";
+        pop.style.top = "50%";
+        pop.style.left = "50%";
+        pop.style.transform = "translate(-50%, -50%)";
+        return;
+      }
+
+      const rect = targetEl.getBoundingClientRect();
+      const pad = 6;
+      ring.style.top = Math.max(4, rect.top - pad) + "px";
+      ring.style.left = Math.max(4, rect.left - pad) + "px";
+      ring.style.width = (rect.width + pad * 2) + "px";
+      ring.style.height = (rect.height + pad * 2) + "px";
+
+      pop.style.transform = "none";
+      const popW = Math.min(384, window.innerWidth * 0.92);
+      const popH = pop.offsetHeight || 240;
+
+      // Default: posisikan di bawah elemen, jika sempit di kanan/atas
+      let top = rect.bottom + 14;
+      let left = rect.left;
+
+      if (rect.width < 260 && rect.left < 120 && window.innerWidth >= 1024) {
+        // Sidebar kiri: tampilkan popover di sebelah kanan sidebar
+        top = Math.max(24, Math.min(window.innerHeight - popH - 20, rect.top + 20));
+        left = rect.right + 18;
+      } else {
+        if (top + popH > window.innerHeight - 16) {
+          top = Math.max(16, rect.top - popH - 14);
+        }
+        if (left + popW > window.innerWidth - 16) {
+          left = window.innerWidth - popW - 16;
+        }
+        if (left < 16) left = 16;
+      }
+
+      pop.style.top = top + "px";
+      pop.style.left = left + "px";
     }
 
     function renderGuidedTourStep() {
       const step = GUIDED_TOUR_STEPS[currentTourStep];
       if (!step) return;
+
       document.getElementById("tourStepIcon").textContent = step.icon;
-      document.getElementById("tourStepCounter").textContent = `Langkah ${currentTourStep + 1} dari ${GUIDED_TOUR_STEPS.length}`;
+      document.getElementById("tourStepCounter").textContent = `Langkah ${currentTourStep + 1} / ${GUIDED_TOUR_STEPS.length}`;
       document.getElementById("tourStepTitle").textContent = step.title;
-      document.getElementById("tourStepDesc").textContent = step.desc;
+      document.getElementById("tourStepDesc").innerHTML = step.points
+        .map((p, i) => `<div class="flex gap-2"><span class="font-extrabold text-sky-400">${i + 1}.</span><span>${p}</span></div>`)
+        .join("");
 
       document.getElementById("tourProgressDots").innerHTML = GUIDED_TOUR_STEPS.map((_, i) =>
-        `<span class="h-2 rounded-full transition-all ${i === currentTourStep ? "w-6 bg-blue-600" : "w-2 bg-slate-200"}"></span>`
+        `<span class="h-1.5 rounded-full transition-all ${i === currentTourStep ? "w-5 bg-sky-400" : "w-1.5 bg-slate-600"}"></span>`
       ).join("");
 
       const prevBtn = document.getElementById("btnTourPrev");
       const nextBtn = document.getElementById("btnTourNext");
       prevBtn.style.visibility = currentTourStep === 0 ? "hidden" : "visible";
       nextBtn.textContent = currentTourStep === GUIDED_TOUR_STEPS.length - 1 ? "Selesai ✓" : "Lanjut →";
+
+      const targetEl = document.querySelector(step.selector);
+      if (targetEl && typeof targetEl.scrollIntoView === "function") {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      setTimeout(() => positionSpotlightElements(targetEl), 120);
     }
+
+    window.addEventListener("resize", () => {
+      const overlay = document.getElementById("spotlightTourOverlay");
+      if (overlay && !overlay.classList.contains("hidden")) {
+        const step = GUIDED_TOUR_STEPS[currentTourStep];
+        positionSpotlightElements(step ? document.querySelector(step.selector) : null);
+      }
+    });
 
     function nextGuidedTourStep() {
       if (currentTourStep < GUIDED_TOUR_STEPS.length - 1) {
