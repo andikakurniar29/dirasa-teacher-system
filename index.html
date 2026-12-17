@@ -1631,10 +1631,18 @@
           </div>
         </div>
 
-        <!-- Tips Admin -->
-        <div class="bg-slate-900 text-slate-200 rounded-2xl p-4 text-xs space-y-1">
+        <!-- Tips Admin + Tombol Salin Link Template -->
+        <div class="bg-slate-900 text-slate-200 rounded-2xl p-4 text-xs space-y-2.5">
           <div class="font-extrabold text-amber-300">💡 Tips untuk Admin / Pembuat DIRASA:</div>
           <p>Ubah ujung link Google Sheets master Anda dari <code>/edit</code> menjadi <strong><code>/copy</code></strong>. Saat guru lain mengklik link itu, Google otomatis membuatkan salinan file Sheets lengkap beserta kode Apps Script-nya sehingga mereka tinggal melakukan <strong>Langkah 4 &amp; 5</strong> saja.</p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" onclick="copyTemplateSheetLink()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition">
+              🔗 Salin Link Template (/copy)
+            </button>
+            <span id="copyTemplateLinkNotice" class="hidden text-[11px] font-bold text-emerald-300">
+              ✓ Link template berhasil disalin!
+            </span>
+          </div>
         </div>
       </div>
 
@@ -3809,143 +3817,168 @@
         .replace(/`(.+?)`/g, '<code style="background:#f1f5f9;padding:1px 4px;border-radius:4px;font-family:monospace;">$1</code>');
     }
 
-    function renderMarkdownToA4HTML(rawText, meta = {}) {
-      const cleaned = cleanAiIntroOutro(rawText);
+    function buildStructuredMarkdownHTML(rawMd, meta) {
+      const cleaned = cleanAiIntroOutro(rawMd);
       const lines = cleaned.split("\n");
-      const docLabels = {
-        ATP: "Alur Tujuan Pembelajaran (ATP)",
-        MODUL: "Modul Ajar Kurikulum Merdeka",
-        LKPD: "Bahan Ajar & LKPD Peserta Didik",
-        SOAL: "Kisi-Kisi & Paket Soal Evaluasi",
-        REMEDIAL: "Program Pembelajaran Remedial"
+      let html = "";
+      let inTable = false, tableRows = [];
+      let inList = false, inCallout = false, calloutLines = [];
+
+      const flushTable = () => {
+        if (!inTable || tableRows.length === 0) return;
+        const header = tableRows[0];
+        const body = tableRows.slice(1).filter(r => !r.every(c => /^[:\-\s]+$/.test(c)));
+        html += `<table class="doc-table"><thead><tr>${header.map(c => `<th>${formatInlineMd(c)}</th>`).join("")}</tr></thead><tbody>`;
+        body.forEach(r => {
+          html += `<tr>${r.map(c => `<td>${formatInlineMd(c)}</td>`).join("")}</tr>`;
+        });
+        html += `</tbody></table>`;
+        inTable = false; tableRows = [];
       };
-      const titleText = docLabels[meta.docType] || "Perangkat Ajar DIRASA";
-      const teacherName = (appState.user && appState.user.nama) || "Andika Kurnia Rachman, S.Pd., M.Pd.";
-      const todayStr = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
-      let html = `
-        <div class="doc-kop">
-          <div style="font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#2563eb;">
-            ${escapeHtml(meta.sekolah || "DIRASA ACADEMIC OS")} &bull; Kurikulum Merdeka
-          </div>
-          <div style="font-size:20px;font-weight:800;color:#0f172a;margin:4px 0 6px 0;line-height:1.25;">
-            ${escapeHtml(titleText)}: ${escapeHtml(meta.mapel || "-")}
-          </div>
-          <div style="font-size:11px;color:#475569;display:flex;flex-wrap:wrap;gap:12px;">
-            <span><strong>Kelas/Rombel:</strong> ${escapeHtml(meta.kelas || "-")}</span>
-            <span><strong>Alokasi:</strong> ${escapeHtml(meta.alokasi || "-")}</span>
-            <span><strong>Penyusun:</strong> ${escapeHtml(teacherName)}</span>
-            <span><strong>Tanggal:</strong> ${escapeHtml(todayStr)}</span>
-          </div>
-        </div>
-      `;
+      const flushList = () => {
+        if (inList) { html += `</ul>`; inList = false; }
+      };
 
-      let inTable = false, tableHeadDone = false;
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) {
-          if (inTable) { html += "</tbody></table>"; inTable = false; tableHeadDone = false; }
-          continue;
-        }
+      const flushCallout = () => {
+        if (!inCallout) return;
+        html += `<div class="doc-callout">${calloutLines.map(l => `<div>${formatInlineMd(l)}</div>`).join("")}</div>`;
+        inCallout = false; calloutLines = [];
+      };
+
+      lines.forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) { flushTable(); flushList(); flushCallout(); return; }
+
+        if (line.startsWith(">")) {
+          flushTable(); flushList();
+          inCallout = true;
+          calloutLines.push(line.replace(/^>\s*/, ""));
+          return;
+        } else flushCallout();
+
         if (line.startsWith("|") && line.endsWith("|")) {
-          const cells = line.split("|").slice(1, -1).map(c => c.trim());
-          if (cells.every(c => /^[:\-\s]+$/.test(c))) continue;
-          if (!inTable) {
-            html += `<table class="doc-table"><thead><tr>` +
-              cells.map(c => `<th>${formatInlineMd(c)}</th>`).join("") +
-              `</tr></thead><tbody>`;
-            inTable = true; tableHeadDone = true;
-          } else {
-            html += `<tr>` + cells.map(c => `<td>${formatInlineMd(c)}</td>`).join("") + `</tr>`;
-          }
-          continue;
-        } else if (inTable) {
-          html += "</tbody></table>"; inTable = false; tableHeadDone = false;
-        }
+          flushList();
+          inTable = true;
+          const cells = line.slice(1, -1).split("|").map(c => c.trim());
+          tableRows.push(cells);
+          return;
+        } else flushTable();
 
-        if (/^---+$/.test(line)) {
-          html += `<hr style="border:none;border-top:1px solid #e2e8f0;margin:12px 0;" />`;
-        } else if (line.startsWith("## ") || line.startsWith("# ")) {
-          html += `<div class="doc-sec-title">${formatInlineMd(line.replace(/^#{1,2}\s+/, ""))}</div>`;
-        } else if (line.startsWith("### ")) {
-          html += `<div class="doc-sub-title">${formatInlineMd(line.replace(/^###\s+/, ""))}</div>`;
-        } else if (line.startsWith("> ")) {
-          html += `<div class="doc-callout">${formatInlineMd(line.replace(/^>\s+/, ""))}</div>`;
-        } else if (/^[-*]\s+/.test(line)) {
-          html += `<div style="margin:3px 0 3px 16px;text-indent:-10px;">&bull; ${formatInlineMd(line.replace(/^[-*]\s+/, ""))}</div>`;
+        if (/^#{1,2}\s+/.test(line)) {
+          flushList();
+          html += `<h2 class="doc-sec-title">${formatInlineMd(line.replace(/^#{1,2}\s+/, ""))}</h2>`;
+        } else if (/^###\s+/.test(line)) {
+          flushList();
+          html += `<h3 class="doc-sub-title">${formatInlineMd(line.replace(/^###\s+/, ""))}</h3>`;
+        } else if (/^[-*•]\s+/.test(line)) {
+          if (!inList) { html += `<ul style="margin:4px 0 10px 18px;padding:0;list-style:disc;">`; inList = true; }
+          html += `<li style="margin-bottom:3px;">${formatInlineMd(line.replace(/^[-*•]\s+/, ""))}</li>`;
         } else {
-          html += `<p style="margin:5px 0;">${formatInlineMd(line)}</p>`;
+          flushList();
+          html += `<p style="margin:0 0 7px 0;text-align:justify;">${formatInlineMd(line)}</p>`;
         }
-      }
-      if (inTable) html += "</tbody></table>";
+      });
 
-      html += `
+      flushTable(); flushList(); flushCallout();
+
+      const docTitleMap = {
+        ATP: "ALUR TUJUAN PEMBELAJARAN (ATP)",
+        MODUL: "MODUL AJAR KURIKULUM MERDEKA",
+        LKPD: "BAHAN AJAR & LEMBAR KERJA PESERTA DIDIK (LKPD)",
+        SOAL: "KISI-KISI & NASKAH SOAL EVALUASI",
+        REMEDIAL: "PROGRAM PEMBELAJARAN REMEDIAL & PENGUATAN"
+      };
+      const titleLabel = docTitleMap[(meta && meta.docType) || "ATP"] || "PERANGKAT PEMBELAJARAN";
+      const schoolLabel = (meta && meta.sekolah) || "-";
+      const kelasLabel = (meta && meta.kelas) || "-";
+      const mapelLabel = (meta && meta.mapel) || "-";
+      const teacherLabel = (meta && meta.teacherName) || "Andika Kurnia Rachman, S.Pd., M.Pd.";
+      const dateStr = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
+      return `
+        <div class="doc-kop">
+          <div style="font-size:10px;font-weight:800;letter-spacing:1.2px;color:#2563eb;text-transform:uppercase;">DOKUMEN PERANGKAT PEMBELAJARAN • ${escapeHtml(schoolLabel)}</div>
+          <div style="font-size:17px;font-weight:800;color:#0f172a;margin-top:3px;">${escapeHtml(titleLabel)}</div>
+          <div style="font-size:11px;color:#475569;margin-top:3px;">Mata Pelajaran: <strong>${escapeHtml(mapelLabel)}</strong> &nbsp;|&nbsp; Kelas: <strong>${escapeHtml(kelasLabel)}</strong> &nbsp;|&nbsp; Penyusun: <strong>${escapeHtml(teacherLabel)}</strong></div>
+        </div>
+        <div class="doc-body">${html}</div>
         <div class="doc-footer-bar">
-          <span>Dokumen Resmi Perangkat Ajar &bull; DIRASA Academic OS</span>
-          <span>Disusun oleh ${escapeHtml(teacherName)}</span>
+          <span>DIRASA — Smart Academic OS</span>
+          <span>Diterbitkan: ${escapeHtml(dateStr)}</span>
         </div>
       `;
-      return html;
     }
 
-    async function callGeminiClient(promptText, customSysPrompt = "") {
-      const sys = customSysPrompt || "Anda adalah pakar kurikulum, asesmen pendidikan, dan pengembang perangkat pembelajaran Kurikulum Merdeka di Indonesia. ATURAN KETAT: Jangan pernah menulis kalimat sapaan, basa-basi pembuka, atau penutup percakapan (seperti 'Tentu...', 'Berikut adalah...', atau 'Semoga bermanfaat...'). Langsung mulai tulisan dari heading bagian pertama dokumen resmi menggunakan Bahasa Indonesia baku, heading Markdown (## dan ###), kotak sorotan (>), dan tabel Markdown yang rapi.";
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(appState.geminiApiKey)}`;
-      const res = await fetch(url, {
+    async function callGeminiDirect(prompt) {
+      if (!appState.geminiApiKey) throw new Error("Gemini API Key belum diatur. Klik menu 'Sinkronisasi / Impor Data' di kiri bawah untuk memasukkan API Key.");
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(appState.geminiApiKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: promptText }] }],
-          systemInstruction: { parts: [{ text: sys }] }
-        })
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
       });
       const json = await res.json();
-      if (!res.ok) throw new Error((json.error && json.error.message) || "Gagal memanggil Gemini API");
-      return json.candidates[0].content.parts[0].text;
+      if (!res.ok) throw new Error(json?.error?.message || "Gagal memanggil Gemini AI");
+      return json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
     }
 
     async function generateAIDocument() {
       const btn = document.getElementById("btnGenerateAI");
+      const emptyBox = document.getElementById("aiEmptyBox");
+      const loadingBox = document.getElementById("aiLoadingBox");
+      const workspace = document.getElementById("aiCanvasWorkspace");
+
       const meta = {
         docType: appState.aiDocType,
         sekolah: document.getElementById("aiSchool").value,
         kelas: document.getElementById("aiKelas").value,
         mapel: document.getElementById("aiMapel").value,
-        tpMateri: document.getElementById("aiTpMateri").value.trim(),
-        alokasi: document.getElementById("aiAlokasi").value.trim(),
+        alokasi: document.getElementById("aiAlokasi").value,
         model: document.getElementById("aiModel").value,
-        extra: document.getElementById("aiExtra").value.trim()
+        kodeTp: document.getElementById("aiTpSelect").value,
+        tpMateri: document.getElementById("aiTpMateri").value,
+        extra: document.getElementById("aiExtra").value,
+        teacherName: (appState.user && appState.user.nama) || "Andika Kurnia Rachman, S.Pd., M.Pd."
       };
-      if (!meta.tpMateri) return showToast("Pilih atau isi terlebih dahulu Lingkup Materi & Rumusan TP.", "warning");
 
-      document.getElementById("aiEmptyBox").classList.add("hidden");
-      document.getElementById("aiCanvasWorkspace").classList.add("hidden");
-      document.getElementById("aiLoadingBox").classList.remove("hidden");
+      const prompt = `Anda adalah pakar kurikulum dan pengembang perangkat pembelajaran Kurikulum Merdeka di Indonesia.
+ATURAN KETAT: Jangan pernah menulis kalimat sapaan, basa-basi pembuka, atau penutup percakapan. Langsung mulai tulisan dari heading bagian pertama dokumen resmi menggunakan Bahasa Indonesia baku, heading Markdown (## dan ###), kotak sorotan (>), dan tabel Markdown yang rapi.
+
+Susun dokumen resmi jenis **${meta.docType}** untuk:
+- Satuan Pendidikan: ${meta.sekolah}
+- Kelas / Rombel: ${meta.kelas}
+- Mata Pelajaran: ${meta.mapel}
+- Alokasi Waktu: ${meta.alokasi}
+- Model Pembelajaran: ${meta.model}
+- Penyusun: ${meta.teacherName}
+
+Lingkup Materi & Tujuan Pembelajaran:
+${meta.tpMateri}
+
+Catatan Tambahan Guru:
+${meta.extra || "-"}`;
+
+      emptyBox.classList.add("hidden");
+      workspace.classList.add("hidden");
+      loadingBox.classList.remove("hidden");
       btn.disabled = true;
 
       try {
-        let outputText = "";
-        if (appState.geminiApiKey) {
-          const prompt = `Susun dokumen **${meta.docType}** Kurikulum Merdeka yang lengkap dan siap cetak.\nSatuan Pendidikan: ${meta.sekolah}\nKelas/Rombel: ${meta.kelas}\nMata Pelajaran: ${meta.mapel}\nAlokasi Waktu: ${meta.alokasi}\nModel Pembelajaran: ${meta.model}\n\nData Tujuan Pembelajaran & Materi:\n${meta.tpMateri}\n\n${meta.extra ? "Catatan Tambahan: " + meta.extra : ""}\nGunakan format Markdown rapi dengan heading (## dan ###), kotak informasi (>), dan tabel Markdown yang terstruktur.`;
-          outputText = await callGeminiClient(prompt);
-        } else {
-          outputText = await callBackendWrite("generatePerangkatAjarAI", { params: meta });
-          if (String(outputText).includes("memori lokal")) {
-            throw new Error("Masukkan Gemini API Key Anda di menu Pengaturan > Sinkronisasi untuk mengaktifkan AI.");
-          }
-        }
-        const cleanedText = cleanAiIntroOutro(outputText);
-        appState.lastGeneratedAIMarkdown = cleanedText;
+        const text = await callGeminiDirect(prompt);
+        appState.lastGeneratedAIMarkdown = text;
         appState.lastGeneratedAIMeta = meta;
-        document.getElementById("aiResultBox").innerHTML = renderMarkdownToA4HTML(cleanedText, meta);
+
+        const resultBox = document.getElementById("aiResultBox");
         changeAICanvasTheme(aiCanvasTheme);
-        document.getElementById("aiLoadingBox").classList.add("hidden");
-        document.getElementById("aiCanvasWorkspace").classList.remove("hidden");
-        document.getElementById("aiCanvasWorkspace").classList.add("flex");
-        showToast("Dokumen A4 berhasil disusun di kanvas!", "success");
+        resultBox.innerHTML = buildStructuredMarkdownHTML(text, meta);
+
+        loadingBox.classList.add("hidden");
+        workspace.classList.remove("hidden");
+        workspace.classList.add("flex");
+        showToast("Dokumen A4 berhasil disusun oleh Gemini AI!", "success");
       } catch (err) {
-        document.getElementById("aiLoadingBox").classList.add("hidden");
-        document.getElementById("aiEmptyBox").classList.remove("hidden");
+        loadingBox.classList.add("hidden");
+        emptyBox.classList.remove("hidden");
         showToast(err.message, "error");
       } finally {
         btn.disabled = false;
@@ -3953,112 +3986,100 @@
     }
 
     async function refineAICanvasDocument(presetInstruction = "") {
-      const customInp = document.getElementById("aiRefineCustomInput");
-      const instr = presetInstruction || (customInp ? customInp.value.trim() : "");
-      if (!instr) return showToast("Pilih tombol revisi cepat atau ketik instruksi revisi terlebih dahulu.", "warning");
-      if (!appState.lastGeneratedAIMarkdown) return showToast("Belum ada dokumen di kanvas untuk direvisi.", "warning");
-      if (!appState.geminiApiKey) return showToast("Masukkan Gemini API Key di Pengaturan untuk menggunakan Revisi Cerdas AI.", "warning");
+      const instruction = presetInstruction || document.getElementById("aiRefineCustomInput").value.trim();
+      if (!instruction) return showToast("Tuliskan instruksi revisi terlebih dahulu.", "warning");
+      if (!appState.lastGeneratedAIMarkdown) return showToast("Susun dokumen terlebih dahulu sebelum melakukan revisi.", "warning");
 
-      document.getElementById("aiCanvasWorkspace").classList.add("hidden");
-      document.getElementById("aiLoadingBox").classList.remove("hidden");
+      const loadingBox = document.getElementById("aiLoadingBox");
+      const workspace = document.getElementById("aiCanvasWorkspace");
+      workspace.classList.add("hidden");
+      loadingBox.classList.remove("hidden");
+
+      const prompt = `Revisi dokumen perangkat ajar berikut sesuai instruksi guru: "${instruction}".
+Pertahankan format heading Markdown (##, ###), tabel Markdown yang rapi, dan jangan tambahkan basa-basi pembuka/penutup.
+
+DOKUMEN ASLI:
+${appState.lastGeneratedAIMarkdown}`;
 
       try {
-        const prompt = `Berikut adalah dokumen perangkat ajar saat ini:\n\n${appState.lastGeneratedAIMarkdown}\n\nInstruksi revisi guru: **${instr}**\n\nHasilkan kembali dokumen lengkap hasil revisi dalam format Markdown yang sangat rapi, tanpa sapaan pembuka maupun penutup.`;
-        const revised = cleanAiIntroOutro(await callGeminiClient(prompt));
+        const revised = await callGeminiDirect(prompt);
         appState.lastGeneratedAIMarkdown = revised;
-        document.getElementById("aiResultBox").innerHTML = renderMarkdownToA4HTML(revised, appState.lastGeneratedAIMeta || {});
-        if (customInp) customInp.value = "";
-        showToast("Dokumen di kanvas berhasil diperbarui oleh AI!", "success");
+        document.getElementById("aiResultBox").innerHTML = buildStructuredMarkdownHTML(revised, appState.lastGeneratedAIMeta);
+        document.getElementById("aiRefineCustomInput").value = "";
+        showToast("Dokumen berhasil direvisi dengan AI!", "success");
       } catch (err) {
-        showToast("Gagal merevisi: " + err.message, "error");
+        showToast(err.message, "error");
       } finally {
-        document.getElementById("aiLoadingBox").classList.add("hidden");
-        document.getElementById("aiCanvasWorkspace").classList.remove("hidden");
-        document.getElementById("aiCanvasWorkspace").classList.add("flex");
+        loadingBox.classList.add("hidden");
+        workspace.classList.remove("hidden");
+        workspace.classList.add("flex");
       }
     }
 
-    async function downloadAICanvasAsPDF() {
-      const target = document.getElementById("aiResultBox");
-      if (!target || !target.innerHTML.trim()) return showToast("Belum ada dokumen untuk diunduh.", "warning");
-      const btn = document.getElementById("btnDownloadAIPdf");
+    function downloadAICanvasAsPDF() {
+      const el = document.getElementById("aiResultBox");
+      if (!el || !el.innerHTML.trim()) return showToast("Belum ada dokumen untuk diunduh.", "warning");
       const meta = appState.lastGeneratedAIMeta || {};
       const fname = `DIRASA_${meta.docType || "DOKUMEN"}_${(meta.mapel || "MAPEL").replace(/\s+/g, "_")}.pdf`;
-
-      if (btn) { btn.disabled = true; btn.textContent = "⏳ Merender PDF..."; }
-      showToast("Menyiapkan file PDF A4 presisi tinggi...", "info");
-
-      try {
-        const opt = {
-          margin: [10, 10, 10, 10],
-          filename: fname,
-          image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, logging: false },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-          pagebreak: { mode: ["avoid-all", "css", "legacy"] }
-        };
-        await html2pdf().set(opt).from(target).save();
-        showToast("File PDF A4 berhasil diunduh!", "success");
-      } catch (err) {
-        window.print();
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "⬇ Unduh PDF"; }
-      }
+      html2pdf().set({
+        margin: [10, 10, 12, 10],
+        filename: fname,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      }).from(el).save();
     }
 
     function exportAIOutputToWord() {
-      const target = document.getElementById("aiResultBox");
-      if (!target || !target.innerHTML.trim()) return showToast("Belum ada dokumen di kanvas untuk diunduh.", "warning");
+      const el = document.getElementById("aiResultBox");
+      if (!el || !el.innerHTML.trim()) return showToast("Belum ada dokumen untuk diekspor.", "warning");
       const meta = appState.lastGeneratedAIMeta || {};
-      const cssStyles = `
-        body { font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; font-size: 11pt; line-height: 1.5; }
-        .doc-kop { border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
-        .doc-sec-title { font-weight: bold; font-size: 12.5pt; color: #0f172a; margin-top: 16px; margin-bottom: 6px; padding-bottom: 3px; border-bottom: 1px solid #cbd5e1; }
-        .doc-sub-title { font-weight: bold; font-size: 11pt; color: #1d4ed8; margin-top: 10px; }
-        .doc-callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; padding: 10px; margin: 10px 0; }
-        table.doc-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9.5pt; }
-        table.doc-table th { background: #f1f5f9; color: #0f172a; font-weight: bold; border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; }
-        table.doc-table td { border: 1px solid #94a3b8; padding: 6px 8px; vertical-align: top; }
-        .doc-footer-bar { margin-top: 18px; padding-top: 6px; border-top: 1px solid #cbd5e1; font-size: 8.5pt; color: #64748b; }
-      `;
-      const htmlContent = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>${cssStyles}</style></head><body>${target.innerHTML}</body></html>`;
+      const htmlContent = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      <head><meta charset='utf-8'><title>DIRASA Export</title><style>
+        body { font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #1e293b; }
+        table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+        th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; }
+        th { background: #f1f5f9; font-weight: bold; }
+      </style></head><body>${el.innerHTML}</body></html>`;
       const blob = new Blob(["\ufeff", htmlContent], { type: "application/msword" });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
+      a.href = URL.createObjectURL(blob);
       a.download = `DIRASA_${meta.docType || "DOKUMEN"}_${(meta.mapel || "MAPEL").replace(/\s+/g, "_")}.doc`;
       a.click();
-      URL.revokeObjectURL(url);
-      showToast("File Word (.DOC) dengan format A4 rapi berhasil diunduh!", "success");
     }
 
     function copyAIOutput() {
-      const target = document.getElementById("aiResultBox");
-      const textToCopy = (target && target.innerText) ? target.innerText : appState.lastGeneratedAIMarkdown;
-      navigator.clipboard.writeText(textToCopy).then(() => showToast("Isi dokumen berhasil disalin!", "success"));
-    }
-
-    function saveAIOutputToArsip() {
-      if (!appState.lastGeneratedAIMarkdown) return;
-      const meta = appState.lastGeneratedAIMeta || {};
-      appState.arsipAI.unshift({
-        id: "AI-" + Date.now(),
-        tanggal: new Date().toLocaleString("id-ID"),
-        docType: meta.docType || "ATP",
-        sekolah: meta.sekolah || "-",
-        kelas: meta.kelas || "-",
-        mapel: meta.mapel || "-",
-        konten: appState.lastGeneratedAIMarkdown
-      });
-      saveCachedData();
-      renderDashboardStats();
-      showToast("Berhasil disimpan ke Arsip Perangkat Ajar!", "success");
+      const text = document.getElementById("aiResultBox").innerText;
+      navigator.clipboard.writeText(text).then(() => showToast("Teks dokumen berhasil disalin!", "success"));
     }
 
     function sendAIOutputToJurnal() {
       const meta = appState.lastGeneratedAIMeta || {};
       jumpToJurnal(meta.sekolah || getActiveSchools()[0], meta.kelas || "", meta.mapel || "", "1");
-      document.getElementById("jurnalMateri").value = `${meta.docType || "Perangkat"} - ${(meta.tpMateri || "").slice(0, 80)}`;
+      document.getElementById("jurnalMateri").value = `Menggunakan perangkat ${meta.docType || "Modul"} AI (${meta.kodeTp || "-"})`;
+      showToast("Data perangkat ajar dikirim ke form Jurnal Mengajar.", "info");
+    }
+
+    async function saveAIOutputToArsip() {
+      const meta = appState.lastGeneratedAIMeta;
+      if (!meta || !appState.lastGeneratedAIMarkdown) return showToast("Belum ada dokumen AI yang dapat diarsipkan.", "warning");
+      const entry = {
+        id: "AI-" + Date.now(),
+        tanggal: new Date().toLocaleDateString("id-ID"),
+        docType: meta.docType,
+        sekolah: meta.sekolah,
+        kelas: meta.kelas,
+        mapel: meta.mapel,
+        kodeTp: meta.kodeTp,
+        konten: appState.lastGeneratedAIMarkdown
+      };
+      appState.arsipAI.unshift(entry);
+      saveCachedData();
+      renderDashboardStats();
+      try {
+        await callBackendWrite("simpanArsipAI", { data: entry });
+        showToast("Perangkat ajar disimpan ke Arsip & Google Sheets!", "success");
+      } catch (err) { showToast("Perangkat ajar tersimpan di Arsip lokal.", "info"); }
     }
 
     function renderArsipView() {
@@ -4068,229 +4089,84 @@
         return;
       }
       box.innerHTML = appState.arsipAI.map(a => `
-        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2">
           <div class="flex items-center justify-between">
             <span class="px-2 py-0.5 rounded bg-navy-900 text-gold-400 text-[10px] font-extrabold">${escapeHtml(a.docType)}</span>
-            <span class="text-[11px] text-slate-500">${escapeHtml(a.tanggal)}</span>
+            <span class="text-[11px] text-slate-400 font-bold">${escapeHtml(a.tanggal)}</span>
           </div>
           <div class="text-xs font-extrabold text-navy-900">${escapeHtml(a.mapel)} — Kelas ${escapeHtml(a.kelas)}</div>
-          <div class="text-[11px] text-slate-500">${escapeHtml(a.sekolah)}</div>
-          <div class="flex gap-2 pt-1">
-            <button onclick="openArsipInAI('${escapeHtml(a.id)}')" class="px-3 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold">Buka</button>
+          <div class="text-[11px] text-slate-500">${escapeHtml(a.sekolah)} • TP: ${escapeHtml(a.kodeTp)}</div>
+          <div class="flex gap-2 pt-2">
+            <button onclick="openArsipInCanvas('${escapeHtml(a.id)}')" class="px-3 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold">Buka di Kanvas A4</button>
             <button onclick="deleteArsipItem('${escapeHtml(a.id)}')" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">Hapus</button>
           </div>
         </div>
       `).join("");
     }
 
-    function openArsipInAI(id) {
-      const item = appState.arsipAI.find(x => x.id === id);
+    function openArsipInCanvas(id) {
+      const item = appState.arsipAI.find(a => a.id === id);
       if (!item) return;
       switchView("ai");
       appState.lastGeneratedAIMarkdown = item.konten;
-      appState.lastGeneratedAIMeta = { docType: item.docType, sekolah: item.sekolah, kelas: item.kelas, mapel: item.mapel };
-      document.getElementById("aiResultBox").innerHTML = renderMarkdownToA4HTML(item.konten, appState.lastGeneratedAIMeta);
+      appState.lastGeneratedAIMeta = item;
       document.getElementById("aiEmptyBox").classList.add("hidden");
-      document.getElementById("aiCanvasWorkspace").classList.remove("hidden");
-      document.getElementById("aiCanvasWorkspace").classList.add("flex");
+      const ws = document.getElementById("aiCanvasWorkspace");
+      ws.classList.remove("hidden"); ws.classList.add("flex");
+      document.getElementById("aiResultBox").innerHTML = buildStructuredMarkdownHTML(item.konten, item);
     }
 
     function deleteArsipItem(id) {
-      appState.arsipAI = appState.arsipAI.filter(x => x.id !== id);
+      if (!confirm("Hapus arsip perangkat ajar ini?")) return;
+      appState.arsipAI = appState.arsipAI.filter(a => a.id !== id);
       saveCachedData();
       renderArsipView();
       renderDashboardStats();
-      showToast("Arsip dihapus.", "info");
-    }
-
-    function getCombinedUsersList() {
-      const map = new Map();
-      map.set("dika", {
-        username: "dika",
-        nama: "Andika Kurnia Rachman, S.Pd., M.Pd.",
-        role: "SUPER_ADMIN",
-        status: "AKTIF",
-        schools: DEFAULT_SCHOOLS_PAK_ANDIKA.join(", "),
-        isLocal: false
-      });
-
-      if (Array.isArray(appState.usersList)) {
-        appState.usersList.forEach(u => {
-          if (!u || !u.username) return;
-          map.set(u.username.toLowerCase(), {
-            rowNum: u.rowNum,
-            username: u.username,
-            nama: u.nama || u.username,
-            role: normalizeRoleCode(u.role),
-            status: u.status || "AKTIF",
-            schools: u.schools || "",
-            isLocal: false
-          });
-        });
-      }
-
-      getRegisteredTeachersList().forEach(t => {
-        if (!t || !t.username) return;
-        map.set(t.username.toLowerCase(), {
-          username: t.username,
-          password: t.password,
-          nama: t.nama || t.username,
-          role: normalizeRoleCode(t.role),
-          status: t.status || "AKTIF",
-          schools: Array.isArray(t.schools) ? t.schools.join(", ") : (t.schools || ""),
-          isLocal: true
-        });
-      });
-
-      return Array.from(map.values());
-    }
-
-    function renderRbacUsersTable() {
-      const tbody = document.getElementById("rbacUsersTableBody");
-      if (!tbody) return;
-      const users = getCombinedUsersList();
-      const roleBadges = {
-        SUPER_ADMIN: "bg-navy-900 text-gold-400",
-        OPERATOR_TU: "bg-purple-50 text-purple-800 border border-purple-200",
-        WAKA_KURIKULUM: "bg-blue-50 text-blue-700 border border-blue-200",
-        GURU_MAPEL: "bg-emerald-50 text-emerald-700 border border-emerald-200"
-      };
-
-      tbody.innerHTML = users.map(u => {
-        const rCode = normalizeRoleCode(u.role);
-        const rLabel = (RBAC_MATRIX[rCode] || RBAC_MATRIX.GURU_MAPEL).label;
-        const isMain = (u.username.toLowerCase() === "dika" || u.username.toLowerCase() === "andika");
-        const isActive = String(u.status || "AKTIF").toUpperCase() === "AKTIF";
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 font-mono font-bold text-navy-900">${escapeHtml(u.username)}</td>
-            <td class="py-2.5 px-4 font-bold text-slate-900">${escapeHtml(u.nama)}</td>
-            <td class="py-2.5 px-4">
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${roleBadges[rCode] || roleBadges.GURU_MAPEL}">${escapeHtml(rLabel)}</span>
-            </td>
-            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(u.schools || "-")}</td>
-            <td class="py-2.5 px-4">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isActive ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"}">${escapeHtml(isActive ? "AKTIF" : "NONAKTIF")}</span>
-            </td>
-            <td class="py-2.5 px-4 text-right whitespace-nowrap space-x-2">
-              ${isMain
-                ? `<span class="text-[10px] font-bold text-slate-400">Akun Utama</span>`
-                : `
-                  <button onclick="toggleRbacUserStatus('${escapeHtml(u.username)}')" class="${isActive ? "text-amber-700" : "text-emerald-700"} font-bold hover:underline">${isActive ? "Nonaktifkan" : "Aktifkan"}</button>
-                  <button onclick="deleteRbacUser('${escapeHtml(u.username)}', ${u.rowNum || 0})" class="text-rose-600 font-bold hover:underline">Hapus</button>
-                `}
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    async function handleAddOrUpdateRbacUser(e) {
-      e.preventDefault();
-      if (!hasPermission("manage_users")) return showToast("Hanya Super Admin yang dapat mengelola akun pengguna.", "error");
-      const username = document.getElementById("rbacFormUsername").value.trim().toLowerCase();
-      const password = document.getElementById("rbacFormPassword").value.trim();
-      const nama = document.getElementById("rbacFormNama").value.trim();
-      const role = normalizeRoleCode(document.getElementById("rbacFormRole").value);
-      const schoolsRaw = document.getElementById("rbacFormSchools").value.trim() || getActiveSchools()[0] || "";
-
-      if (!username || !password || !nama) return showToast("Lengkapi username, password, dan nama pengguna.", "warning");
-      if (password.length < 6) return showToast("Password minimal 6 karakter.", "warning");
-
-      const firstWord = nama.split(",")[0].trim().split(" ")[0] || "Guru";
-      const profile = {
-        username, password, nama, sapaan: "Pak/Bu " + firstWord, role, baseRole: role,
-        status: "AKTIF", schools: schoolsRaw.split(",").map(s => s.trim()).filter(Boolean)
-      };
-
-      const list = getRegisteredTeachersList().filter(t => t.username !== username);
-      list.push(profile);
-      saveRegisteredTeachersList(list);
-
-      document.getElementById("rbacFormUsername").value = "";
-      document.getElementById("rbacFormPassword").value = "";
-      document.getElementById("rbacFormNama").value = "";
-      document.getElementById("rbacFormSchools").value = "";
-      renderRbacUsersTable();
-
-      try {
-        const msg = await callBackendWrite("saveUserAccount", {
-          data: { username, password, nama, role, status: "AKTIF", schools: schoolsRaw }
-        });
-        showToast(msg, "success");
-      } catch (err) {
-        showToast(`Akun "${nama}" (${RBAC_MATRIX[role].label}) tersimpan lokal.`, "info");
-      }
-    }
-
-    async function deleteRbacUser(username, rowNum) {
-      if (!confirm(`Hapus akun pengguna "${username}"?`)) return;
-      saveRegisteredTeachersList(getRegisteredTeachersList().filter(t => t.username !== username));
-      if (Array.isArray(appState.usersList)) appState.usersList = appState.usersList.filter(u => u.username !== username);
-      renderRbacUsersTable();
-      try {
-        if (rowNum) await callBackendWrite("deleteUserAccount", { rowNum, username });
-        showToast(`Akun "${username}" berhasil dihapus.`, "success");
-      } catch (err) { showToast(`Akun "${username}" dihapus secara lokal.`, "info"); }
     }
 
     function downloadFullBackupJSON() {
-      const payload = {
+      const blob = new Blob([JSON.stringify({
         exportedAt: new Date().toISOString(),
         user: appState.user,
-        schools: appState.schools,
-        data: { siswa: appState.siswa, tp: appState.tp, jadwal: appState.jadwal, absensi: appState.absensi, jurnal: appState.jurnal, nilai: appState.nilai, arsipAI: appState.arsipAI }
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
+        siswa: appState.siswa, tp: appState.tp, jadwal: appState.jadwal,
+        absensi: appState.absensi, jurnal: appState.jurnal, nilai: appState.nilai, arsipAI: appState.arsipAI
+      }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `DIRASA_BACKUP_${(appState.user?.username || "GURU").toUpperCase()}_${new Date().toISOString().split("T")[0]}.json`;
+      a.href = URL.createObjectURL(blob);
+      a.download = `DIRASA_BACKUP_${new Date().toISOString().split("T")[0]}.json`;
       a.click();
-      URL.revokeObjectURL(url);
-      showToast("Paket backup data (.JSON) berhasil diunduh!", "success");
     }
 
-    function importTeacherPackageJSON(event) {
-      const file = event.target.files && event.target.files[0];
+    function importTeacherPackageJSON(e) {
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = ev => {
         try {
-          const parsed = JSON.parse(reader.result);
-          const d = parsed.data || parsed;
-          if (Array.isArray(parsed.schools) && parsed.schools.length) {
-            appState.schools = parsed.schools;
-            if (appState.user) {
-              appState.user.schools = parsed.schools;
-              safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
-            }
-          }
-          if (Array.isArray(d.siswa)) appState.siswa = d.siswa;
-          if (Array.isArray(d.tp)) appState.tp = d.tp;
-          if (Array.isArray(d.jadwal)) appState.jadwal = d.jadwal;
-          if (Array.isArray(d.absensi)) appState.absensi = d.absensi;
-          if (Array.isArray(d.jurnal)) appState.jurnal = d.jurnal;
-          if (Array.isArray(d.nilai)) appState.nilai = d.nilai;
-          if (Array.isArray(d.arsipAI)) appState.arsipAI = d.arsipAI;
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.siswa)) appState.siswa = data.siswa;
+          if (Array.isArray(data.tp)) appState.tp = data.tp;
+          if (Array.isArray(data.jadwal)) appState.jadwal = data.jadwal;
+          if (Array.isArray(data.absensi)) appState.absensi = data.absensi;
+          if (Array.isArray(data.jurnal)) appState.jurnal = data.jurnal;
+          if (Array.isArray(data.nilai)) appState.nilai = data.nilai;
+          if (Array.isArray(data.arsipAI)) appState.arsipAI = data.arsipAI;
           saveCachedData();
           refreshAllViews();
           closeApiConfigModal();
-          showToast(`Impor berhasil: ${appState.siswa.length} siswa, ${appState.tp.length} TP, ${appState.jadwal.length} jadwal.`, "success");
-        } catch (err) {
-          showToast("File JSON tidak valid: " + err.message, "error");
-        }
+          showToast("Paket backup JSON berhasil diimpor!", "success");
+        } catch (err) { showToast("Format file JSON tidak valid.", "error"); }
       };
       reader.readAsText(file);
     }
 
     function openApiConfigModal() {
+      document.getElementById("apiConfigModal").classList.remove("hidden");
+      document.getElementById("apiConfigModal").classList.add("flex");
       document.getElementById("inputTeacherSchools").value = getActiveSchools().join(", ");
       document.getElementById("inputPublicSheetId").value = appState.publicSheetId || DEFAULT_PUBLIC_SHEET_ID;
       document.getElementById("inputGasWebappUrl").value = appState.gasUrl || "";
       document.getElementById("inputGeminiClientKey").value = appState.geminiApiKey || "";
-      document.getElementById("apiConfigModal").classList.remove("hidden");
-      document.getElementById("apiConfigModal").classList.add("flex");
     }
 
     function closeApiConfigModal() {
@@ -4298,16 +4174,13 @@
       document.getElementById("apiConfigModal").classList.remove("flex");
     }
 
-    function saveApiSettings() {
+    async function saveApiSettings() {
       const schRaw = document.getElementById("inputTeacherSchools").value.trim();
       if (schRaw) {
-        const list = schRaw.split(",").map(s => s.trim()).filter(Boolean);
-        if (list.length) {
-          appState.schools = list;
-          if (appState.user) {
-            appState.user.schools = list;
-            safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
-          }
+        appState.schools = schRaw.split(",").map(s => s.trim()).filter(Boolean);
+        if (appState.user) {
+          appState.user.schools = appState.schools;
+          persistSessionUser(appState.user);
         }
       }
       appState.publicSheetId = document.getElementById("inputPublicSheetId").value.trim() || DEFAULT_PUBLIC_SHEET_ID;
@@ -4318,12 +4191,74 @@
       safeStorageSet("DIRASA_GEMINI_KEY", appState.geminiApiKey);
       closeApiConfigModal();
       refreshAllViews();
-      showToast("Konfigurasi unit sekolah, database & Gemini AI tersimpan!", "success");
+      showToast("Konfigurasi berhasil disimpan!", "success");
     }
 
     async function syncFromPublicSheetButton() {
-      saveApiSettings();
+      appState.publicSheetId = document.getElementById("inputPublicSheetId").value.trim() || DEFAULT_PUBLIC_SHEET_ID;
+      safeStorageSet("DIRASA_SHEET_ID", appState.publicSheetId);
       await syncFromBackend(true);
+      closeApiConfigModal();
+    }
+
+    function getCombinedUsersList() {
+      const map = new Map();
+      map.set("dika", {
+        username: "dika", nama: "Andika Kurnia Rachman, S.Pd., M.Pd.",
+        role: "SUPER_ADMIN", status: "AKTIF", schools: [...DEFAULT_SCHOOLS_PAK_ANDIKA]
+      });
+      getRegisteredTeachersList().forEach(t => map.set(t.username.toLowerCase(), t));
+      (appState.usersList || []).forEach(u => map.set(String(u.username || "").toLowerCase(), u));
+      return Array.from(map.values());
+    }
+
+    function renderRbacUsersTable() {
+      const tbody = document.getElementById("rbacUsersTableBody");
+      if (!tbody) return;
+      const list = getCombinedUsersList();
+      tbody.innerHTML = list.map(u => {
+        const isMain = ["dika", "andika"].includes(String(u.username || "").toLowerCase());
+        const st = String(u.status || "AKTIF").toUpperCase();
+        const roleLabel = (RBAC_MATRIX[normalizeRoleCode(u.role)] || RBAC_MATRIX.GURU_MAPEL).label;
+        const schTxt = Array.isArray(u.schools) ? u.schools.join(", ") : (u.schools || "-");
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 font-extrabold text-navy-900">${escapeHtml(u.username)}</td>
+            <td class="py-2.5 px-4 font-bold">${escapeHtml(u.nama)}</td>
+            <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-extrabold text-[10px]">${escapeHtml(roleLabel)}</span></td>
+            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(schTxt)}</td>
+            <td class="py-2.5 px-4">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st === "AKTIF" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"}">${st}</span>
+            </td>
+            <td class="py-2.5 px-4 text-right whitespace-nowrap">
+              ${isMain ? `<span class="text-[10px] font-bold text-slate-400">Utama</span>` : `
+                <button onclick="toggleRbacUserStatus('${escapeHtml(u.username)}')" class="text-amber-700 hover:underline font-bold text-[11px]">${st === "AKTIF" ? "Nonaktifkan" : "Aktifkan"}</button>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function handleAddOrUpdateRbacUser(e) {
+      e.preventDefault();
+      const obj = {
+        username: document.getElementById("rbacFormUsername").value.trim().toLowerCase(),
+        password: document.getElementById("rbacFormPassword").value.trim(),
+        nama: document.getElementById("rbacFormNama").value.trim(),
+        role: normalizeRoleCode(document.getElementById("rbacFormRole").value),
+        status: "AKTIF",
+        schools: document.getElementById("rbacFormSchools").value.split(",").map(s => s.trim()).filter(Boolean)
+      };
+      const list = getRegisteredTeachersList().filter(t => t.username.toLowerCase() !== obj.username);
+      list.push(obj);
+      saveRegisteredTeachersList(list);
+      renderRbacUsersTable();
+      e.target.reset();
+      try {
+        await callBackendWrite("saveUserAccount", { data: { ...obj, schools: obj.schools.join(", ") } });
+        showToast(`Akun "${obj.username}" berhasil disimpan!`, "success");
+      } catch (err) { showToast(`Akun "${obj.username}" tersimpan di lokal.`, "info"); }
     }
 
     /* =========================================================
@@ -4350,6 +4285,33 @@
     function showKodeGsNoticeModal() {
       const notice = document.getElementById("copyNoticeModal");
       if (notice) notice.classList.remove("hidden");
+    }
+
+    function copyTemplateSheetLink() {
+      const url = "https://docs.google.com/spreadsheets/d/19u6TYlLpXth05dDwFsYaZ4dSyvl59hPniE8qovIzteU/copy";
+      const showNotice = () => {
+        const notice = document.getElementById("copyTemplateLinkNotice");
+        if (notice) {
+          notice.classList.remove("hidden");
+          setTimeout(() => notice.classList.add("hidden"), 3000);
+        }
+      };
+
+      try {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = url;
+        tempInput.style.position = "fixed";
+        tempInput.style.left = "-9999px";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+        showNotice();
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(showNotice).catch(() => {});
+        }
+      }
     }
 
     document.getElementById("modalPanduanSetup")?.addEventListener("click", function(e) {
