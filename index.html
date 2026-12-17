@@ -1570,50 +1570,67 @@
           heroSub.textContent = "Tata kelola sistem, manajemen akun pengguna, template dokumen, dan sinkronisasi database lintas satuan pendidikan.";
         } else if (role === "OPERATOR_TU") {
           heroTitle.textContent = "Pusat Data Induk & Tata Usaha";
-          heroSub.textContent = "Kelola Master Peserta Didik, jadwal induk sekolah, serta pantau rekap presensi harian dengan aman tanpa akses ke nilai.";
+          heroSub.textContent = "Fokus pada pengelolaan data induk Master_Siswa, Master_Jadwal, dan pemantauan rekap absensi harian sekolah.";
         } else if (role === "WAKA_KURIKULUM") {
-          heroTitle.textContent = "Dashboard Supervisi Kurikulum";
-          heroSub.textContent = "Pantau keterlaksanaan jurnal mengajar, ketuntasan nilai KKTP, serta validasi TP dan perangkat ajar guru.";
+          heroTitle.textContent = "Dashboard Supervisi & Kurikulum";
+          heroSub.textContent = "Pantau keterlaksanaan jurnal mengajar, rekap kehadiran, validasi perangkat ajar, dan ketuntasan nilai siswa secara terpadu.";
         } else {
           heroTitle.textContent = "Ruang Kerja Mengajar Harian";
-          heroSub.textContent = "Kelola jadwal pribadi, presensi kelas, jurnal mengajar, Bank TP, manajemen nilai KKTP, dan AI perangkat ajar.";
+          heroSub.textContent = "Kelola jadwal pribadi, presensi harian, jurnal mengajar, manajemen nilai KKTP, serta perangkat ajar AI dalam satu layar.";
         }
       }
 
-      // Tampilkan / sembunyikan menu & tombol sesuai izin peran
       document.querySelectorAll("[data-rbac-perm]").forEach(el => {
-        const reqPerm = el.getAttribute("data-rbac-perm");
-        if (hasPermission(reqPerm)) {
-          el.classList.remove("hidden");
-        } else {
-          el.classList.add("hidden");
-        }
+        const perm = el.getAttribute("data-rbac-perm");
+        if (hasPermission(perm)) el.classList.remove("hidden");
+        else el.classList.add("hidden");
       });
+    }
 
-      // Subjudul dinamis sesuai peran
-      const siswaSub = document.getElementById("siswaRoleSubtitle");
-      if (siswaSub) {
-        siswaSub.textContent = hasPermission("manage_master_siswa")
-          ? "Kelola daftar siswa lintas sekolah dan rombongan belajar."
-          : "Mode Lihat Saja (Guru Mapel): Pengubahan data induk siswa dikelola oleh Admin Sekolah.";
+    async function toggleRbacUserStatus(username) {
+      const lowerU = String(username || "").toLowerCase();
+      if (lowerU === "dika" || lowerU === "andika") {
+        return showToast("Akun Super Admin utama tidak dapat dinonaktifkan.", "warning");
       }
 
-      const nilaiSub = document.getElementById("nilaiRoleSubtitle");
-      if (nilaiSub) {
-        nilaiSub.textContent = hasPermission("edit_nilai")
-          ? "Daftar mata pelajaran dan TP tersaring otomatis mengikuti sekolah serta jenjang kelas."
-          : "Mode Supervisi Kurikulum (Read-Only): Hanya Guru Mapel atau Super Admin yang dapat mengubah nilai.";
+      const combined = getCombinedUsersList();
+      const targetUser = combined.find(u => u.username.toLowerCase() === lowerU);
+      if (!targetUser) return;
+
+      const nextStatus = (String(targetUser.status || "AKTIF").toUpperCase() === "AKTIF") ? "NONAKTIF" : "AKTIF";
+
+      // 1. Perbarui di localStorage (DIRASA_REGISTERED_TEACHERS)
+      const list = getRegisteredTeachersList();
+      const idx = list.findIndex(t => t.username.toLowerCase() === lowerU);
+      if (idx !== -1) {
+        list[idx].status = nextStatus;
+        saveRegisteredTeachersList(list);
       }
 
-      const mgmtCard = document.getElementById("rbacUserManagementCard");
-      if (mgmtCard) {
-        if (hasPermission("manage_users")) mgmtCard.classList.remove("hidden");
-        else mgmtCard.classList.add("hidden");
+      // 2. Perbarui di state runtime (appState.usersList dari Google Sheets)
+      if (Array.isArray(appState.usersList)) {
+        const sIdx = appState.usersList.findIndex(u => String(u.username || "").toLowerCase() === lowerU);
+        if (sIdx !== -1) appState.usersList[sIdx].status = nextStatus;
       }
 
-      // Jika peran saat ini tidak boleh buka halaman rbac, kembalikan ke dashboard
-      if (appState.activeView === "rbac" && !hasPermission("manage_users")) {
-        switchView("dashboard");
+      renderRbacUsersTable();
+
+      // 3. Sinkronkan perubahan status langsung ke tab Users_Auth di Google Sheets
+      try {
+        const msg = await callBackendWrite("saveUserAccount", {
+          data: {
+            rowNum: targetUser.rowNum || null,
+            username: targetUser.username,
+            password: targetUser.password || "",
+            nama: targetUser.nama,
+            role: normalizeRoleCode(targetUser.role),
+            status: nextStatus,
+            schools: Array.isArray(targetUser.schools) ? targetUser.schools.join(", ") : (targetUser.schools || "")
+          }
+        });
+        showToast(`Status akun "${username}" diubah menjadi ${nextStatus}. (${msg})`, nextStatus === "AKTIF" ? "success" : "warning");
+      } catch (err) {
+        showToast(`Status akun "${username}" diubah menjadi ${nextStatus} secara lokal.`, "info");
       }
     }
 
@@ -4164,17 +4181,6 @@
         showToast(msg, "success");
       } catch (err) {
         showToast(`Akun "${nama}" disimpan secara lokal.`, "info");
-      }
-    }
-
-    function toggleRbacUserStatus(username) {
-      const list = getRegisteredTeachersList();
-      const idx = list.findIndex(t => t.username === username.toLowerCase());
-      if (idx !== -1) {
-        list[idx].status = list[idx].status === "AKTIF" ? "NONAKTIF" : "AKTIF";
-        saveRegisteredTeachersList(list);
-        renderRbacUsersTable();
-        showToast(`Status akun "${username}" diubah menjadi ${list[idx].status}.`, "info");
       }
     }
 
