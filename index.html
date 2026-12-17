@@ -229,6 +229,11 @@
           </div>
         </div>
 
+        <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+          <input id="rememberDeviceCheck" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600" />
+          <span class="font-semibold">Ingat perangkat ini (otomatis terkunci jika tidak aktif 30 mnt)</span>
+        </label>
+
         <div id="loginLockoutBanner" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold"></div>
 
         <button id="btnLoginSubmit" type="submit"
@@ -370,7 +375,7 @@
           <button onclick="switchView('arsip')" id="nav-arsip" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
             <span>🗄️</span><span>Database & Arsip</span>
           </button>
-          <button onclick="switchView('rbac')" id="nav-rbac" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <button data-rbac-perm="manage_users" onclick="switchView('rbac')" id="nav-rbac" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
             <span>🛡️</span><span>Hak Akses & Pengguna</span>
           </button>
         </nav>
@@ -453,9 +458,9 @@
               <div id="greetingBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-gold-400 text-xs font-bold mb-3">
                 ✨ Selamat Pagi, Pak Andika
               </div>
-              <h1 class="text-2xl lg:text-3xl font-extrabold tracking-tight">Ringkasan Eksekutif Akademik</h1>
-              <p class="text-slate-300 text-sm mt-1.5 max-w-2xl">
-                Pantau populasi peserta didik lintas 3 unit sekolah, jadwal mengajar hari ini, serta status ketercapaian Tujuan Pembelajaran secara terpadu.
+              <h1 id="dashboardHeroTitle" class="text-2xl lg:text-3xl font-extrabold tracking-tight">Ringkasan Eksekutif Akademik</h1>
+              <p id="dashboardHeroSubtitle" class="text-slate-300 text-sm mt-1.5 max-w-2xl">
+                Pantau populasi peserta didik lintas unit sekolah, jadwal mengajar hari ini, serta status ketercapaian Tujuan Pembelajaran secara terpadu.
               </p>
             </div>
             <div class="flex flex-wrap gap-2.5">
@@ -1536,7 +1541,23 @@
       const pill = document.getElementById("rbacCurrentStatusPill");
       if (pill) pill.textContent = `Peran Aktif: ${cfg.label}`;
 
-      // Tampilkan / sembunyikan tombol sesuai izin peran
+      // Hero Dashboard dinamis sesuai peran
+      const heroTitle = document.getElementById("dashboardHeroTitle");
+      const heroSub = document.getElementById("dashboardHeroSubtitle");
+      if (heroTitle && heroSub) {
+        if (role === "SUPER_ADMIN") {
+          heroTitle.textContent = "Ringkasan Eksekutif Akademik";
+          heroSub.textContent = "Kendali penuh lintas satuan pendidikan, manajemen pengguna, serta status ketercapaian Tujuan Pembelajaran secara terpadu.";
+        } else if (role === "ADMIN_SEKOLAH") {
+          heroTitle.textContent = "Dashboard Supervisi & Kurikulum";
+          heroSub.textContent = "Pantau populasi peserta didik, kelola jadwal induk sekolah, dan supervisi keterlaksanaan jurnal serta presensi harian.";
+        } else {
+          heroTitle.textContent = "Ruang Kerja Mengajar Harian";
+          heroSub.textContent = "Fokus pada jadwal tatap muka hari ini, presensi siswa, jurnal mengajar, manajemen nilai KKTP, dan penyusunan perangkat ajar AI.";
+        }
+      }
+
+      // Tampilkan / sembunyikan menu & tombol sesuai izin peran
       document.querySelectorAll("[data-rbac-perm]").forEach(el => {
         const reqPerm = el.getAttribute("data-rbac-perm");
         if (hasPermission(reqPerm)) {
@@ -1566,6 +1587,11 @@
         if (hasPermission("manage_users")) mgmtCard.classList.remove("hidden");
         else mgmtCard.classList.add("hidden");
       }
+
+      // Jika peran saat ini tidak boleh buka halaman rbac, kembalikan ke dashboard
+      if (appState.activeView === "rbac" && !hasPermission("manage_users")) {
+        switchView("dashboard");
+      }
     }
 
     function switchActiveRole(newRoleCode) {
@@ -1575,7 +1601,7 @@
       }
       if (!appState.user.baseRole) appState.user.baseRole = "SUPER_ADMIN";
       appState.user.role = normalizeRoleCode(newRoleCode);
-      safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
+      persistSessionUser(appState.user);
       applyRBACPermissions();
       refreshAllViews();
       const lbl = (RBAC_MATRIX[appState.user.role] || RBAC_MATRIX.GURU_MAPEL).label;
@@ -1622,6 +1648,41 @@
         window.localStorage.setItem(key, val);
       } catch (e) {}
     }
+
+    /* =========================================================
+       MANAJEMEN SESI (REMEMBER ME & AUTO-LOCK 30 MENIT)
+    ========================================================== */
+    let idleLockTimer = null;
+    const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+
+    function persistSessionUser(userObj) {
+      const rememberEl = document.getElementById("rememberDeviceCheck");
+      const remember = rememberEl ? rememberEl.checked : true;
+      const serialized = JSON.stringify(userObj);
+      try {
+        window.sessionStorage.setItem("DIRASA_SESSION_USER", serialized);
+        if (remember) {
+          safeStorageSet("DIRASA_USER_JSON", serialized);
+        } else {
+          safeStorageSet("DIRASA_USER_JSON", "");
+        }
+      } catch (e) {
+        safeStorageSet("DIRASA_USER_JSON", serialized);
+      }
+    }
+
+    function resetIdleLockTimer() {
+      if (idleLockTimer) clearTimeout(idleLockTimer);
+      if (!appState.user) return;
+      idleLockTimer = setTimeout(() => {
+        showToast("🔒 Sesi otomatis dikunci karena tidak ada aktivitas selama 30 menit.", "warning");
+        logoutSession();
+      }, IDLE_TIMEOUT_MS);
+    }
+
+    ["click", "keydown", "mousemove", "touchstart"].forEach(evtName => {
+      window.addEventListener(evtName, resetIdleLockTimer, { passive: true });
+    });
 
     function escapeHtml(str) {
       return String(str === null || str === undefined ? "" : str)
@@ -1779,6 +1840,7 @@
         if (list.includes(prev)) el.value = prev;
       });
     }
+
     function normalizeSchoolName(raw) {
       const clean = String(raw || "").toLowerCase().replace(/[^a-z0-9]/g, "");
       if (!clean) return "";
@@ -1795,12 +1857,11 @@
       return clean.slice(0, 2).toUpperCase() || "AK";
     }
 
-    /* =========================================================
-       INISIALISASI & AUTENTIKASI
-    ========================================================== */
     function logoutSession() {
       appState.user = null;
+      if (idleLockTimer) clearTimeout(idleLockTimer);
       safeStorageSet("DIRASA_USER_JSON", "");
+      try { window.sessionStorage.removeItem("DIRASA_SESSION_USER"); } catch (e) {}
       document.getElementById("appShell").classList.add("hidden");
       document.getElementById("loginScreen").classList.remove("hidden");
     }
@@ -1823,6 +1884,9 @@
     }
 
     function switchView(viewName) {
+      if (viewName === "rbac" && !hasPermission("manage_users")) {
+        return showToast("Menu Hak Akses & Pengguna khusus untuk Super Admin.", "warning");
+      }
       appState.activeView = viewName;
       document.querySelectorAll("main > section").forEach(sec => sec.classList.add("hidden"));
       const target = document.getElementById("view-" + viewName);
@@ -1854,20 +1918,6 @@
         });
       }
       refreshAllViews();
-    }
-
-    function refreshAllViews() {
-      renderDashboardStats();
-      onFilterSiswaSchoolChange();
-      onTpSchoolFilterChange();
-      onFilterJadwalSchoolChange();
-      populatePresensiKelas();
-      onPresensiDateChange();
-      onJurnalSchoolChange();
-      onNilaiSchoolChange();
-      onAISchoolChange();
-      renderArsipView();
-      renderRbacUsersTable();
     }
 
     /* =========================================================
@@ -1969,8 +2019,8 @@
       if (password.length < 6) {
         return showToast("Kata sandi minimal 6 karakter demi keamanan akun.", "warning");
       }
-      if (username === "andika") {
-        return showToast("Username 'andika' sudah digunakan Super Admin. Pilih username lain.", "warning");
+      if (username === "andika" || username === "dika") {
+        return showToast("Username tersebut sudah digunakan Super Admin. Pilih username lain.", "warning");
       }
 
       const schools = schoolsRaw.split(",").map(s => s.trim()).filter(Boolean);
@@ -1998,7 +2048,7 @@
       safeStorageSet(userKey, JSON.stringify(initialData));
 
       appState.user = profile;
-      safeStorageSet("DIRASA_USER_JSON", JSON.stringify(profile));
+      persistSessionUser(profile);
       showToast(`Selamat datang di DIRASA, ${profile.sapaan} (${RBAC_MATRIX[role].label})!`, "success");
       enterWorkspace();
     }
@@ -2014,7 +2064,9 @@
         if (el) el.value = todayIso;
       });
 
-      const savedUser = safeStorageGet("DIRASA_USER_JSON", "");
+      let savedUser = "";
+      try { savedUser = window.sessionStorage.getItem("DIRASA_SESSION_USER") || ""; } catch (e) {}
+      if (!savedUser) savedUser = safeStorageGet("DIRASA_USER_JSON", "");
       if (savedUser) {
         try {
           appState.user = JSON.parse(savedUser);
@@ -2097,7 +2149,7 @@
           throw new Error("Akun tidak terdaftar! Periksa username/sandi atau daftar melalui tab 'Daftar Pengguna Baru'.");
         }
 
-        safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
+        persistSessionUser(appState.user);
         enterWorkspace();
       } catch (err) {
         failedLoginAttempts++;
@@ -2122,8 +2174,9 @@
       if (newP.length < 6) return showToast("Kata sandi baru minimal 6 karakter.", "warning");
 
       const u = (appState.user && appState.user.username || "").toLowerCase();
-      if (u === "andika") {
-        const currentPass = safeStorageGet("DIRASA_MAIN_ADMIN_PASS", "dirasa2026");
+      if (u === "andika" || u === "dika") {
+        const defaultPass = u === "dika" ? "123456" : "dirasa2026";
+        const currentPass = safeStorageGet("DIRASA_MAIN_ADMIN_PASS", defaultPass);
         if (oldP !== currentPass) return showToast("Kata sandi lama tidak cocok.", "error");
         safeStorageSet("DIRASA_MAIN_ADMIN_PASS", newP);
       } else {
@@ -2147,6 +2200,7 @@
     function enterWorkspace() {
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
+      resetIdleLockTimer();
 
       const uLower = (appState.user?.username || "").toLowerCase();
       const isMainTeacher = uLower === "dika" || uLower === "andika";
@@ -2167,6 +2221,7 @@
         syncFromBackend(false);
       }
     }
+
     function refreshAllViews() {
       syncAllSchoolDropdowns();
       applyRBACPermissions();
@@ -4182,7 +4237,7 @@
         appState.schools = schRaw.split(",").map(s => s.trim()).filter(Boolean);
         if (appState.user) {
           appState.user.schools = [...appState.schools];
-          safeStorageSet("DIRASA_USER_JSON", JSON.stringify(appState.user));
+          persistSessionUser(appState.user);
           document.getElementById("topbarUserRole").textContent = `${appState.user.role || "Pendidik"} • ${appState.schools.length} Unit Sekolah`;
         }
       }
@@ -4196,7 +4251,7 @@
       syncAllSchoolDropdowns();
       refreshAllViews();
       showToast("Konfigurasi & daftar unit sekolah berhasil disimpan!", "success");
-      if (appState.gasUrl || (appState.user?.username || "").toLowerCase() === "andika") {
+      if (appState.gasUrl || (appState.user?.username || "").toLowerCase() === "andika" || (appState.user?.username || "").toLowerCase() === "dika") {
         syncFromBackend(true);
       }
     }
