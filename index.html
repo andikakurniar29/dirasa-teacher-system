@@ -3890,7 +3890,7 @@
 
     async function callGeminiClient(promptText, customSysPrompt = "") {
       const sys = customSysPrompt || "Anda adalah pakar kurikulum, asesmen pendidikan, dan pengembang perangkat pembelajaran Kurikulum Merdeka di Indonesia. ATURAN KETAT: Jangan pernah menulis kalimat sapaan, basa-basi pembuka, atau penutup percakapan (seperti 'Tentu...', 'Berikut adalah...', atau 'Semoga bermanfaat...'). Langsung mulai tulisan dari heading bagian pertama dokumen resmi menggunakan Bahasa Indonesia baku, heading Markdown (## dan ###), kotak sorotan (>), dan tabel Markdown yang rapi.";
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(appState.geminiApiKey)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(appState.geminiApiKey)}`;
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
