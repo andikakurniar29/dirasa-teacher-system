@@ -1676,10 +1676,11 @@
       let top = rect.bottom + 14;
       let left = rect.left;
 
-      if (rect.width < 260 && rect.left < 120 && window.innerWidth >= 1024) {
-        // Sidebar kiri: tampilkan popover di sebelah kanan sidebar
-        top = Math.max(24, Math.min(window.innerHeight - popH - 20, rect.top + 20));
-        left = rect.right + 18;
+      const isSidebarTarget = Boolean(targetEl.closest("#sidebar"));
+      if (isSidebarTarget && window.innerWidth >= 1024) {
+        // Sidebar kiri: selalu tampilkan popover di sebelah kanan sidebar agar tidak menutupi menu
+        top = Math.max(24, Math.min(window.innerHeight - popH - 20, rect.top + 12));
+        left = rect.right + 20;
       } else {
         if (top + popH > window.innerHeight - 16) {
           top = Math.max(16, rect.top - popH - 14);
@@ -2521,142 +2522,10 @@
       if (isMainTeacher || safeStorageGet(`DIRASA_SHEET_ID_${appState.user.username}`, "")) {
         syncFromBackend(false);
       }
-    }
 
-    function refreshAllViews() {
-      syncAllSchoolDropdowns();
-      applyRBACPermissions();
-      renderDashboardStats();
-      onFilterSiswaSchoolChange();
-      onTpSchoolFilterChange();
-      onFilterJadwalSchoolChange();
-      populatePresensiKelas();
-      onPresensiDateChange();
-      onJurnalSchoolChange();
-      onNilaiSchoolChange();
-      onAISchoolChange();
-      renderArsipView();
-      renderRbacUsersTable();
-    }
-
-    function getTeacherStorageKey() {
-      const u = (appState.user && appState.user.username) ? appState.user.username.toLowerCase() : "dika";
-      return (u === "dika" || u === "andika") ? "DIRASA_MASTER_CACHE_V2" : `DIRASA_DATA_${u}`;
-    }
-
-    function loadCachedData() {
-      try {
-        const raw = safeStorageGet(getTeacherStorageKey(), "");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          appState.siswa = parsed.siswa || [];
-          appState.tp = parsed.tp || [];
-          appState.jadwal = parsed.jadwal || [];
-          appState.absensi = parsed.absensi || [];
-          appState.jurnal = parsed.jurnal || [];
-          appState.nilai = parsed.nilai || [];
-          appState.arsipAI = parsed.arsipAI || [];
-        } else {
-          appState.siswa = []; appState.tp = []; appState.jadwal = [];
-          appState.absensi = []; appState.jurnal = []; appState.nilai = []; appState.arsipAI = [];
-        }
-      } catch (e) {}
-    }
-
-    function saveCachedData() {
-      try {
-        safeStorageSet(getTeacherStorageKey(), JSON.stringify({
-          siswa: appState.siswa, tp: appState.tp, jadwal: appState.jadwal,
-          absensi: appState.absensi, jurnal: appState.jurnal, nilai: appState.nilai, arsipAI: appState.arsipAI
-        }));
-      } catch (e) {}
-    }
-
-    function hydrateBackendPayload(data) {
-      if (!data || typeof data !== "object") return;
-      if (Array.isArray(data.siswa)) {
-        appState.siswa = data.siswa.map((r, idx) => Array.isArray(r)
-          ? { id: r[0] || ("SISWA_" + idx), sekolah: normalizeSchoolName(r[1]), kelas: normalizeClassLabel(r[2]), nis: r[3] || "", nama: r[4] || "", lp: r[5] || "-", rowNum: r[6] }
-          : { ...r, sekolah: normalizeSchoolName(r.sekolah), kelas: normalizeClassLabel(r.kelas) }
-        ).filter(s => s.nama);
-      }
-      if (Array.isArray(data.tp)) {
-        appState.tp = data.tp.map(r => Array.isArray(r)
-          ? { kode: r[0], sekolah: normalizeSchoolName(r[1]), mapel: normalizeMapelTitle(r[2]), fase: r[3] || "-", deskripsi: r[4] || "-", kktp: r[5] || "75", materi: r[6] || "", rowNum: r[7] }
-          : { ...r, sekolah: normalizeSchoolName(r.sekolah), mapel: normalizeMapelTitle(r.mapel) }
-        ).filter(t => t.kode);
-      }
-      if (Array.isArray(data.jadwal)) {
-        appState.jadwal = data.jadwal.map(r => Array.isArray(r)
-          ? { hari: r[0], jamKe: r[1], waktu: r[2], sekolah: normalizeSchoolName(r[3]), kelas: normalizeClassLabel(r[4]), mapel: normalizeMapelTitle(r[5]), ket: r[6] || "", rowNum: r[7] }
-          : { ...r, sekolah: normalizeSchoolName(r.sekolah), kelas: normalizeClassLabel(r.kelas), mapel: normalizeMapelTitle(r.mapel) }
-        ).filter(j => j.hari);
-      }
-      if (Array.isArray(data.absensi)) appState.absensi = data.absensi;
-      if (Array.isArray(data.jurnal)) appState.jurnal = data.jurnal;
-      if (Array.isArray(data.nilai)) appState.nilai = data.nilai;
-      if (Array.isArray(data.arsipAI)) appState.arsipAI = data.arsipAI;
-      if (Array.isArray(data.users)) appState.usersList = data.users;
-    }
-
-    function parseCSVText(csvText) {
-      const rows = []; let row = []; let cell = ""; let inQuotes = false;
-      for (let i = 0; i < csvText.length; i++) {
-        const ch = csvText[i]; const next = csvText[i + 1];
-        if (inQuotes) {
-          if (ch === '"' && next === '"') { cell += '"'; i++; }
-          else if (ch === '"') inQuotes = false;
-          else cell += ch;
-        } else {
-          if (ch === '"') inQuotes = true;
-          else if (ch === ",") { row.push(cell); cell = ""; }
-          else if (ch === "\r" && next === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; i++; }
-          else if (ch === "\n" || ch === "\r") { row.push(cell); rows.push(row); row = []; cell = ""; }
-          else cell += ch;
-        }
-      }
-      if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
-      return rows;
-    }
-
-    async function fetchSheetTabCSV(sheetId, tabName) {
-      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`Gagal memuat tab ${tabName} (HTTP ${res.status})`);
-      const text = await res.text();
-      if (text.trim().startsWith("<!DOCTYPE html")) {
-        throw new Error(`Spreadsheet belum diatur publik ("Siapa saja yang memiliki link dapat melihat").`);
-      }
-      return parseCSVText(text);
-    }
-
-    async function syncFromBackend(notify = true) {
-      const badgeText = document.getElementById("syncBadgeText");
-      if (badgeText) badgeText.textContent = "Menyinkronkan...";
-      try {
-        if (typeof google !== "undefined" && google.script && google.script.run) {
-          const data = await new Promise((resolve, reject) => {
-            google.script.run
-              .withSuccessHandler(res => res && res.ok ? resolve(res.data) : reject(new Error(res?.error || "Gagal memuat data")))
-              .withFailureHandler(reject)
-              .processClientRequest("getAllData", {});
-          });
-          hydrateBackendPayload(data);
-        } else if (appState.gasUrl) {
-          const res = await fetch(`${appState.gasUrl}?action=getAllData`);
-          const json = await res.json();
-          if (!json.ok) throw new Error(json.error || "Gagal terhubung ke Apps Script");
-          hydrateBackendPayload(json.data);
-        } else {
-          await syncFromPublicGoogleSheet();
-        }
-        saveCachedData();
-        refreshAllViews();
-        if (badgeText) badgeText.textContent = "Tersinkron Sheets";
-        if (notify) showToast(`Sinkronisasi berhasil (${appState.siswa.length} siswa, ${appState.tp.length} TP, ${appState.jadwal.length} jadwal).`, "success");
-      } catch (err) {
-        if (badgeText) badgeText.textContent = "Mode Offline / Lokal";
-        if (notify) showToast("Sinkronisasi gagal: " + err.message, "warning");
+      // Otomatis tampilkan True Spotlight Tour setiap kali login (kecuali pengguna mencentang "Jangan tampilkan otomatis lagi")
+      if (safeStorageGet("DIRASA_TOUR_DISABLED", "") !== "1") {
+        setTimeout(() => openGuidedTour(0), 500);
       }
     }
 
