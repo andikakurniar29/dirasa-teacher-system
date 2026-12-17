@@ -261,7 +261,8 @@
             <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Peran Pengguna *</label>
             <select id="regRole" class="w-full px-3 py-2.5 rounded-xl border border-blue-300 bg-blue-50/50 text-xs font-bold text-navy-900">
               <option value="GURU_MAPEL">👨‍🏫 Guru Mata Pelajaran</option>
-              <option value="ADMIN_SEKOLAH">🏫 Admin / Waka Kurikulum</option>
+              <option value="OPERATOR_TU">🏢 Operator / Admin TU</option>
+              <option value="WAKA_KURIKULUM">📊 Waka Kurikulum / Kepsek</option>
             </select>
           </div>
           <div>
@@ -420,7 +421,8 @@
             <select id="activeRoleSwitcher" onchange="switchActiveRole(this.value)" title="Simulasi Hak Akses (Khusus Super Admin)"
               class="hidden ml-1 pl-1.5 border-l border-slate-300 bg-transparent text-[10.5px] font-bold text-blue-700 focus:outline-none cursor-pointer">
               <option value="SUPER_ADMIN">Uji: Super Admin</option>
-              <option value="ADMIN_SEKOLAH">Uji: Admin / Kurikulum</option>
+              <option value="OPERATOR_TU">Uji: Operator / TU</option>
+              <option value="WAKA_KURIKULUM">Uji: Waka Kurikulum</option>
               <option value="GURU_MAPEL">Uji: Guru Mapel</option>
             </select>
           </div>
@@ -1121,60 +1123,67 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h1 class="text-xl font-extrabold text-navy-900">🛡️ Matriks Peran Pengguna (Role-Based Access Control)</h1>
-                <p class="text-xs text-slate-500">Atur pembagian hak akses antara Super Admin, Admin Sekolah / Waka Kurikulum, dan Guru Mata Pelajaran.</p>
+                <p class="text-xs text-slate-500">Pembagian tugas proporsional 4-Peran: Super Admin, Operator TU, Waka Kurikulum / Kepsek, dan Guru Mata Pelajaran.</p>
               </div>
               <span id="rbacCurrentStatusPill" class="px-3 py-1.5 rounded-full bg-navy-900 text-gold-400 text-xs font-extrabold">
                 Peran Aktif: Super Admin
               </span>
             </div>
 
-            <!-- TABEL MATRIKS HAK AKSES 3 PERAN -->
+            <!-- TABEL MATRIKS HAK AKSES 4 PERAN -->
             <div class="overflow-x-auto rounded-xl border border-slate-200">
               <table class="w-full text-left border-collapse text-xs">
                 <thead class="bg-navy-900 text-gold-400">
                   <tr>
                     <th class="py-3 px-4">Modul / Fitur DIRASA</th>
-                    <th class="py-3 px-4 text-center">🛡️ Super Admin</th>
-                    <th class="py-3 px-4 text-center">🏫 Admin / Kurikulum</th>
-                    <th class="py-3 px-4 text-center">👨‍🏫 Guru Mapel</th>
+                    <th class="py-3 px-3 text-center">🛡️ Super Admin</th>
+                    <th class="py-3 px-3 text-center">🏢 Operator TU</th>
+                    <th class="py-3 px-3 text-center">📊 Waka Kurikulum</th>
+                    <th class="py-3 px-3 text-center">👨‍🏫 Guru Mapel</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
                   <tr>
                     <td class="py-2.5 px-4 font-bold text-navy-900">Kelola Akun Pengguna & Peran (Users_Auth)</td>
-                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
-                    <td class="py-2.5 px-4 text-center text-slate-400 font-bold">⛔ Terkunci</td>
-                    <td class="py-2.5 px-4 text-center text-slate-400 font-bold">⛔ Terkunci</td>
+                    <td class="py-2.5 px-3 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-3 text-center text-slate-400 font-bold">⛔ Terkunci</td>
+                    <td class="py-2.5 px-3 text-center text-blue-700 font-bold">👁️ Lihat</td>
+                    <td class="py-2.5 px-3 text-center text-slate-400 font-bold">⛔ Terkunci</td>
                   </tr>
                   <tr class="bg-slate-50/50">
-                    <td class="py-2.5 px-4 font-bold text-navy-900">Tambah / Edit / Hapus Induk Master_Siswa & Master_Jadwal</td>
-                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
-                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
-                    <td class="py-2.5 px-4 text-center text-blue-700 font-bold">👁️ Lihat Saja</td>
+                    <td class="py-2.5 px-4 font-bold text-navy-900">Induk Master_Siswa & Master_Jadwal</td>
+                    <td class="py-2.5 px-3 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-3 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-3 text-center text-blue-700 font-bold">👁️ Lihat</td>
+                    <td class="py-2.5 px-3 text-center text-amber-700 font-bold">✏️ Jadwal Pribadi</td>
                   </tr>
                   <tr>
-                    <td class="py-2.5 px-4 font-bold text-navy-900">Kelola Bank TP & Lingkup Materi (Master_TP)</td>
-                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
-                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
-                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-4 font-bold text-navy-900">Bank TP & Lingkup Materi (Master_TP)</td>
+                    <td class="py-2.5 px-3 text-center text-blue-700 font-bold">👁️ Lihat</td>
+                    <td class="py-2.5 px-3 text-center text-slate-400 font-bold">⛔ Terkunci</td>
+                    <td class="py-2.5 px-3 text-center text-blue-700 font-bold">👁️ Validasi</td>
+                    <td class="py-2.5 px-3 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
                   </tr>
                   <tr class="bg-slate-50/50">
-                    <td class="py-2.5 px-4 font-bold text-navy-900">Input Presensi Harian & Jurnal Mengajar</td>
-                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
-                    <td class="py-2.5 px-4 text-center text-blue-700 font-bold">👁️ Supervisi</td>
-                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-4 font-bold text-navy-900">Presensi Harian & Jurnal Mengajar</td>
+                    <td class="py-2.5 px-3 text-center text-blue-700 font-bold">👁️ Log Sistem</td>
+                    <td class="py-2.5 px-3 text-center text-blue-700 font-bold">👁️ Rekap Absen</td>
+                    <td class="py-2.5 px-3 text-center text-blue-700 font-bold">👁️ Supervisi</td>
+                    <td class="py-2.5 px-3 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
                   </tr>
                   <tr>
-                    <td class="py-2.5 px-4 font-bold text-navy-900">Input & Ubah Nilai Siswa (Manajemen Nilai & KKTP)</td>
-                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
-                    <td class="py-2.5 px-4 text-center text-amber-700 font-bold">🔒 Read-Only</td>
-                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-4 font-bold text-navy-900">Manajemen Nilai & KKTP</td>
+                    <td class="py-2.5 px-3 text-center text-slate-400 font-bold">🔒 Terkunci</td>
+                    <td class="py-2.5 px-3 text-center text-slate-400 font-bold">⛔ Terkunci</td>
+                    <td class="py-2.5 px-3 text-center text-amber-700 font-bold">👁️ Pantau</td>
+                    <td class="py-2.5 px-3 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
                   </tr>
                   <tr class="bg-slate-50/50">
                     <td class="py-2.5 px-4 font-bold text-navy-900">AI Perangkat Ajar & Arsip Dokumen A4</td>
-                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
-                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
-                    <td class="py-2.5 px-4 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
+                    <td class="py-2.5 px-3 text-center text-blue-700 font-bold">👁️ Template</td>
+                    <td class="py-2.5 px-3 text-center text-slate-400 font-bold">⛔ Terkunci</td>
+                    <td class="py-2.5 px-3 text-center text-blue-700 font-bold">👁️ Reviu</td>
+                    <td class="py-2.5 px-3 text-center text-emerald-700 font-extrabold">✅ Penuh</td>
                   </tr>
                 </tbody>
               </table>
@@ -1199,7 +1208,8 @@
                 class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold bg-white" />
               <select id="rbacFormRole" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold bg-white">
                 <option value="GURU_MAPEL">Guru Mapel</option>
-                <option value="ADMIN_SEKOLAH">Admin / Kurikulum</option>
+                <option value="OPERATOR_TU">Operator / Admin TU</option>
+                <option value="WAKA_KURIKULUM">Waka Kurikulum</option>
                 <option value="SUPER_ADMIN">Super Admin</option>
               </select>
               <input id="rbacFormSchools" type="text" placeholder="Unit Sekolah (pisahkan koma)"
@@ -1488,20 +1498,25 @@
         label: "Super Admin",
         permissions: ["manage_users", "manage_master_siswa", "manage_jadwal", "manage_tp", "input_presensi_jurnal", "edit_nilai", "use_ai"]
       },
-      ADMIN_SEKOLAH: {
-        label: "Admin / Kurikulum",
-        permissions: ["manage_master_siswa", "manage_jadwal", "manage_tp", "input_presensi_jurnal", "use_ai"]
+      OPERATOR_TU: {
+        label: "Operator / Admin TU",
+        permissions: ["manage_master_siswa", "manage_jadwal", "input_presensi_jurnal"]
+      },
+      WAKA_KURIKULUM: {
+        label: "Waka Kurikulum",
+        permissions: ["manage_tp", "input_presensi_jurnal", "use_ai"]
       },
       GURU_MAPEL: {
         label: "Guru Mapel",
-        permissions: ["manage_tp", "input_presensi_jurnal", "edit_nilai", "use_ai"]
+        permissions: ["manage_jadwal", "manage_tp", "input_presensi_jurnal", "edit_nilai", "use_ai"]
       }
     };
 
     function normalizeRoleCode(rawRole) {
       const r = String(rawRole || "").trim().toUpperCase();
       if (r.includes("SUPER") || r.includes("UTAMA")) return "SUPER_ADMIN";
-      if (r.includes("ADMIN") || r.includes("KURIKULUM") || r.includes("OPERATOR") || r.includes("KEPALA")) return "ADMIN_SEKOLAH";
+      if (r.includes("OPERATOR") || r.includes("TU") || r.includes("ADMIN")) return "OPERATOR_TU";
+      if (r.includes("WAKA") || r.includes("KURIKULUM") || r.includes("KEPALA") || r.includes("KEPSEK")) return "WAKA_KURIKULUM";
       return "GURU_MAPEL";
     }
 
@@ -1522,8 +1537,13 @@
 
       const badgeTextEl = document.getElementById("topbarRoleBadgeText");
       if (badgeTextEl) {
-        const icon = role === "SUPER_ADMIN" ? "🛡️" : (role === "ADMIN_SEKOLAH" ? "🏫" : "👨‍🏫");
-        badgeTextEl.textContent = `${icon} ${cfg.label}`;
+        const iconMap = {
+          SUPER_ADMIN: "🛡️",
+          OPERATOR_TU: "🏢",
+          WAKA_KURIKULUM: "📊",
+          GURU_MAPEL: "👨‍🏫"
+        };
+        badgeTextEl.textContent = `${iconMap[role] || "👨‍🏫"} ${cfg.label}`;
       }
 
       const switcher = document.getElementById("activeRoleSwitcher");
@@ -1547,13 +1567,16 @@
       if (heroTitle && heroSub) {
         if (role === "SUPER_ADMIN") {
           heroTitle.textContent = "Ringkasan Eksekutif Akademik";
-          heroSub.textContent = "Kendali penuh lintas satuan pendidikan, manajemen pengguna, serta status ketercapaian Tujuan Pembelajaran secara terpadu.";
-        } else if (role === "ADMIN_SEKOLAH") {
-          heroTitle.textContent = "Dashboard Supervisi & Kurikulum";
-          heroSub.textContent = "Pantau populasi peserta didik, kelola jadwal induk sekolah, dan supervisi keterlaksanaan jurnal serta presensi harian.";
+          heroSub.textContent = "Tata kelola sistem, manajemen akun pengguna, template dokumen, dan sinkronisasi database lintas satuan pendidikan.";
+        } else if (role === "OPERATOR_TU") {
+          heroTitle.textContent = "Pusat Data Induk & Tata Usaha";
+          heroSub.textContent = "Kelola Master Peserta Didik, jadwal induk sekolah, serta pantau rekap presensi harian dengan aman tanpa akses ke nilai.";
+        } else if (role === "WAKA_KURIKULUM") {
+          heroTitle.textContent = "Dashboard Supervisi Kurikulum";
+          heroSub.textContent = "Pantau keterlaksanaan jurnal mengajar, ketuntasan nilai KKTP, serta validasi TP dan perangkat ajar guru.";
         } else {
           heroTitle.textContent = "Ruang Kerja Mengajar Harian";
-          heroSub.textContent = "Fokus pada jadwal tatap muka hari ini, presensi siswa, jurnal mengajar, manajemen nilai KKTP, dan penyusunan perangkat ajar AI.";
+          heroSub.textContent = "Kelola jadwal pribadi, presensi kelas, jurnal mengajar, Bank TP, manajemen nilai KKTP, dan AI perangkat ajar.";
         }
       }
 
@@ -4074,7 +4097,9 @@
         const rCode = normalizeRoleCode(u.role);
         const badgeCls = rCode === "SUPER_ADMIN"
           ? "bg-navy-900 text-gold-400"
-          : (rCode === "ADMIN_SEKOLAH" ? "bg-amber-100 text-amber-900" : "bg-blue-50 text-blue-700");
+          : (rCode === "OPERATOR_TU"
+            ? "bg-emerald-100 text-emerald-900"
+            : (rCode === "WAKA_KURIKULUM" ? "bg-amber-100 text-amber-900" : "bg-blue-50 text-blue-700"));
         const isMain = u.username.toLowerCase() === "dika" || u.username.toLowerCase() === "andika";
         return `
           <tr class="hover:bg-slate-50">
