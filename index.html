@@ -939,6 +939,155 @@
           </div>
         </section>
 
+        <!-- 8. VIEW: AI PERANGKAT AJAR (DIRASA A4 STUDIO) -->
+        <section id="view-ai" class="hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold text-navy-900">AI Perangkat Ajar (A4 Studio)</h1>
+              <p class="text-xs text-slate-500 mt-0.5">Susun ATP, Modul Ajar, LKPD, Soal Evaluasi, &amp; Remedial otomatis dengan Gemini AI.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-2">1. Pilih Jenis Dokumen</label>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <button type="button" id="aiDoc-ATP" onclick="selectAIDocType('ATP')" class="ai-doc-btn px-3 py-2.5 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 text-xs font-extrabold">ATP</button>
+                  <button type="button" id="aiDoc-MODUL" onclick="selectAIDocType('MODUL')" class="ai-doc-btn px-3 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold">Modul Ajar</button>
+                  <button type="button" id="aiDoc-LKPD" onclick="selectAIDocType('LKPD')" class="ai-doc-btn px-3 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold">LKPD / Bahan</button>
+                  <button type="button" id="aiDoc-SOAL" onclick="selectAIDocType('SOAL')" class="ai-doc-btn px-3 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold">Soal STS/SAS</button>
+                  <button type="button" id="aiDoc-REMEDIAL" onclick="selectAIDocType('REMEDIAL')" class="ai-doc-btn px-3 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold">Remedial</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit Sekolah</label>
+                  <select id="aiSchool" onchange="onAISchoolChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Kelas / Rombel</label>
+                  <select id="aiKelas" onchange="onAIKelasChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Mata Pelajaran</label>
+                  <select id="aiMapel" onchange="onAIMapelChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Alokasi Waktu</label>
+                  <input id="aiAlokasi" type="text" value="2 x 40 Menit (1 Pertemuan)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Model / Pendekatan Pembelajaran</label>
+                <input id="aiModel" type="text" value="Deep Learning / Discovery Learning" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Filter Lingkup Materi</label>
+                <select id="aiLMSelect" onchange="onAILMChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-[11px] font-bold text-slate-600">Pilih TP</label>
+                  <span id="aiTpScopeBadge" class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-extrabold">Mode 1 TP</span>
+                </div>
+                <select id="aiTpSelect" onchange="onAITpSelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Isi TP &amp; Materi</label>
+                <textarea id="aiTpMateri" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Catatan Tambahan Guru (Opsional)</label>
+                <textarea id="aiExtra" rows="2" placeholder="Misal: sertakan soal HOTS, fokus literasi, dll..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium"></textarea>
+              </div>
+
+              <button id="btnGenerateAI" type="button" onclick="generateAIDocument()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow transition">
+                ✨ Susun Perangkat Ajar dengan AI
+              </button>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col min-h-[480px]">
+              <div id="aiEmptyBox" class="flex-1 flex flex-col items-center justify-center text-center text-slate-400 p-8 space-y-2">
+                <div class="text-4xl">📄</div>
+                <div class="text-sm font-extrabold text-slate-600">Kanvas Dokumen A4 Siap Digunakan</div>
+                <p class="text-xs max-w-sm">Pilih jenis dokumen, sekolah, kelas, dan TP di sebelah kiri, lalu klik <strong>Susun Perangkat Ajar dengan AI</strong>.</p>
+              </div>
+
+              <div id="aiLoadingBox" class="hidden flex-1 flex flex-col items-center justify-center text-center p-8 space-y-3">
+                <div class="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                <div class="text-xs font-extrabold text-navy-900">Gemini AI sedang menyusun dokumen A4 Anda...</div>
+              </div>
+
+              <div id="aiCanvasWorkspace" class="hidden flex-col gap-3 flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+                  <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                    <span>Tema:</span>
+                    <button type="button" onclick="changeAICanvasTheme('editorial')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">Editorial</button>
+                    <button type="button" onclick="changeAICanvasTheme('navy')" class="px-2 py-1 rounded-lg bg-navy-900 text-gold-400">Navy-Gold</button>
+                    <button type="button" onclick="changeAICanvasTheme('emerald')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white">Emerald</button>
+                    <span id="aiEditModeBadge" class="hidden ml-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">Mode Edit Aktif</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" id="btnToggleCanvasEdit" onclick="toggleAICanvasEdit()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] font-bold">✏️ Edit Kanvas</button>
+                    <button type="button" onclick="copyAIOutput()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] font-bold">📋 Salin</button>
+                    <button type="button" onclick="exportAIOutputToWord()" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold">Word</button>
+                    <button type="button" onclick="downloadAICanvasAsPDF()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">PDF A4</button>
+                    <button type="button" onclick="saveAIOutputToArsip()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">💾 Arsipkan</button>
+                  </div>
+                </div>
+
+                <div id="aiResultBox" class="dirasa-paper text-xs overflow-x-auto flex-1"></div>
+
+                <div class="pt-2 border-t border-slate-200 space-y-2">
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="refineAICanvasDocument('Perdalam materi dan tambahkan rubrik penilaian detail')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10.5px] font-bold">🔍 Perdalam &amp; Rubrik</button>
+                    <button type="button" onclick="refineAICanvasDocument('Tambahkan 5 soal HOTS pilihan ganda dan uraian beserta kunci jawaban')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10.5px] font-bold">🧠 Tambah Soal HOTS</button>
+                    <button type="button" onclick="refineAICanvasDocument('Ringkas dokumen agar padat dan muat 1 halaman A4')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10.5px] font-bold">✂️ Ringkas 1 Halaman</button>
+                    <button type="button" onclick="sendAIOutputToJurnal()" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[10.5px] font-bold">📘 Kirim ke Jurnal</button>
+                  </div>
+                  <div class="flex gap-2">
+                    <input id="aiRefineCustomInput" type="text" placeholder="Instruksi revisi kustom..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium" />
+                    <button type="button" onclick="refineAICanvasDocument()" class="px-4 py-2 rounded-xl bg-navy-900 text-gold-400 text-xs font-extrabold">Revisi AI</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. VIEW: DATABASE & ARSIP -->
+        <section id="view-arsip" class="hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold text-navy-900">Database &amp; Arsip Perangkat AI</h1>
+              <p class="text-xs text-slate-500 mt-0.5">Kelola arsip dokumen perangkat ajar AI dan lakukan backup/restore data lokal (.JSON).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="downloadFullBackupJSON()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow transition">
+                ⬇ Backup JSON Lengkap
+              </button>
+              <button type="button" onclick="openApiConfigModal()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-extrabold shadow transition">
+                ⚙ Pengaturan / Impor JSON
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h2 class="text-sm font-extrabold text-navy-900">Daftar Arsip Perangkat Ajar AI</h2>
+            <div id="arsipListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+        </section>
+
       </main>
     </div>
   </div>
@@ -3454,59 +3603,82 @@
     }
 
     function onAISchoolChange() {
-      const sch = document.getElementById("aiSchool").value;
+      const schEl = document.getElementById("aiSchool");
+      const klsEl = document.getElementById("aiKelas");
+      if (!schEl || !klsEl) return;
+      const sch = schEl.value;
       const classes = getClassesBySchool(sch);
-      document.getElementById("aiKelas").innerHTML = classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      klsEl.innerHTML = classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
       onAIKelasChange();
     }
 
     function onAIKelasChange() {
-      const sch = document.getElementById("aiSchool").value;
-      const kls = document.getElementById("aiKelas").value;
+      const schEl = document.getElementById("aiSchool");
+      const klsEl = document.getElementById("aiKelas");
+      const mapelEl = document.getElementById("aiMapel");
+      if (!schEl || !klsEl || !mapelEl) return;
+      const sch = schEl.value;
+      const kls = klsEl.value;
       const mapels = getMapelsForSchoolAndClass(sch, kls);
-      document.getElementById("aiMapel").innerHTML = mapels.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+      mapelEl.innerHTML = mapels.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
       onAIMapelChange();
     }
 
     function onAIMapelChange() {
-      const sch = document.getElementById("aiSchool").value;
-      const kls = document.getElementById("aiKelas").value;
-      const mapel = document.getElementById("aiMapel").value;
+      const schEl = document.getElementById("aiSchool");
+      const klsEl = document.getElementById("aiKelas");
+      const mapelEl = document.getElementById("aiMapel");
+      const lmSel = document.getElementById("aiLMSelect");
+      if (!schEl || !klsEl || !mapelEl || !lmSel) return;
+      const sch = schEl.value;
+      const kls = klsEl.value;
+      const mapel = mapelEl.value;
       const allTP = getFilteredTPs(sch, kls, mapel, "ALL");
       const lms = Array.from(new Set(allTP.map(t => t.materi || "Lingkup Materi Umum")));
-      document.getElementById("aiLMSelect").innerHTML = `<option value="ALL">Semua Lingkup Materi (${lms.length})</option>` +
+      lmSel.innerHTML = `<option value="ALL">Semua Lingkup Materi (${lms.length})</option>` +
         lms.map(lm => `<option value="${escapeHtml(lm)}">${escapeHtml(lm)}</option>`).join("");
       onAILMChange();
     }
 
     function onAILMChange() {
-      const sch = document.getElementById("aiSchool").value;
-      const kls = document.getElementById("aiKelas").value;
-      const mapel = document.getElementById("aiMapel").value;
-      const lm = document.getElementById("aiLMSelect").value;
-      const tps = getFilteredTPs(sch, kls, mapel, lm);
+      const schEl = document.getElementById("aiSchool");
+      const klsEl = document.getElementById("aiKelas");
+      const mapelEl = document.getElementById("aiMapel");
+      const lmEl = document.getElementById("aiLMSelect");
       const tpSel = document.getElementById("aiTpSelect");
+      if (!schEl || !klsEl || !mapelEl || !lmEl || !tpSel) return;
+      const sch = schEl.value;
+      const kls = klsEl.value;
+      const mapel = mapelEl.value;
+      const lm = lmEl.value;
+      const tps = getFilteredTPs(sch, kls, mapel, lm);
       tpSel.innerHTML = (tps.length > 1 ? `<option value="__ALL__">📚 Semua TP pada Filter Ini (${tps.length} TP)</option>` : "") +
         tps.map(t => `<option value="${escapeHtml(t.kode)}">${escapeHtml(t.kode)} — ${escapeHtml((t.materi || t.deskripsi).slice(0, 32))}</option>`).join("");
       onAITpSelectChange();
     }
 
     function onAITpSelectChange() {
-      const sch = document.getElementById("aiSchool").value;
-      const kls = document.getElementById("aiKelas").value;
-      const mapel = document.getElementById("aiMapel").value;
-      const lm = document.getElementById("aiLMSelect").value;
-      const val = document.getElementById("aiTpSelect").value;
+      const schEl = document.getElementById("aiSchool");
+      const klsEl = document.getElementById("aiKelas");
+      const mapelEl = document.getElementById("aiMapel");
+      const lmEl = document.getElementById("aiLMSelect");
+      const tpSel = document.getElementById("aiTpSelect");
       const badge = document.getElementById("aiTpScopeBadge");
       const area = document.getElementById("aiTpMateri");
+      if (!schEl || !klsEl || !mapelEl || !lmEl || !tpSel || !area) return;
+      const sch = schEl.value;
+      const kls = klsEl.value;
+      const mapel = mapelEl.value;
+      const lm = lmEl.value;
+      const val = tpSel.value;
 
       if (val === "__ALL__") {
         const tps = getFilteredTPs(sch, kls, mapel, lm);
-        badge.textContent = `Multi-TP (${tps.length})`;
+        if (badge) badge.textContent = `Multi-TP (${tps.length})`;
         area.value = tps.map((t, i) => `${i + 1}. [${t.kode}] (${t.materi || "Umum"}): ${t.deskripsi}`).join("\n");
       } else {
         const t = appState.tp.find(x => x.kode === val);
-        badge.textContent = "Mode 1 TP";
+        if (badge) badge.textContent = "Mode 1 TP";
         area.value = t ? `[${t.kode}] (${t.materi || "Umum"}): ${t.deskripsi}` : "";
       }
     }
@@ -3828,6 +4000,7 @@ ${appState.lastGeneratedAIMarkdown}`;
 
     function renderArsipView() {
       const box = document.getElementById("arsipListContainer");
+      if (!box) return;
       if (appState.arsipAI.length === 0) {
         box.innerHTML = `<div class="col-span-2 py-10 text-center text-xs text-slate-400 bg-slate-50 rounded-xl">Belum ada perangkat ajar AI yang diarsipkan.</div>`;
         return;
