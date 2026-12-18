@@ -1088,6 +1088,85 @@
           </div>
         </section>
 
+        <!-- 10. VIEW: HAK AKSES & PENGGUNA (RBAC) -->
+        <section id="view-rbac" class="hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold text-navy-900">Hak Akses &amp; Manajemen Pengguna (RBAC)</h1>
+              <p class="text-xs text-slate-500 mt-0.5">Kelola akun guru, operator TU, dan waka kurikulum beserta status aktifnya.</p>
+            </div>
+            <span id="rbacCurrentStatusPill" class="px-3.5 py-1.5 rounded-full bg-navy-900 text-gold-400 text-xs font-extrabold">
+              Peran Aktif: Super Admin
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Form Tambah / Perbarui Akun -->
+            <div class="lg:col-span-4 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+              <h2 class="text-sm font-extrabold text-navy-900">➕ Tambah / Perbarui Akun</h2>
+              <form onsubmit="handleAddOrUpdateRbacUser(event)" class="space-y-3 text-xs">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Username *</label>
+                  <input id="rbacFormUsername" type="text" required placeholder="Contoh: siti.aminah"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Kata Sandi *</label>
+                  <input id="rbacFormPassword" type="password" required minlength="6" placeholder="Min. 6 karakter"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Lengkap &amp; Gelar *</label>
+                  <input id="rbacFormNama" type="text" required placeholder="Siti Aminah, S.Pd."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Peran Pengguna (RBAC) *</label>
+                  <select id="rbacFormRole" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold">
+                    <option value="GURU_MAPEL">👨‍🏫 Guru Mapel</option>
+                    <option value="OPERATOR_TU">🏢 Operator / Admin TU</option>
+                    <option value="WAKA_KURIKULUM">📊 Waka Kurikulum</option>
+                    <option value="SUPER_ADMIN">🛡️ Super Admin</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Unit Sekolah (pisahkan koma)</label>
+                  <input id="rbacFormSchools" type="text" placeholder="SMPN 1 Sukaresmi, SMP IT Darussalam Al-Bisri"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-medium" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold shadow transition">
+                  💾 Simpan Akun Pengguna
+                </button>
+              </form>
+            </div>
+
+            <!-- Tabel Daftar Pengguna -->
+            <div class="lg:col-span-8 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-extrabold text-navy-900">Daftar Akun Pengguna Terdaftar</h2>
+                <button type="button" onclick="renderRbacUsersTable()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">
+                  ↻ Muat Ulang
+                </button>
+              </div>
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead class="bg-navy-900 text-gold-400">
+                    <tr>
+                      <th class="py-3 px-4">Username</th>
+                      <th class="py-3 px-4">Nama Lengkap</th>
+                      <th class="py-3 px-4">Peran</th>
+                      <th class="py-3 px-4">Unit Sekolah</th>
+                      <th class="py-3 px-4">Status</th>
+                      <th class="py-3 px-4 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rbacUsersTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
       </main>
     </div>
   </div>
