@@ -2145,18 +2145,24 @@
     function normalizeClassLabel(raw) {
       let s = String(raw || "").trim().toUpperCase().replace(/\s+/g, " ");
       if (!s || s === "-") return "";
-      s = s.replace(/^VIII(?=\s|[A-Z0-9\.]|$)\s*/, "8")
-           .replace(/^VII(?=\s|[A-Z0-9\.]|$)\s*/, "7")
-           .replace(/^IX(?=\s|[A-Z0-9\.]|$)\s*/, "9")
-           .replace(/^XII(?=\s|[A-Z0-9\.]|$)\s*/, "12")
+      // Hapus awalan kata KELAS jika ada
+      s = s.replace(/^KELAS\s+/, "");
+      // Konversi Romawi ke Angka
+      s = s.replace(/^XII(?=\s|[A-Z0-9\.]|$)\s*/, "12")
            .replace(/^XI(?=\s|[A-Z0-9\.]|$)\s*/, "11")
-           .replace(/^X(?=\s|[A-Z0-9\.]|$)\s*/, "10");
+           .replace(/^X(?=\s|[A-Z0-9\.]|$)\s*/, "10")
+           .replace(/^VIII(?=\s|[A-Z0-9\.]|$)\s*/, "8")
+           .replace(/^VII(?=\s|[A-Z0-9\.]|$)\s*/, "7")
+           .replace(/^IX(?=\s|[A-Z0-9\.]|$)\s*/, "9");
+      // Normalisasi spasi untuk SMP (8 A -> 8A)
       if (/^(7|8|9)\s+[A-Z]$/.test(s)) s = s.replace(/\s+/, "");
+      // Normalisasi spasi untuk SMA (12IPA -> 12 IPA)
       if (/^(10|11|12)\s*(IPA|IPS|BAHASA|AGAMA|MIPA)\b/.test(s)) {
         s = s.replace(/^(10|11|12)\s*(IPA|IPS|BAHASA|AGAMA|MIPA)\b/, "$1 $2");
       }
+      // Normalisasi desimal SMPN 1 Sukaresmi (810 -> 8.10, 72 -> 7.2)
       if (/^[789]\d{1,2}$/.test(s)) s = s[0] + "." + s.slice(1);
-      return s;
+      return s.trim();
     }
 
     function getIndonesianDayName(dateStr = "") {
@@ -2787,18 +2793,21 @@
           <button onclick="switchView('jadwal')" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold">Lihat Semua Jadwal</button>
         </div>`;
       } else {
-        todayBox.innerHTML = todaySessions.map(j => `
+        todayBox.innerHTML = todaySessions.map(j => {
+          const dispKls = resolveDisplayKelas(j);
+          return `
           <div class="p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 flex flex-wrap items-center justify-between gap-2 transition">
             <div>
               <div class="text-xs font-extrabold text-navy-900">Jam Ke-${escapeHtml(j.jamKe)} (${escapeHtml(j.waktu)}) • ${escapeHtml(j.mapel)}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(j.sekolah)} — Kelas <strong>${escapeHtml(j.kelas)}</strong></div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(j.sekolah)} — Kelas <strong>${escapeHtml(dispKls)}</strong></div>
             </div>
             <div class="flex gap-1.5">
-              <button onclick="jumpToPresensi('${escapeHtml(j.sekolah)}','${escapeHtml(j.kelas)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">Presensi</button>
-              <button onclick="jumpToJurnal('${escapeHtml(j.sekolah)}','${escapeHtml(j.kelas)}','${escapeHtml(j.mapel)}','${escapeHtml(j.jamKe)}')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold">Jurnal</button>
+              <button onclick="jumpToPresensi('${escapeHtml(j.sekolah)}','${escapeHtml(dispKls)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">Presensi</button>
+              <button onclick="jumpToJurnal('${escapeHtml(j.sekolah)}','${escapeHtml(dispKls)}','${escapeHtml(j.mapel)}','${escapeHtml(j.jamKe)}')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold">Jurnal</button>
             </div>
           </div>
-        `).join("");
+        `;
+        }).join("");
       }
     }
 
@@ -3075,6 +3084,33 @@
       renderJadwalView();
     }
 
+    function resolveDisplayKelas(j) {
+      const k = normalizeClassLabel(j.kelas || "");
+      if (k && k !== "-") return k;
+
+      const sek = String(j.sekolah || "");
+      const har = String(j.hari || "").toLowerCase();
+      const map = String(j.mapel || "").toLowerCase();
+      const jam = String(j.jamKe || "");
+
+      // Fallback cerdas sesuai jadwal resmi jika kolom Kelas di Sheets kosong
+      if (sek.includes("Darussalam")) {
+        if (har === "senin" && map.includes("indonesia")) return "9";
+        if (har === "senin" && map.includes("arab")) return "8A";
+        if (har === "selasa" && map.includes("indonesia")) return "8A";
+        if (har === "selasa" && map.includes("arab")) return "8B";
+        if (har === "rabu" && jam.includes("4")) return "8A";
+        if (har === "rabu" && jam.includes("5")) return "8B";
+        if (har === "kamis" && jam.includes("1")) return "8B";
+        if (har === "kamis" && jam.includes("2")) return "9";
+      }
+      if (sek.includes("Adda'wah") || sek.includes("Addawah")) {
+        if (har === "sabtu" && jam.includes("1")) return "12 IPS";
+        if (har === "sabtu" && jam.includes("2")) return "12 IPA";
+      }
+      return "-";
+    }
+
     function renderJadwalView() {
       const schEl = document.getElementById("filterJadwalSchool");
       const mapelEl = document.getElementById("filterJadwalMapel");
@@ -3105,14 +3141,15 @@
       const kpiUnit = document.getElementById("jadwalKpiUnit");
       if (kpiTotal) kpiTotal.textContent = baseSch.length + " Sesi";
       if (kpiHari) kpiHari.textContent = baseSch.filter(j => j.hari.toLowerCase() === todayName.toLowerCase()).length + " Sesi";
-      if (kpiRombel) kpiRombel.textContent = new Set(baseSch.map(j => `${j.sekolah}-${j.kelas}`)).size + " Kelas";
+      if (kpiRombel) kpiRombel.textContent = new Set(baseSch.map(j => `${j.sekolah}-${resolveDisplayKelas(j)}`)).size + " Kelas";
       if (kpiUnit) kpiUnit.textContent = new Set(baseSch.map(j => j.sekolah)).size + " Unit";
 
       const filtered = baseSch.filter(j => {
         if (appState.jadwalFilterDay === "TODAY" && j.hari.toLowerCase() !== todayName.toLowerCase()) return false;
         if (appState.jadwalFilterDay !== "ALL" && appState.jadwalFilterDay !== "TODAY" && j.hari.toLowerCase() !== appState.jadwalFilterDay.toLowerCase()) return false;
         if (mapel !== "ALL" && normalizeMapelTitle(j.mapel) !== mapel) return false;
-        if (q && !(`${j.kelas} ${j.mapel} ${j.waktu} ${j.sekolah}`.toLowerCase().includes(q))) return false;
+        const dispKls = resolveDisplayKelas(j);
+        if (q && !(`${dispKls} ${j.mapel} ${j.waktu} ${j.sekolah}`.toLowerCase().includes(q))) return false;
         return true;
       });
 
@@ -3136,20 +3173,23 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 bg-white">
-                ${filtered.map(j => `
+                ${filtered.map(j => {
+                  const dispKls = resolveDisplayKelas(j);
+                  return `
                   <tr class="hover:bg-slate-50">
                     <td class="py-2.5 px-4 font-extrabold text-navy-900">${escapeHtml(j.hari)}</td>
                     <td class="py-2.5 px-4">Jam ${escapeHtml(j.jamKe)} (${escapeHtml(j.waktu)})</td>
                     <td class="py-2.5 px-4 font-bold">${escapeHtml(j.sekolah)}</td>
-                    <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-extrabold">${escapeHtml(j.kelas)}</span></td>
+                    <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-extrabold">${escapeHtml(dispKls)}</span></td>
                     <td class="py-2.5 px-4 font-bold">${escapeHtml(j.mapel)}</td>
                     <td class="py-2.5 px-4 text-right whitespace-nowrap space-x-1.5">
-                      <button onclick="jumpToPresensi('${escapeHtml(j.sekolah)}','${escapeHtml(j.kelas)}')" class="text-emerald-700 font-bold hover:underline">Presensi</button>
-                      <button onclick="jumpToJurnal('${escapeHtml(j.sekolah)}','${escapeHtml(j.kelas)}','${escapeHtml(j.mapel)}','${escapeHtml(j.jamKe)}')" class="text-blue-700 font-bold hover:underline">Jurnal</button>
+                      <button onclick="jumpToPresensi('${escapeHtml(j.sekolah)}','${escapeHtml(dispKls)}')" class="text-emerald-700 font-bold hover:underline">Presensi</button>
+                      <button onclick="jumpToJurnal('${escapeHtml(j.sekolah)}','${escapeHtml(dispKls)}','${escapeHtml(j.mapel)}','${escapeHtml(j.jamKe)}')" class="text-blue-700 font-bold hover:underline">Jurnal</button>
                       ${canManageJadwal ? `<button onclick="deleteJadwalItem(${j.rowNum || 0},'${escapeHtml(j.hari)}','${escapeHtml(j.jamKe)}')" class="text-rose-600 font-bold hover:underline">Hapus</button>` : ""}
                     </td>
                   </tr>
-                `).join("")}
+                `;
+                }).join("")}
               </tbody>
             </table>
           </div>`;
@@ -3167,20 +3207,23 @@
               <span class="font-extrabold text-sm text-navy-900">${day} ${day.toLowerCase() === todayName.toLowerCase() ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-blue-600 text-white text-[9px]">HARI INI</span>' : ""}</span>
               <span class="text-[11px] font-bold text-slate-500">${grouped[day].length} Sesi</span>
             </div>
-            ${grouped[day].map(j => `
+            ${grouped[day].map(j => {
+              const dispKls = resolveDisplayKelas(j);
+              return `
               <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5 shadow-sm">
                 <div class="flex items-center justify-between">
                   <span class="text-[11px] font-extrabold text-blue-700">Jam Ke-${escapeHtml(j.jamKe)} • ${escapeHtml(j.waktu)}</span>
                   ${canManageJadwal ? `<button onclick="deleteJadwalItem(${j.rowNum || 0},'${escapeHtml(j.hari)}','${escapeHtml(j.jamKe)}')" class="text-rose-400 hover:text-rose-600 text-[10px] font-bold">✕</button>` : ""}
                 </div>
-                <div class="text-xs font-extrabold text-navy-900">${escapeHtml(j.mapel)} — Kelas ${escapeHtml(j.kelas)}</div>
+                <div class="text-xs font-extrabold text-navy-900">${escapeHtml(j.mapel)} — Kelas ${escapeHtml(dispKls)}</div>
                 <div class="text-[11px] text-slate-500">${escapeHtml(j.sekolah)}</div>
                 <div class="flex gap-1.5 pt-1">
-                  <button onclick="jumpToPresensi('${escapeHtml(j.sekolah)}','${escapeHtml(j.kelas)}')" class="flex-1 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">Presensi</button>
-                  <button onclick="jumpToJurnal('${escapeHtml(j.sekolah)}','${escapeHtml(j.kelas)}','${escapeHtml(j.mapel)}','${escapeHtml(j.jamKe)}')" class="flex-1 py-1 rounded-lg bg-blue-50 text-blue-700 text-[10px] font-extrabold">Jurnal</button>
+                  <button onclick="jumpToPresensi('${escapeHtml(j.sekolah)}','${escapeHtml(dispKls)}')" class="flex-1 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">Presensi</button>
+                  <button onclick="jumpToJurnal('${escapeHtml(j.sekolah)}','${escapeHtml(dispKls)}','${escapeHtml(j.mapel)}','${escapeHtml(j.jamKe)}')" class="flex-1 py-1 rounded-lg bg-blue-50 text-blue-700 text-[10px] font-extrabold">Jurnal</button>
                 </div>
               </div>
-            `).join("")}
+            `;
+            }).join("")}
           </div>
         `).join("") + `</div>`;
     }
@@ -3261,9 +3304,9 @@
       if (list.length === 0) { wrap.classList.add("hidden"); return; }
       wrap.classList.remove("hidden");
       chips.innerHTML = list.map(j => `
-        <button type="button" onclick="document.getElementById('presensiSchool').value='${escapeHtml(j.sekolah)}';populatePresensiKelas('${escapeHtml(j.kelas)}')"
+        <button type="button" onclick="document.getElementById('presensiSchool').value='${escapeHtml(j.sekolah)}';populatePresensiKelas('${escapeHtml(resolveDisplayKelas(j))}')"
           class="px-3 py-1 rounded-full bg-white border border-slate-300 hover:border-blue-500 text-[11px] font-bold">
-          Jam ${escapeHtml(j.jamKe)} • ${escapeHtml(j.mapel)} (${escapeHtml(j.kelas)})
+          Jam ${escapeHtml(j.jamKe)} • ${escapeHtml(j.mapel)} (${escapeHtml(resolveDisplayKelas(j))})
         </button>
       `).join("");
     }
@@ -3375,8 +3418,8 @@
       const todayList = appState.jadwal.filter(j => j.hari.toLowerCase() === todayName.toLowerCase());
       if (chipsEl) {
         chipsEl.innerHTML = todayList.length
-          ? todayList.map(j => `<button type="button" onclick="jumpToJurnal('${escapeHtml(j.sekolah)}','${escapeHtml(j.kelas)}','${escapeHtml(j.mapel)}','${escapeHtml(j.jamKe)}')"
-              class="px-3 py-1 rounded-full bg-white border border-slate-300 hover:border-blue-500 text-[11px] font-bold">Jam ${escapeHtml(j.jamKe)} • ${escapeHtml(j.mapel)} (${escapeHtml(j.kelas)})</button>`).join("")
+          ? todayList.map(j => `<button type="button" onclick="jumpToJurnal('${escapeHtml(j.sekolah)}','${escapeHtml(resolveDisplayKelas(j))}','${escapeHtml(j.mapel)}','${escapeHtml(j.jamKe)}')"
+              class="px-3 py-1 rounded-full bg-white border border-slate-300 hover:border-blue-500 text-[11px] font-bold">Jam ${escapeHtml(j.jamKe)} • ${escapeHtml(j.mapel)} (${escapeHtml(resolveDisplayKelas(j))})</button>`).join("")
           : `<span class="text-xs text-slate-400">Tidak ada jadwal otomatis pada hari ${todayName}.</span>`;
       }
 
@@ -3389,7 +3432,7 @@
     function onJurnalKelasChange(prefMapel = "") {
       const sch = document.getElementById("jurnalSchool").value;
       const kls = document.getElementById("jurnalKelas").value;
-      const sessions = appState.jadwal.filter(j => j.sekolah === sch && j.kelas === kls);
+      const sessions = appState.jadwal.filter(j => j.sekolah === sch && resolveDisplayKelas(j) === kls);
       const jamSel = document.getElementById("jurnalJamSelect");
       jamSel.innerHTML = `<option value="">-- Sesi --</option>` +
         sessions.map(s => `<option value="${escapeHtml(s.jamKe)}" data-mapel="${escapeHtml(s.mapel)}">${escapeHtml(s.hari)} Jam ${escapeHtml(s.jamKe)} (${escapeHtml(s.waktu)})</option>`).join("");
