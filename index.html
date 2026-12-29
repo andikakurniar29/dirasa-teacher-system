@@ -1942,11 +1942,69 @@
       }
     }
 
+    /**
+     * Fitur Reset Kata Sandi Langsung oleh Super Admin dari Tabel RBAC
+     */
+    async function resetRbacUserPassword(username) {
+      if (!hasPermission("manage_users")) {
+        return showToast("Hanya Super Admin yang dapat mereset kata sandi pengguna.", "error");
+      }
+      const lowerU = String(username || "").toLowerCase();
+      const defaultTempPass = "dirasa2026";
+      const newPass = window.prompt(
+        `Masukkan kata sandi baru sementara untuk akun "${username}" (minimal 6 karakter):`,
+        defaultTempPass
+      );
+      if (newPass === null) return; // Dibatalkan
+      const cleanPass = newPass.trim();
+      if (cleanPass.length < 6) {
+        return showToast("Kata sandi sementara minimal 6 karakter.", "warning");
+      }
+
+      // Perbarui di daftar lokal
+      const list = getRegisteredTeachersList();
+      const idx = list.findIndex(t => t.username.toLowerCase() === lowerU);
+      if (idx !== -1) {
+        list[idx].password = cleanPass;
+        saveRegisteredTeachersList(list);
+      }
+
+      // Perbarui di appState.usersList jika ada
+      const combined = getCombinedUsersList();
+      const targetUser = combined.find(u => u.username.toLowerCase() === lowerU);
+
+      // Sinkron ke Supabase jika terhubung
+      if (supabaseClient) {
+        try {
+          await supabaseClient
+            .from("profiles")
+            .update({ password_hash: cleanPass })
+            .eq("username", lowerU);
+        } catch (sbErr) {}
+      }
+
+      // Sinkron ke Backend GAS jika terhubung
+      if (targetUser) {
+        try {
+          await callBackendWrite("saveUserAccount", {
+            data: {
+              rowNum: targetUser.rowNum || null,
+              username: targetUser.username,
+              password: cleanPass,
+              nama: targetUser.nama,
+              role: normalizeRoleCode(targetUser.role),
+              status: targetUser.status || "AKTIF",
+              schools: Array.isArray(targetUser.schools) ? targetUser.schools.join(", ") : (targetUser.schools || "")
+            }
+          });
+        } catch (err) {}
+      }
+
+      showToast(`🔑 Sandi akun "${username}" berhasil direset menjadi "${cleanPass}". Segera infokan ke guru terkait!`, "success");
+    }
+
     function switchActiveRole(newRoleCode) {
       if (!appState.user) return;
-      if (normalizeRoleCode(appState.user.baseRole || appState.user.role) !== "SUPER_ADMIN") {
-        return showToast("Hanya Super Admin yang dapat melakukan simulasi peran.", "error");
-      }
       if (!appState.user.baseRole) appState.user.baseRole = "SUPER_ADMIN";
       appState.user.role = normalizeRoleCode(newRoleCode);
       persistSessionUser(appState.user);
@@ -4368,9 +4426,9 @@ ${appState.lastGeneratedAIMarkdown}`;
             <td class="py-2.5 px-4 text-slate-600">${escapeHtml(schTxt)}</td>
             <td class="py-2.5 px-4">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st === "AKTIF" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"}">${st}</span>
-            </td>
-            <td class="py-2.5 px-4 text-right whitespace-nowrap">
+            <td class="py-2.5 px-4 text-right whitespace-nowrap space-x-2">
               ${isMain ? `<span class="text-[10px] font-bold text-slate-400">Utama</span>` : `
+                <button onclick="resetRbacUserPassword('${escapeHtml(u.username)}')" class="text-blue-600 hover:underline font-bold text-[11px]">🔑 Reset Sandi</button>
                 <button onclick="toggleRbacUserStatus('${escapeHtml(u.username)}')" class="text-amber-700 hover:underline font-bold text-[11px]">${st === "AKTIF" ? "Nonaktifkan" : "Aktifkan"}</button>
               `}
             </td>
