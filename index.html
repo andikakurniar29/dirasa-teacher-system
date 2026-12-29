@@ -2713,7 +2713,10 @@
       });
       if (!rows.length) return showToast("Tidak ada data siswa.", "warning");
       appState.absensi.push(...rows); saveCachedData();
-      if (supabaseClient) await supabaseClient.from("absensi").insert(sbRows);
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("absensi").insert(sbRows);
+        if (error) return showToast("Gagal simpan presensi ke Supabase: " + error.message, "error");
+      }
       showToast(`Presensi (${sbRows.length} siswa) berhasil disimpan ke Supabase!`, "success");
     }
 
@@ -2756,7 +2759,10 @@
       const row = [document.getElementById("jurnalTanggal").value, document.getElementById("jurnalJamKe").value.trim(), document.getElementById("jurnalSchool").value, document.getElementById("jurnalKelas").value, document.getElementById("jurnalMapel").value, document.getElementById("jurnalTpSelect").value, document.getElementById("jurnalMateri").value.trim(), document.getElementById("jurnalRefleksi").value.trim()];
       appState.jurnal.unshift(row); saveCachedData(); renderJurnalHistory(); renderDashboardStats();
       document.getElementById("jurnalMateri").value = ""; document.getElementById("jurnalRefleksi").value = "";
-      if (supabaseClient) await supabaseClient.from("jurnal").insert([{ owner_username: getCurrentOwnerUsername(), tanggal: row[0], jam_ke: row[1], sekolah: row[2], kelas: row[3], mata_pelajaran: row[4], kode_tp: row[5], materi_pokok: row[6], catatan_refleksi: row[7] }]);
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("jurnal").insert([{ owner_username: getCurrentOwnerUsername(), tanggal: row[0], jam_ke: row[1], sekolah: row[2], kelas: row[3], mata_pelajaran: row[4], kode_tp: row[5], materi_pokok: row[6], catatan_refleksi: row[7] }]);
+        if (error) return showToast("Gagal simpan jurnal ke Supabase: " + error.message, "error");
+      }
       showToast("Jurnal mengajar berhasil disimpan ke Supabase!", "success");
     }
     function renderJurnalHistory() {
@@ -2820,7 +2826,10 @@
         sbRows.push({ owner_username: getCurrentOwnerUsername(), sekolah: sch, kelas: kls, mata_pelajaran: mapel, nis: tr.dataset.nis || "", nama_siswa: tr.dataset.nama, tp1: tr.querySelectorAll(".n-tp")[0]?.value || null, tp2: tr.querySelectorAll(".n-tp")[1]?.value || null, sts: tr.querySelector(".n-sts")?.value || null, sas: tr.querySelector(".n-sas")?.value || null, nilai_akhir: Number(akhir), keterangan: tr.querySelector(".n-status").innerText.trim(), rincian_komponen: tpInputs.join(", ") });
       });
       if (!sbRows.length) return showToast("Belum ada nilai yang diinput.", "warning");
-      if (supabaseClient) await supabaseClient.from("nilai").insert(sbRows);
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("nilai").insert(sbRows);
+        if (error) return showToast("Gagal simpan nilai ke Supabase: " + error.message, "error");
+      }
       showToast(`Daftar nilai (${sbRows.length} siswa) berhasil disimpan ke Supabase!`, "success");
     }
 
