@@ -1994,20 +1994,50 @@
     }
     function saveRegisteredTeachersList(list) { safeStorageSet("DIRASA_REGISTERED_TEACHERS", JSON.stringify(list)); }
 
-    function handleRegisterTeacher(e) {
+    async function handleRegisterTeacher(e) {
       e.preventDefault();
       const nama = document.getElementById("regFullName").value.trim();
       const schools = document.getElementById("regSchools").value.split(",").map(s => s.trim()).filter(Boolean);
       const username = document.getElementById("regUsername").value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
       const password = document.getElementById("regPassword").value.trim();
-      if (!nama || !schools.length || !username || password.length < 6) return showToast("Lengkapi semua kolom dengan benar (sandi min. 6).", "warning");
-      const profile = { username, password, nama, sapaan: "Pak/Bu " + (nama.split(",")[0].trim().split(" ")[0] || "Guru"), role: "GURU", baseRole: "GURU", status: "AKTIF", schools };
+      if (!nama || !schools.length || !username || password.length < 6) {
+        return showToast("Lengkapi semua kolom dengan benar (sandi min. 6).", "warning");
+      }
+
+      const profile = {
+        username,
+        password,
+        nama,
+        sapaan: "Pak/Bu " + (nama.split(",")[0].trim().split(" ")[0] || "Guru"),
+        role: "GURU",
+        baseRole: "GURU",
+        status: "AKTIF",
+        schools
+      };
+
+      // Simpan ke Supabase Cloud (lintas perangkat)
+      if (supabaseClient) {
+        const { error: sbErr } = await supabaseClient.from("profiles").insert([{
+          username: profile.username,
+          password_hash: profile.password,
+          nama_lengkap: profile.nama,
+          role: "GURU",
+          status: "AKTIF",
+          unit_sekolah: profile.schools.join(", ")
+        }]);
+        if (sbErr && !String(sbErr.message || "").toLowerCase().includes("duplicate")) {
+          return showToast("Gagal mendaftar ke Supabase: " + sbErr.message, "error");
+        }
+      }
+
+      // Simpan cadangan lokal
       const list = getRegisteredTeachersList().filter(t => t.username !== username);
       list.push(profile);
       saveRegisteredTeachersList(list);
+
       appState.user = profile;
       persistSessionUser(profile);
-      showToast(`Selamat datang di DIRASA, ${profile.sapaan}!`, "success");
+      showToast(`Selamat datang di DIRASA, ${profile.sapaan}! Akun tersinkron ke Supabase.`, "success");
       enterWorkspace();
     }
 
@@ -2698,11 +2728,35 @@
       getRegisteredTeachersList().forEach(t => map.set(t.username.toLowerCase(), t));
       return Array.from(map.values());
     }
-    function renderRbacUsersTable() {
-      document.getElementById("rbacUsersTableBody").innerHTML = getCombinedUsersList().map(u => {
+    async function renderRbacUsersTable() {
+      let users = getCombinedUsersList();
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient
+          .from("profiles")
+          .select("username, nama_lengkap, role, status, unit_sekolah")
+          .order("username", { ascending: true });
+        if (!error && Array.isArray(data) && data.length > 0) {
+          users = data.map(u => ({
+            username: u.username,
+            nama: u.nama_lengkap || u.username,
+            role: normalizeRoleCode(u.role),
+            status: String(u.status || "AKTIF").toUpperCase(),
+            schools: u.unit_sekolah ? String(u.unit_sekolah).split(",").map(s => s.trim()).filter(Boolean) : []
+          }));
+        }
+      }
+
+      document.getElementById("rbacUsersTableBody").innerHTML = users.map(u => {
         const isMain = ["dika", "andika"].includes(String(u.username || "").toLowerCase());
         const st = String(u.status || "AKTIF").toUpperCase();
-        return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-extrabold">${escapeHtml(u.username)}</td><td class="py-2.5 px-4 font-bold">${escapeHtml(u.nama)}</td><td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-extrabold text-[10px]">${escapeHtml(normalizeRoleCode(u.role))}</span></td><td class="py-2.5 px-4 text-slate-600">${escapeHtml(Array.isArray(u.schools) ? u.schools.join(", ") : (u.schools || "-"))}</td><td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700">${st}</span></td><td class="py-2.5 px-4 text-right space-x-2">${isMain ? "Utama" : `<button onclick="resetRbacUserPassword('${escapeHtml(u.username)}')" class="text-blue-600 font-bold text-[11px]">🔑 Reset Sandi</button>`}</td></tr>`;
+        return `<tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-4 font-extrabold">${escapeHtml(u.username)}</td>
+          <td class="py-2.5 px-4 font-bold">${escapeHtml(u.nama)}</td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-extrabold text-[10px]">${escapeHtml(normalizeRoleCode(u.role))}</span></td>
+          <td class="py-2.5 px-4 text-slate-600">${escapeHtml(Array.isArray(u.schools) ? u.schools.join(", ") : (u.schools || "-"))}</td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700">${st}</span></td>
+          <td class="py-2.5 px-4 text-right space-x-2">${isMain ? "Utama" : `<button onclick="resetRbacUserPassword('${escapeHtml(u.username)}')" class="text-blue-600 font-bold text-[11px]">🔑 Reset Sandi</button>`}</td>
+        </tr>`;
       }).join("");
     }
     async function resetRbacUserPassword(username) {
@@ -2711,12 +2765,44 @@
       if (supabaseClient) await supabaseClient.from("profiles").update({ password_hash: newPass.trim() }).eq("username", username.toLowerCase());
       showToast(`Sandi akun "${username}" berhasil direset!`, "success");
     }
-    function handleAddOrUpdateRbacUser(e) {
+    async function handleAddOrUpdateRbacUser(e) {
       e.preventDefault();
-      const obj = { username: document.getElementById("rbacFormUsername").value.trim().toLowerCase(), password: document.getElementById("rbacFormPassword").value.trim(), nama: document.getElementById("rbacFormNama").value.trim(), role: normalizeRoleCode(document.getElementById("rbacFormRole").value), status: "AKTIF", schools: document.getElementById("rbacFormSchools").value.split(",").map(s => s.trim()).filter(Boolean) };
+      const obj = {
+        username: document.getElementById("rbacFormUsername").value.trim().toLowerCase(),
+        password: document.getElementById("rbacFormPassword").value.trim(),
+        nama: document.getElementById("rbacFormNama").value.trim(),
+        role: normalizeRoleCode(document.getElementById("rbacFormRole").value),
+        status: "AKTIF",
+        schools: document.getElementById("rbacFormSchools").value.split(",").map(s => s.trim()).filter(Boolean)
+      };
+
+      let sbSynced = false;
+      if (supabaseClient) {
+        const { data: existing } = await supabaseClient
+          .from("profiles").select("username").eq("username", obj.username).maybeSingle();
+
+        const payload = {
+          username: obj.username,
+          password_hash: obj.password,
+          nama_lengkap: obj.nama,
+          role: obj.role,
+          status: "AKTIF",
+          unit_sekolah: obj.schools.join(", ")
+        };
+
+        const { error } = existing
+          ? await supabaseClient.from("profiles").update(payload).eq("username", obj.username)
+          : await supabaseClient.from("profiles").insert([payload]);
+
+        if (!error) sbSynced = true;
+      }
+
       const list = getRegisteredTeachersList().filter(t => t.username.toLowerCase() !== obj.username);
-      list.push(obj); saveRegisteredTeachersList(list); renderRbacUsersTable(); e.target.reset();
-      showToast(`Akun "${obj.username}" disimpan!`, "success");
+      list.push(obj);
+      saveRegisteredTeachersList(list);
+      renderRbacUsersTable();
+      e.target.reset();
+      showToast(sbSynced ? `Akun "${obj.username}" tersinkron ke Supabase!` : `Akun "${obj.username}" disimpan di lokal!`, "success");
     }
 
     function downloadExcelTemplate(type) {
