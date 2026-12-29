@@ -1820,6 +1820,21 @@
       return normalizeRoleCode((appState.user && appState.user.role) || "ADMIN");
     }
 
+    function getCurrentOwnerUsername() {
+      return String((appState.user && appState.user.username) || "dika").trim().toLowerCase();
+    }
+
+    function isAdminUser() {
+      return getCurrentRoleCode() === "ADMIN";
+    }
+
+    function applyOwnerFilter(query) {
+      if (!isAdminUser()) {
+        return query.eq("owner_username", getCurrentOwnerUsername());
+      }
+      return query;
+    }
+
     function hasPermission(perm) {
       const role = getCurrentRoleCode();
       const cfg = RBAC_MATRIX[role] || RBAC_MATRIX.GURU;
@@ -2162,14 +2177,14 @@
       try {
         if (supabaseClient) {
           const [resSiswa, resTP, resJadwal, resAbsensi, resJurnal] = await Promise.all([
-            supabaseClient.from("master_siswa").select("*").order("id", { ascending: true }),
-            supabaseClient.from("master_tp").select("*").order("id", { ascending: true }),
-            supabaseClient.from("master_jadwal").select("*").order("id", { ascending: true }),
-            supabaseClient.from("absensi").select("*").order("id", { ascending: false }).limit(500),
-            supabaseClient.from("jurnal").select("*").order("id", { ascending: false }).limit(200)
+            applyOwnerFilter(supabaseClient.from("master_siswa").select("*").order("id", { ascending: true })),
+            applyOwnerFilter(supabaseClient.from("master_tp").select("*").order("id", { ascending: true })),
+            applyOwnerFilter(supabaseClient.from("master_jadwal").select("*").order("id", { ascending: true })),
+            applyOwnerFilter(supabaseClient.from("absensi").select("*").order("id", { ascending: false }).limit(500)),
+            applyOwnerFilter(supabaseClient.from("jurnal").select("*").order("id", { ascending: false }).limit(200))
           ]);
 
-          if (!resSiswa.error && Array.isArray(resSiswa.data) && resSiswa.data.length > 0) {
+          if (!resSiswa.error && Array.isArray(resSiswa.data)) {
             appState.siswa = resSiswa.data.map(r => ({
               id: "SB_" + r.id,
               sekolah: r.sekolah,
@@ -2180,7 +2195,7 @@
               rowNum: r.id
             }));
           }
-          if (!resTP.error && Array.isArray(resTP.data) && resTP.data.length > 0) {
+          if (!resTP.error && Array.isArray(resTP.data)) {
             appState.tp = resTP.data.map(r => ({
               kode: r.kode_tp,
               sekolah: r.sekolah,
@@ -2192,7 +2207,7 @@
               rowNum: r.id
             }));
           }
-          if (!resJadwal.error && Array.isArray(resJadwal.data) && resJadwal.data.length > 0) {
+          if (!resJadwal.error && Array.isArray(resJadwal.data)) {
             appState.jadwal = resJadwal.data.map(r => ({
               hari: r.hari,
               jamKe: r.jam_ke,
@@ -2204,10 +2219,10 @@
               rowNum: r.id
             }));
           }
-          if (!resAbsensi.error && Array.isArray(resAbsensi.data) && resAbsensi.data.length > 0) {
+          if (!resAbsensi.error && Array.isArray(resAbsensi.data)) {
             appState.absensi = resAbsensi.data.map(r => [r.tanggal, r.sekolah, r.kelas, r.nis || "", r.nama_siswa, r.status, r.catatan || ""]);
           }
-          if (!resJurnal.error && Array.isArray(resJurnal.data) && resJurnal.data.length > 0) {
+          if (!resJurnal.error && Array.isArray(resJurnal.data)) {
             appState.jurnal = resJurnal.data.map(r => [r.tanggal, r.jam_ke, r.sekolah, r.kelas, r.mata_pelajaran, r.kode_tp || "-", r.materi_pokok, r.catatan_refleksi || ""]);
           }
 
@@ -2589,7 +2604,50 @@
         const regTeachers = getRegisteredTeachersList();
         const foundReg = regTeachers.find(t => t.username === lowerU);
 
-        if (typeof google !== "undefined" && google.script && google.script.run) {
+        let sbAuthenticated = false;
+        if (supabaseClient && !(typeof google !== "undefined" && google.script && google.script.run) && !appState.gasUrl) {
+          try {
+            const { data: sbProfile, error: sbErr } = await supabaseClient
+              .from("profiles")
+              .select("username, password_hash, nama_lengkap, role, status, unit_sekolah")
+              .eq("username", lowerU)
+              .maybeSingle();
+
+            if (!sbErr && sbProfile) {
+              if (sbProfile.password_hash && sbProfile.password_hash !== p) {
+                throw new Error("Kata sandi tidak sesuai dengan database Supabase.");
+              }
+              if (sbProfile.status && String(sbProfile.status).toUpperCase() !== "AKTIF") {
+                throw new Error("Akun Anda berstatus NONAKTIF. Hubungi Admin.");
+              }
+              if (sbProfile.password_hash === p) {
+                failedLoginAttempts = 0;
+                const uRole = normalizeRoleCode(sbProfile.role);
+                const firstWord = String(sbProfile.nama_lengkap || lowerU).split(",")[0].trim().split(" ")[0] || "Guru";
+                const schoolsArr = sbProfile.unit_sekolah
+                  ? String(sbProfile.unit_sekolah).split(",").map(s => s.trim()).filter(Boolean)
+                  : ((lowerU === "dika" || lowerU === "andika" || uRole === "ADMIN") ? [...DEFAULT_SCHOOLS_PAK_ANDIKA] : []);
+                appState.user = {
+                  username: sbProfile.username,
+                  nama: sbProfile.nama_lengkap || lowerU,
+                  sapaan: (lowerU === "dika" || lowerU === "andika") ? "Pak Andika" : ("Pak/Bu " + firstWord),
+                  role: uRole,
+                  baseRole: uRole,
+                  schools: schoolsArr
+                };
+                sbAuthenticated = true;
+              }
+            }
+          } catch (sbAuthErr) {
+            if (sbAuthErr.message.includes("Kata sandi") || sbAuthErr.message.includes("NONAKTIF")) {
+              throw sbAuthErr;
+            }
+          }
+        }
+
+        if (sbAuthenticated) {
+          // Berhasil login via Supabase (sinkron lintas perangkat)
+        } else if (typeof google !== "undefined" && google.script && google.script.run) {
           const authRes = await new Promise((resolve, reject) => {
             google.script.run
               .withSuccessHandler(res => res && res.ok ? resolve(res.data) : reject(new Error(res?.error || "Gagal verifikasi")))
@@ -2661,17 +2719,42 @@
       if (newP.length < 6) return showToast("Kata sandi baru minimal 6 karakter.", "warning");
 
       const u = (appState.user && appState.user.username || "").toLowerCase();
+      let sbVerifiedAndUpdated = false;
+
+      if (supabaseClient) {
+        try {
+          const { data: sbProfile } = await supabaseClient
+            .from("profiles")
+            .select("username, password_hash")
+            .eq("username", u)
+            .maybeSingle();
+
+          if (sbProfile && sbProfile.password_hash) {
+            if (sbProfile.password_hash !== oldP) {
+              return showToast("Kata sandi lama tidak cocok dengan database Supabase.", "error");
+            }
+            const { error: updErr } = await supabaseClient
+              .from("profiles")
+              .update({ password_hash: newP })
+              .eq("username", u);
+            if (!updErr) sbVerifiedAndUpdated = true;
+          }
+        } catch (sbErr) {}
+      }
+
       if (u === "andika" || u === "dika") {
         const defaultPass = u === "dika" ? "123456" : "dirasa2026";
         const currentPass = safeStorageGet("DIRASA_MAIN_ADMIN_PASS", defaultPass);
-        if (oldP !== currentPass) return showToast("Kata sandi lama tidak cocok.", "error");
+        if (!sbVerifiedAndUpdated && oldP !== currentPass) return showToast("Kata sandi lama tidak cocok.", "error");
         safeStorageSet("DIRASA_MAIN_ADMIN_PASS", newP);
       } else {
         const list = getRegisteredTeachersList();
         const idx = list.findIndex(t => t.username === u);
-        if (idx === -1 || list[idx].password !== oldP) return showToast("Kata sandi lama tidak cocok.", "error");
-        list[idx].password = newP;
-        saveRegisteredTeachersList(list);
+        if (!sbVerifiedAndUpdated && (idx === -1 || list[idx].password !== oldP)) return showToast("Kata sandi lama tidak cocok.", "error");
+        if (idx !== -1) {
+          list[idx].password = newP;
+          saveRegisteredTeachersList(list);
+        }
       }
 
       document.getElementById("inputOldPassword").value = "";
@@ -2679,7 +2762,12 @@
       try {
         await callBackendWrite("updateAccountCredentials", { currentUsername: u, oldPassword: oldP, newUsername: u, newPassword: newP });
       } catch (e) {}
-      showToast("🔑 Kata sandi akun berhasil diperbarui!", "success");
+      showToast(
+        sbVerifiedAndUpdated
+          ? "🔑 Kata sandi berhasil diperbarui & tersinkron ke Supabase lintas perangkat!"
+          : "🔑 Kata sandi akun berhasil diperbarui!",
+        "success"
+      );
     }
 
     function enterWorkspace() {
@@ -2996,6 +3084,7 @@
     async function saveSiswaForm(e) {
       e.preventDefault();
       if (!hasPermission("manage_master_siswa")) return showToast("Akses ditolak.", "error");
+      const owner = getCurrentOwnerUsername();
       const data = {
         rowNum: document.getElementById("editSiswaRowNum").value,
         sekolah: document.getElementById("modalSiswaSchool").value,
@@ -3011,6 +3100,26 @@
       closeSiswaModal();
       renderSiswaTable();
       renderDashboardStats();
+
+      if (supabaseClient) {
+        try {
+          const payload = { owner_username: owner, sekolah: data.sekolah, kelas: data.kelas, nis: data.nis, nama_siswa: data.nama, lp: data.lp };
+          if (existing && typeof existing.rowNum === "number") {
+            let q = supabaseClient.from("master_siswa").update(payload).eq("id", existing.rowNum);
+            await applyOwnerFilter(q);
+          } else {
+            const { data: inserted } = await supabaseClient.from("master_siswa").insert([payload]).select();
+            if (inserted && inserted[0]) {
+              const target = appState.siswa[appState.siswa.length - 1];
+              target.id = "SB_" + inserted[0].id;
+              target.rowNum = inserted[0].id;
+              saveCachedData();
+            }
+          }
+          return showToast(`Data siswa "${data.nama}" tersimpan di Supabase!`, "success");
+        } catch (err) {}
+      }
+
       try {
         const msg = await callBackendWrite("simpanAtauUpdateSiswa", { data });
         showToast(msg, "success");
@@ -3027,6 +3136,15 @@
       saveCachedData();
       renderSiswaTable();
       renderDashboardStats();
+
+      if (supabaseClient && typeof s.rowNum === "number") {
+        try {
+          let q = supabaseClient.from("master_siswa").delete().eq("id", s.rowNum);
+          await applyOwnerFilter(q);
+          return showToast(`Siswa "${s.nama}" dihapus dari Supabase.`, "success");
+        } catch (err) {}
+      }
+
       try {
         const msg = await callBackendWrite("hapusSiswa", { rowNum: s.rowNum, expectedName: s.nama });
         showToast(msg, "success");
@@ -3121,6 +3239,7 @@
     async function saveTPForm(e) {
       e.preventDefault();
       if (!hasPermission("manage_tp")) return showToast("Akses ditolak.", "error");
+      const owner = getCurrentOwnerUsername();
       const rowNum = document.getElementById("editTpRowNum").value;
       const obj = {
         kode: document.getElementById("modalTpKode").value.trim(),
@@ -3138,6 +3257,28 @@
       closeTPModal();
       renderTPList();
       renderDashboardStats();
+
+      if (supabaseClient) {
+        try {
+          const payload = {
+            owner_username: owner, kode_tp: obj.kode, sekolah: obj.sekolah,
+            mata_pelajaran: obj.mapel, fase_kelas: obj.fase, materi_pokok: obj.materi,
+            deskripsi_tp: obj.deskripsi, kktp: Number(obj.kktp) || 75
+          };
+          if (existing && typeof existing.rowNum === "number") {
+            await applyOwnerFilter(supabaseClient.from("master_tp").update(payload).eq("id", existing.rowNum));
+          } else {
+            const { data: inserted } = await supabaseClient.from("master_tp").insert([payload]).select();
+            if (inserted && inserted[0]) {
+              const target = appState.tp[appState.tp.length - 1];
+              target.rowNum = inserted[0].id;
+              saveCachedData();
+            }
+          }
+          return showToast(`TP "${obj.kode}" tersimpan di Supabase!`, "success");
+        } catch (err) {}
+      }
+
       try {
         const msg = existing
           ? await callBackendWrite("updateMasterTPRow", { rowNum: existing.rowNum, data: obj })
@@ -3154,6 +3295,14 @@
       saveCachedData();
       renderTPList();
       renderDashboardStats();
+
+      if (supabaseClient && typeof t.rowNum === "number") {
+        try {
+          await applyOwnerFilter(supabaseClient.from("master_tp").delete().eq("id", t.rowNum));
+          return showToast(`TP "${kode}" dihapus dari Supabase.`, "success");
+        } catch (err) {}
+      }
+
       try {
         const msg = await callBackendWrite("hapusMasterTPRow", { rowNum: t.rowNum, expectedKode: kode });
         showToast(msg, "success");
@@ -3378,6 +3527,7 @@
 
     async function saveJadwalForm(e) {
       e.preventDefault();
+      const owner = getCurrentOwnerUsername();
       const obj = {
         hari: document.getElementById("modalJadwalHari").value,
         jamKe: document.getElementById("modalJadwalJam").value.trim(),
@@ -3392,6 +3542,18 @@
       closeJadwalModal();
       renderJadwalView();
       renderDashboardStats();
+
+      if (supabaseClient) {
+        try {
+          const { data: inserted } = await supabaseClient.from("master_jadwal").insert([{
+            owner_username: owner, hari: obj.hari, jam_ke: obj.jamKe, waktu: obj.waktu,
+            sekolah: obj.sekolah, kelas: obj.kelas, mata_pelajaran: obj.mapel, keterangan: obj.ket
+          }]).select();
+          if (inserted && inserted[0]) { obj.rowNum = inserted[0].id; saveCachedData(); }
+          return showToast("Jadwal baru tersimpan di Supabase!", "success");
+        } catch (err) {}
+      }
+
       try {
         const msg = await callBackendWrite("simpanJadwalBaru", { row: [obj.hari, obj.jamKe, obj.waktu, obj.sekolah, obj.kelas, obj.mapel, obj.ket] });
         showToast(msg, "success");
@@ -3404,6 +3566,14 @@
       saveCachedData();
       renderJadwalView();
       renderDashboardStats();
+
+      if (supabaseClient && typeof rowNum === "number" && rowNum > 0) {
+        try {
+          await applyOwnerFilter(supabaseClient.from("master_jadwal").delete().eq("id", rowNum));
+          return showToast("Jadwal berhasil dihapus dari Supabase.", "success");
+        } catch (err) {}
+      }
+
       try {
         if (rowNum) await callBackendWrite("hapusJadwalRow", { rowNum });
         showToast("Jadwal berhasil dihapus.", "success");
@@ -3515,10 +3685,12 @@
     }
 
     async function submitPresensiForm() {
+      const owner = getCurrentOwnerUsername();
       const tgl = document.getElementById("presensiTanggal").value;
       const sch = document.getElementById("presensiSchool").value;
       const kls = document.getElementById("presensiKelas").value;
       const rows = [];
+      const sbRows = [];
       document.querySelectorAll("#presensiTableBody tr").forEach(tr => {
         const nama = tr.dataset.nama;
         if (!nama) return;
@@ -3526,10 +3698,19 @@
         const status = active ? active.dataset.status : "H";
         const note = tr.querySelector(".pres-note")?.value.trim() || "";
         rows.push([tgl, sch, kls, tr.dataset.nis || "", nama, status, note]);
+        sbRows.push({ owner_username: owner, tanggal: tgl, sekolah: sch, kelas: kls, nis: tr.dataset.nis || "", nama_siswa: nama, status, catatan: note });
       });
       if (rows.length === 0) return showToast("Tidak ada data siswa untuk disimpan.", "warning");
       appState.absensi.push(...rows);
       saveCachedData();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("absensi").insert(sbRows);
+          return showToast(`Presensi (${sbRows.length} siswa) berhasil disimpan ke Supabase!`, "success");
+        } catch (err) {}
+      }
+
       try {
         const msg = await callBackendWrite("simpanAbsensi", { rows });
         showToast(msg, "success");
@@ -3615,6 +3796,7 @@
 
     async function submitJurnalForm(e) {
       e.preventDefault();
+      const owner = getCurrentOwnerUsername();
       const row = [
         document.getElementById("jurnalTanggal").value,
         document.getElementById("jurnalJamKe").value.trim(),
@@ -3631,6 +3813,17 @@
       renderDashboardStats();
       document.getElementById("jurnalMateri").value = "";
       document.getElementById("jurnalRefleksi").value = "";
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("jurnal").insert([{
+            owner_username: owner, tanggal: row[0], jam_ke: row[1], sekolah: row[2],
+            kelas: row[3], mata_pelajaran: row[4], kode_tp: row[5], materi_pokok: row[6], catatan_refleksi: row[7]
+          }]);
+          return showToast("Jurnal mengajar berhasil disimpan ke Supabase!", "success");
+        } catch (err) {}
+      }
+
       try {
         const msg = await callBackendWrite("simpanJurnal", { row });
         showToast(msg, "success");
@@ -3815,30 +4008,45 @@
 
     async function submitNilaiForm() {
       if (!hasPermission("edit_nilai")) return showToast("Hanya Guru Mapel yang dapat mengubah nilai.", "warning");
+      const owner = getCurrentOwnerUsername();
       const sch = document.getElementById("nilaiSchool").value;
       const kls = document.getElementById("nilaiKelas").value;
       const mapel = document.getElementById("nilaiMapel").value;
       const rows = [];
+      const sbRows = [];
       document.querySelectorAll("#nilaiTableBody tr").forEach(tr => {
         const nama = tr.dataset.nama;
         if (!nama) return;
         const akhir = tr.querySelector(".n-akhir").textContent;
         if (akhir === "-") return;
         const tpInputs = Array.from(tr.querySelectorAll(".n-tp")).map((el, i) => `TP${i + 1}:${el.value || "-"}`);
-        rows.push([
-          sch, kls, mapel, tr.dataset.nis || "", nama,
-          tr.querySelectorAll(".n-tp")[0]?.value || "",
-          tr.querySelectorAll(".n-tp")[1]?.value || "",
-          tr.querySelector(".n-sts")?.value || "",
-          tr.querySelector(".n-sas")?.value || "",
-          akhir,
-          tr.querySelector(".n-status").innerText.trim(),
-          tpInputs.join(", ")
-        ]);
+        const tp1Val = tr.querySelectorAll(".n-tp")[0]?.value || "";
+        const tp2Val = tr.querySelectorAll(".n-tp")[1]?.value || "";
+        const stsVal = tr.querySelector(".n-sts")?.value || "";
+        const sasVal = tr.querySelector(".n-sas")?.value || "";
+        const statusTxt = tr.querySelector(".n-status").innerText.trim();
+        rows.push([sch, kls, mapel, tr.dataset.nis || "", nama, tp1Val, tp2Val, stsVal, sasVal, akhir, statusTxt, tpInputs.join(", ")]);
+        sbRows.push({
+          owner_username: owner, sekolah: sch, kelas: kls, mata_pelajaran: mapel,
+          nis: tr.dataset.nis || "", nama_siswa: nama,
+          tp1: tp1Val === "" ? null : Number(tp1Val),
+          tp2: tp2Val === "" ? null : Number(tp2Val),
+          sts: stsVal === "" ? null : Number(stsVal),
+          sas: sasVal === "" ? null : Number(sasVal),
+          nilai_akhir: Number(akhir), keterangan: statusTxt, rincian_komponen: tpInputs.join(", ")
+        });
       });
       if (rows.length === 0) return showToast("Belum ada nilai yang diinput.", "warning");
       appState.nilai.push(...rows);
       saveCachedData();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("nilai").insert(sbRows);
+          return showToast(`Daftar nilai (${sbRows.length} siswa) berhasil disimpan ke Supabase!`, "success");
+        } catch (err) {}
+      }
+
       try {
         const msg = await callBackendWrite("simpanNilai", { rows });
         showToast(msg, "success");
