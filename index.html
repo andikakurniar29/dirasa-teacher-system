@@ -1876,9 +1876,12 @@
     }
 
     function getActiveSchools() {
-      const set = new Set(appState.schools && appState.schools.length ? appState.schools : DEFAULT_SCHOOLS_PAK_ANDIKA);
-      appState.siswa.forEach(s => { if (s.sekolah && s.sekolah !== "Umum") set.add(s.sekolah); });
-      appState.jadwal.forEach(j => { if (j.sekolah && j.sekolah !== "Umum") set.add(j.sekolah); });
+      const base = (appState.schools && appState.schools.length) ? appState.schools : (isAdminUser() ? DEFAULT_SCHOOLS_PAK_ANDIKA : []);
+      const set = new Set(base);
+      if (isAdminUser()) {
+        appState.siswa.forEach(s => { if (s.sekolah && s.sekolah !== "Umum") set.add(s.sekolah); });
+        appState.jadwal.forEach(j => { if (j.sekolah && j.sekolah !== "Umum") set.add(j.sekolah); });
+      }
       return Array.from(set).filter(Boolean);
     }
 
