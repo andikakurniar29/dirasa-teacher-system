@@ -8,6 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -633,6 +634,9 @@
                 📥 Impor Excel
                 <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event, 'tp')" class="hidden" />
               </label>
+              <button type="button" onclick="bulkDeleteFilteredTP()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">
+                🗑️ Hapus Semua (Filter)
+              </button>
               <button onclick="openTPModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">
                 + Tambah TP Baru
               </button>
@@ -1561,6 +1565,12 @@
   ========================================================== -->
   <script>
     const DEFAULT_PUBLIC_SHEET_ID = "19u6TYlLpXth05dDwFsYaZ4dSyvl59hPniE8qovIzteU";
+    const SUPABASE_URL = "https://qisbujcvgzzmqubrbgqe.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_oRr5kLPh1diRCY65TIKaZQ_UWz-aXAn";
+    const supabaseClient = (window.supabase && typeof window.supabase.createClient === "function")
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+
     const DEFAULT_SCHOOLS_PAK_ANDIKA = [
       "SMP IT Darussalam Al-Bisri",
       "SMPN 1 Sukaresmi",
@@ -2120,6 +2130,63 @@
       const badgeText = document.getElementById("syncBadgeText");
       if (badgeText) badgeText.textContent = "Menyinkronkan...";
       try {
+        if (supabaseClient) {
+          const [resSiswa, resTP, resJadwal, resAbsensi, resJurnal] = await Promise.all([
+            supabaseClient.from("master_siswa").select("*").order("id", { ascending: true }),
+            supabaseClient.from("master_tp").select("*").order("id", { ascending: true }),
+            supabaseClient.from("master_jadwal").select("*").order("id", { ascending: true }),
+            supabaseClient.from("absensi").select("*").order("id", { ascending: false }).limit(500),
+            supabaseClient.from("jurnal").select("*").order("id", { ascending: false }).limit(200)
+          ]);
+
+          if (!resSiswa.error && Array.isArray(resSiswa.data) && resSiswa.data.length > 0) {
+            appState.siswa = resSiswa.data.map(r => ({
+              id: "SB_" + r.id,
+              sekolah: r.sekolah,
+              kelas: r.kelas,
+              nis: r.nis || "",
+              nama: r.nama_siswa,
+              lp: r.lp || "-",
+              rowNum: r.id
+            }));
+          }
+          if (!resTP.error && Array.isArray(resTP.data) && resTP.data.length > 0) {
+            appState.tp = resTP.data.map(r => ({
+              kode: r.kode_tp,
+              sekolah: r.sekolah,
+              mapel: r.mata_pelajaran,
+              fase: r.fase_kelas || "-",
+              materi: r.materi_pokok || "",
+              deskripsi: r.deskripsi_tp,
+              kktp: String(r.kktp || 75),
+              rowNum: r.id
+            }));
+          }
+          if (!resJadwal.error && Array.isArray(resJadwal.data) && resJadwal.data.length > 0) {
+            appState.jadwal = resJadwal.data.map(r => ({
+              hari: r.hari,
+              jamKe: r.jam_ke,
+              waktu: r.waktu,
+              sekolah: r.sekolah,
+              kelas: r.kelas,
+              mapel: r.mata_pelajaran,
+              ket: r.keterangan || "",
+              rowNum: r.id
+            }));
+          }
+          if (!resAbsensi.error && Array.isArray(resAbsensi.data) && resAbsensi.data.length > 0) {
+            appState.absensi = resAbsensi.data.map(r => [r.tanggal, r.sekolah, r.kelas, r.nis || "", r.nama_siswa, r.status, r.catatan || ""]);
+          }
+          if (!resJurnal.error && Array.isArray(resJurnal.data) && resJurnal.data.length > 0) {
+            appState.jurnal = resJurnal.data.map(r => [r.tanggal, r.jam_ke, r.sekolah, r.kelas, r.mata_pelajaran, r.kode_tp || "-", r.materi_pokok, r.catatan_refleksi || ""]);
+          }
+
+          saveCachedData();
+          refreshAllViews();
+          if (badgeText) badgeText.textContent = "Tersinkron Supabase";
+          if (showNotif) showToast(`Sinkron Supabase berhasil: ${appState.siswa.length} siswa, ${appState.tp.length} TP, ${appState.jadwal.length} jadwal.`, "success");
+          return;
+        }
         await syncFromPublicGoogleSheet();
         saveCachedData();
         refreshAllViews();
@@ -3061,6 +3128,39 @@
         const msg = await callBackendWrite("hapusMasterTPRow", { rowNum: t.rowNum, expectedKode: kode });
         showToast(msg, "success");
       } catch (err) { showToast("TP dihapus lokal.", "info"); }
+    }
+
+    async function bulkDeleteFilteredTP() {
+      if (!hasPermission("manage_tp")) return showToast("Akses ditolak.", "error");
+      const schEl = document.getElementById("filterTpSchool");
+      const mapelEl = document.getElementById("filterTpMapel");
+      const qEl = document.getElementById("searchTpInput");
+      const sch = schEl ? (schEl.value || "ALL") : "ALL";
+      const mapel = mapelEl ? (mapelEl.value || "ALL") : "ALL";
+      const q = qEl ? qEl.value.trim().toLowerCase() : "";
+
+      const targets = appState.tp.filter(t => {
+        if (sch !== "ALL" && t.sekolah !== sch) return false;
+        if (mapel !== "ALL" && normalizeMapelTitle(t.mapel) !== mapel) return false;
+        if (q && !(`${t.kode} ${t.materi} ${t.deskripsi}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      if (targets.length === 0) {
+        return showToast("Tidak ada data TP yang sesuai filter untuk dihapus.", "warning");
+      }
+
+      const labelFilter = mapel !== "ALL" ? `Mata Pelajaran "${mapel}"` : "semua filter aktif saat ini";
+      if (!confirm(`⚠️ Hapus ${targets.length} data TP pada ${labelFilter} secara komunal?\n\nTindakan ini akan menghapus semua TP yang tampil saat ini.`)) {
+        return;
+      }
+
+      const targetSet = new Set(targets);
+      appState.tp = appState.tp.filter(t => !targetSet.has(t));
+      saveCachedData();
+      onTpSchoolFilterChange();
+      renderDashboardStats();
+      showToast(`🗑️ Berhasil menghapus ${targets.length} data TP secara komunal!`, "success");
     }
 
     function setJadwalViewMode(mode) {
