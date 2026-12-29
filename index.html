@@ -265,9 +265,7 @@
           <div>
             <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Peran Pengguna *</label>
             <select id="regRole" class="w-full px-3 py-2.5 rounded-xl border border-blue-300 bg-blue-50/50 text-xs font-bold text-navy-900">
-              <option value="GURU_MAPEL">👨‍🏫 Guru Mata Pelajaran</option>
-              <option value="OPERATOR_TU">🏢 Operator / Admin TU</option>
-              <option value="WAKA_KURIKULUM">📊 Waka Kurikulum / Kepsek</option>
+              <option value="GURU">👨‍🏫 Guru / User</option>
             </select>
           </div>
           <div>
@@ -426,13 +424,11 @@
           </button>
 
           <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5">
-            <span id="topbarRoleBadgeText" class="text-[11px] font-extrabold text-navy-900">🛡️ Super Admin</span>
-            <select id="activeRoleSwitcher" onchange="switchActiveRole(this.value)" title="Simulasi Hak Akses (Khusus Super Admin)"
+            <span id="topbarRoleBadgeText" class="text-[11px] font-extrabold text-navy-900">🛡️ Admin</span>
+            <select id="activeRoleSwitcher" onchange="switchActiveRole(this.value)" title="Simulasi Hak Akses (Khusus Admin)"
               class="hidden ml-1 pl-1.5 border-l border-slate-300 bg-transparent text-[10.5px] font-bold text-blue-700 focus:outline-none cursor-pointer">
-              <option value="SUPER_ADMIN">Uji: Super Admin</option>
-              <option value="OPERATOR_TU">Uji: Operator / TU</option>
-              <option value="WAKA_KURIKULUM">Uji: Waka Kurikulum</option>
-              <option value="GURU_MAPEL">Uji: Guru Mapel</option>
+              <option value="ADMIN">Uji: Admin (Developer)</option>
+              <option value="GURU">Uji: Guru (User)</option>
             </select>
           </div>
 
@@ -1127,10 +1123,8 @@
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Peran Pengguna (RBAC) *</label>
                   <select id="rbacFormRole" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold">
-                    <option value="GURU_MAPEL">👨‍🏫 Guru Mapel</option>
-                    <option value="OPERATOR_TU">🏢 Operator / Admin TU</option>
-                    <option value="WAKA_KURIKULUM">📊 Waka Kurikulum</option>
-                    <option value="SUPER_ADMIN">🛡️ Super Admin</option>
+                    <option value="GURU">👨‍🏫 Guru / User</option>
+                    <option value="ADMIN">🛡️ Admin (Developer)</option>
                   </select>
                 </div>
                 <div>
@@ -1803,65 +1797,49 @@
     }
 
     /* =========================================================
-       MATRIKS PERAN PENGGUNA (RBAC 4-PERAN)
+       MATRIKS PERAN PENGGUNA (RBAC 2-PERAN: ADMIN & GURU)
     ========================================================== */
     const RBAC_MATRIX = {
-      SUPER_ADMIN: {
-        label: "Super Admin",
+      ADMIN: {
+        label: "Admin (Developer)",
         permissions: ["manage_users", "manage_master_siswa", "manage_jadwal", "manage_tp", "input_presensi_jurnal", "edit_nilai", "use_ai"]
       },
-      OPERATOR_TU: {
-        label: "Operator / Admin TU",
-        permissions: ["manage_master_siswa", "manage_jadwal", "input_presensi_jurnal"]
-      },
-      WAKA_KURIKULUM: {
-        label: "Waka Kurikulum",
-        permissions: ["manage_tp", "input_presensi_jurnal", "use_ai"]
-      },
-      GURU_MAPEL: {
-        label: "Guru Mapel",
-        permissions: ["manage_jadwal", "manage_tp", "input_presensi_jurnal", "edit_nilai", "use_ai"]
+      GURU: {
+        label: "Guru (User)",
+        permissions: ["manage_master_siswa", "manage_jadwal", "manage_tp", "input_presensi_jurnal", "edit_nilai", "use_ai"]
       }
     };
 
     function normalizeRoleCode(rawRole) {
       const r = String(rawRole || "").trim().toUpperCase();
-      if (r.includes("SUPER") || r.includes("UTAMA")) return "SUPER_ADMIN";
-      if (r.includes("OPERATOR") || r.includes("TU") || r.includes("ADMIN")) return "OPERATOR_TU";
-      if (r.includes("WAKA") || r.includes("KURIKULUM") || r.includes("KEPALA") || r.includes("KEPSEK")) return "WAKA_KURIKULUM";
-      return "GURU_MAPEL";
+      if (r.includes("SUPER") || r.includes("ADMIN") || r.includes("DEV")) return "ADMIN";
+      return "GURU";
     }
 
     function getCurrentRoleCode() {
-      return normalizeRoleCode((appState.user && appState.user.role) || "SUPER_ADMIN");
+      return normalizeRoleCode((appState.user && appState.user.role) || "ADMIN");
     }
 
     function hasPermission(perm) {
       const role = getCurrentRoleCode();
-      const cfg = RBAC_MATRIX[role] || RBAC_MATRIX.GURU_MAPEL;
+      const cfg = RBAC_MATRIX[role] || RBAC_MATRIX.GURU;
       return cfg.permissions.includes(perm);
     }
 
     function applyRBACPermissions() {
       const role = getCurrentRoleCode();
-      const cfg = RBAC_MATRIX[role] || RBAC_MATRIX.GURU_MAPEL;
-      const isPrimarySuperAdmin = normalizeRoleCode((appState.user && (appState.user.baseRole || appState.user.role)) || "GURU_MAPEL") === "SUPER_ADMIN";
+      const cfg = RBAC_MATRIX[role] || RBAC_MATRIX.GURU;
+      const isPrimaryAdmin = normalizeRoleCode((appState.user && (appState.user.baseRole || appState.user.role)) || "GURU") === "ADMIN";
 
       const badgeTextEl = document.getElementById("topbarRoleBadgeText");
       if (badgeTextEl) {
-        const iconMap = {
-          SUPER_ADMIN: "🛡️",
-          OPERATOR_TU: "🏢",
-          WAKA_KURIKULUM: "📊",
-          GURU_MAPEL: "👨‍🏫"
-        };
-        badgeTextEl.textContent = `${iconMap[role] || "👨‍🏫"} ${cfg.label}`;
+        badgeTextEl.textContent = `${role === "ADMIN" ? "🛡️" : "👨‍🏫"} ${cfg.label}`;
       }
 
       const switcher = document.getElementById("activeRoleSwitcher");
       if (switcher) {
         switcher.value = role;
-        if (isPrimarySuperAdmin) switcher.classList.remove("hidden");
+        if (isPrimaryAdmin) switcher.classList.remove("hidden");
         else switcher.classList.add("hidden");
       }
 
@@ -1876,18 +1854,12 @@
       const heroTitle = document.getElementById("dashboardHeroTitle");
       const heroSub = document.getElementById("dashboardHeroSubtitle");
       if (heroTitle && heroSub) {
-        if (role === "SUPER_ADMIN") {
-          heroTitle.textContent = "Ringkasan Eksekutif Akademik";
-          heroSub.textContent = "Tata kelola sistem, manajemen akun pengguna, template dokumen, dan sinkronisasi database lintas satuan pendidikan.";
-        } else if (role === "OPERATOR_TU") {
-          heroTitle.textContent = "Pusat Data Induk & Tata Usaha";
-          heroSub.textContent = "Fokus pada pengelolaan data induk Master_Siswa, Master_Jadwal, dan pemantauan rekap absensi harian sekolah.";
-        } else if (role === "WAKA_KURIKULUM") {
-          heroTitle.textContent = "Dashboard Supervisi & Kurikulum";
-          heroSub.textContent = "Pantau keterlaksanaan jurnal mengajar, rekap kehadiran, validasi perangkat ajar, dan ketuntasan nilai siswa secara terpadu.";
+        if (role === "ADMIN") {
+          heroTitle.textContent = "Ringkasan Eksekutif (Mode Admin)";
+          heroSub.textContent = "Akses penuh developer: kelola akun pengguna, reset sandi, pantau seluruh unit sekolah, dan sinkronisasi database.";
         } else {
           heroTitle.textContent = "Ruang Kerja Mengajar Harian";
-          heroSub.textContent = "Kelola jadwal pribadi, presensi harian, jurnal mengajar, manajemen nilai KKTP, serta perangkat ajar AI dalam satu layar.";
+          heroSub.textContent = "Kelola data siswa, Bank TP, jadwal mengajar, presensi, jurnal, nilai KKTP, serta perangkat ajar AI dalam satu layar.";
         }
       }
 
