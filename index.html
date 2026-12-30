@@ -2874,7 +2874,41 @@
     function renderArsipView() {
       document.getElementById("arsipListContainer").innerHTML = !appState.arsipAI.length ? `<div class="col-span-2 py-10 text-center text-xs text-slate-400 bg-slate-50 rounded-xl">Belum ada arsip perangkat ajar AI.</div>` : appState.arsipAI.map(a => `<div class="p-4 rounded-2xl border bg-slate-50/60 space-y-2"><div class="flex justify-between"><span class="px-2 py-0.5 rounded bg-navy-900 text-gold-400 text-[10px] font-extrabold">${escapeHtml(a.docType)}</span><span class="text-[11px] text-slate-400">${escapeHtml(a.tanggal)}</span></div><div class="text-xs font-extrabold">${escapeHtml(a.mapel)} — Kelas ${escapeHtml(a.kelas)}</div></div>`).join("");
     }
-    function downloadFullBackupJSON() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ siswa: appState.siswa, tp: appState.tp, jadwal: appState.jadwal, absensi: appState.absensi, jurnal: appState.jurnal, nilai: appState.nilai, arsipAI: appState.arsipAI }, null, 2)], { type: "application/json" })); a.download = `DIRASA_BACKUP.json`; a.click(); }
+    async function downloadFullBackupJSON() {
+      const jsonStr = JSON.stringify({
+        siswa: appState.siswa, tp: appState.tp, jadwal: appState.jadwal,
+        absensi: appState.absensi, jurnal: appState.jurnal, nilai: appState.nilai, arsipAI: appState.arsipAI
+      }, null, 2);
+      const filename = `DIRASA_BACKUP_${getCurrentOwnerUsername()}.json`;
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      try {
+        // 1. Jika di Android dan mendukung Web Share API (kirim ke WhatsApp / Google Drive / Simpan)
+        if (isAndroid && navigator.share && navigator.canShare) {
+          const file = new File([jsonStr], filename, { type: "application/json" });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: filename });
+            showToast("Menu simpan/bagikan JSON terbuka!", "success");
+            return;
+          }
+        }
+        // 2. Fallback untuk browser laptop / Android yang tidak memblokir download blob
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([jsonStr], { type: "application/json" }));
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`Backup ${filename} berhasil diunduh!`, "success");
+      } catch (e) {
+        // 3. Fallback terakhir jika WebView menolak share & download: salin JSON ke clipboard
+        try {
+          await navigator.clipboard.writeText(jsonStr);
+          showToast("Download diblokir Android — teks JSON berhasil disalin ke Clipboard! Tempel di catatan/WA.", "info");
+        } catch (err) {
+          showToast("Gagal backup JSON: " + e.message, "error");
+        }
+      }
+    }
     function importTeacherPackageJSON(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { const d = JSON.parse(ev.target.result); ["siswa","tp","jadwal","absensi","jurnal","nilai","arsipAI"].forEach(k => { if (Array.isArray(d[k])) appState[k] = d[k]; }); saveCachedData(); refreshAllViews(); closeApiConfigModal(); showToast("Backup JSON diimpor!", "success"); }; r.readAsText(f); }
     function openApiConfigModal() { document.getElementById("apiConfigModal").classList.remove("hidden"); document.getElementById("apiConfigModal").classList.add("flex"); document.getElementById("inputTeacherSchools").value = getActiveSchools().join(", "); document.getElementById("inputGeminiClientKey").value = appState.geminiApiKey || ""; }
     function closeApiConfigModal() { document.getElementById("apiConfigModal").classList.add("hidden"); document.getElementById("apiConfigModal").classList.remove("flex"); }
